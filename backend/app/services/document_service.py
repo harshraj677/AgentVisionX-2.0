@@ -378,6 +378,10 @@ class DocumentService:
         )
         if not passages:
             # No relevant evidence: do NOT let the model answer from general knowledge.
+            logger.info(
+                "documents insufficient evidence request_id=%s best_similarity=%s min_similarity=%s",
+                request_id, retrieval.best_similarity, retrieval.min_similarity,
+            )
             raise AppError(
                 404, "documents_insufficient_evidence",
                 "The selected documents do not contain passages relevant enough to answer this question.",

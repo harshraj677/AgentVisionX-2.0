@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Database dumps contain document text and embeddings - never commit
+*.dump
+backups/
+
 # Python
 __pycache__/
 *.pyc

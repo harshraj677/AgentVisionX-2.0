@@ -42,6 +42,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         # Load the NLP model at startup so the first request isn't slow.
         await asyncio.to_thread(app.state.privacy.detector.warm_up)
+        # One content-free startup summary (flags and states only; never keys, URLs or credentials), so a log
+        # reader can tell "not configured" from "configured but unreachable" without opening .env.
+        try:
+            database = await asyncio.wait_for(app.state.documents.readiness(), timeout=6)
+        except Exception as exc:
+            database = f"check_failed:{type(exc).__name__}"
+        logging.getLogger("agentvision.startup").info(
+            "startup version=%s providers=%s research_configured=%s embedding_configured=%s database=%s",
+            VERSION, app.state.registry.configured_status(), app.state.research.search.is_configured(),
+            app.state.documents.embedder.is_configured(), database,
+        )
         yield
         close = getattr(app.state.documents.store, "close", None)
         if close is not None:  # release pooled database connections on shutdown

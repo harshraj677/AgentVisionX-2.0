@@ -85,6 +85,7 @@ class GeminiEmbeddingProvider:
                     timeout=self._settings.embedding_timeout_seconds + 5,
                 )
             except (asyncio.TimeoutError, TimeoutError):
+                logger.warning("embedding call timed out purpose=%s", purpose)
                 raise EmbeddingError(504, "embedding_timeout", "The embedding service timed out.") from None
             except errors.APIError as exc:
                 logger.warning("embedding api error code=%s", exc.code)

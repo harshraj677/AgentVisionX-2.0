@@ -344,7 +344,10 @@ class PostgresDocumentStore:
                 with psycopg.connect(self._dsn, connect_timeout=3, autocommit=True) as conn:
                     conn.execute("SET statement_timeout = 3000")
                     row = conn.execute("SELECT to_regclass('public.rag_meta') IS NOT NULL").fetchone()
-                    return "ok" if row and row[0] else "not_migrated"
+                    if row and row[0]:
+                        return "ok"
+                    logger.warning("document store reachable but not migrated (run: python -m app.db.migrate)")
+                    return "not_migrated"
             except Exception as exc:
                 logger.warning("document store ping failed: %s", type(exc).__name__)
                 return "unavailable"

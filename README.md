@@ -50,7 +50,16 @@ agentvision-x/
 
 ## Quick start (Windows, PowerShell)
 
-Prerequisites: Python 3.11+, Node.js 20+, VS Code, and Expo Go on your phone (or Android Studio's emulator).
+Prerequisites (versions the project was actually developed and tested with; other versions are untested here):
+
+| Tool | Tested with | Notes |
+|---|---|---|
+| Python | 3.13.7 | Older versions are unverified. Dependencies are pinned in `backend/requirements.txt`. |
+| Node.js / npm | 22.19.0 / 10.9.3 | React Native 0.86 declares `^20.19.4 \|\| ^22.13.0 \|\| ^24.3.0 \|\| >=25`; `npm test` additionally needs Node 22.18+ (`--experimental-transform-types`). |
+| Docker Desktop | - | Only for the documents database (pgvector image `pgvector/pgvector:pg17`) and the real-database tests. Chat, privacy, research and the offline tests need no database. |
+| Expo Go / Android emulator | - | Expo SDK 57 (`mobile/package.json`). Expo Go must support the same SDK. |
+
+Release checks: [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md). Phone testing: [docs/DEVICE_VERIFICATION.md](docs/DEVICE_VERIFICATION.md). Backups and restore: [docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md). Before any public deployment: [docs/DEPLOYMENT_BLOCKERS.md](docs/DEPLOYMENT_BLOCKERS.md).
 
 ### 1. Backend
 
@@ -485,6 +494,11 @@ Then open the request details sheet in the app (task type, policy, provider/mode
 | `RESPONSE_PRIVACY_MODE`, `RESPONSE_PRIVACY_POLICY`, `RESPONSE_PRIVACY_DEFAULT_ACTION`, `RESPONSE_PRIVACY_MAX_CHARS` | `policy`, `{}`, `warn`, 200000 | Reply scanning (see above) |
 | `GEMINI_MODELS`, `ROUTER_*`, `MODEL_PROFILES` | see above | Router settings; full list with comments in `.env.example` |
 | `CORS_ORIGINS` | localhost web ports | Only matters for browsers |
+| `LOG_LEVEL` | `INFO` | Python log level. Third-party loggers that could emit analysed text stay at WARNING whatever this is |
+
+Mobile has a single variable, `EXPO_PUBLIC_API_URL` (`mobile/.env`, see `mobile/.env.example`); it is bundled into the app, so it must never hold a secret.
+
+An invalid value (for example `CHUNK_OVERLAP_CHARS` not smaller than `CHUNK_SIZE_CHARS`, or a non-numeric `RAG_TOP_K`) makes the backend stop at startup with a `ValidationError` that names the variable. It does not print `.env` values for secrets (checked in Phase 8.15 for the keys in this repository's `.env`).
 
 ## API contract
 
@@ -523,13 +537,25 @@ Errors always look like `{ "error": { "code", "message", "request_id" } }`. Code
 cd backend
 .\.venv\Scripts\python.exe -m pytest -q      # offline; no API key needed; real-database tests are skipped
 # with the real pgvector tests (needs the avx-pg-test container, see "Documents (RAG)"):
+docker start avx-pg-test                        # the test container has no restart policy: start it after a reboot / Docker restart
 $env:TEST_DATABASE_URL = "postgresql://postgres:pw@127.0.0.1:5433/avx_test"; .\.venv\Scripts\python.exe -m pytest -q
+Remove-Item Env:TEST_DATABASE_URL
 cd ..\mobile
 npm run typecheck                               # tsc --noEmit
-npm test                                        # node --test tests/*.test.mjs (needs Node 22.18+; no extra packages)
+npm test                                        # node --test with a small loader (needs Node 22.18+; no extra packages)
+npx expo export --platform android --output-dir $env:TEMP\avx-export   # bundling check only; dist/ and output dirs are git-ignored or outside the repo
 ```
 
-Last full run on the development machine: backend 506 passed with the real pgvector database (without `TEST_DATABASE_URL` the real-database tests are skipped, so the count of passed tests is lower), mobile 9 passed, `tsc --noEmit` clean. There are no lint or formatter configurations in the repository. No test touches the network or needs an API key; the live Gemini calls and the mobile UI on a physical device are manual checks.
+Last full run on the development machine (Phase 8.15): backend **548 passed** with the real pgvector database (517 offline + 31 `real_postgres`; without `TEST_DATABASE_URL` the 31 database tests are skipped, giving 517 passed / 31 skipped), mobile **33 passed**, `tsc --noEmit` clean, Android export bundled (`expo export --platform android`, Hermes bytecode produced). The export proves the app compiles and bundles; it does not prove it runs on a device. There are no lint or formatter configurations in the repository. No test needs an API key or the network.
+
+**How the tests are classified.**
+- *Offline backend tests* (default): everything uses in-memory fakes and scripted providers (Gemini, embeddings and Tavily are mocked). `pytest -m "not real_postgres"` runs only these, even when a test database is configured.
+- *Real-database suite* (`pytest -m real_postgres`, needs `TEST_DATABASE_URL`): `test_documents_postgres.py` (store/SQL), `test_documents_postgres_e2e.py` (full lifecycle over HTTP) and `test_documents_postgres_workflows.py` (state changes, failed writes with real rollback, concurrent indexing, stale-lease recovery, database outage and recovery). Real PostgreSQL + pgvector, mocked embeddings and model.
+- *Contract tests* (`tests/test_mobile_contract.py`, offline): compare the backend's generated OpenAPI schema with the mobile TypeScript interfaces, enums, the 20-document ask limit and the failure codes the app can show.
+- *Mobile service tests* (`npm test`): run the real `services/api.ts`, `config.ts` and `constants/documents.ts` in Node with a fake `fetch` and stubs for the native modules (`mobile/tests/helpers`). They are **service-level tests, not component, UI or device tests**: the repository has no React Native component-testing framework (it would need `jest-expo` and `@testing-library/react-native`, a large dependency set that has not been added), so the screens themselves are covered only by type-checking, the Android export and manual phone checks.
+- *Live checks* (real Gemini, a physical phone) are manual and not part of the automated suites.
+
+**The tests can never touch your real documents database.** `tests/pg_guard.py` refuses a test database that is not local, whose name lacks the word `test`, or that is the same server and database as `DATABASE_URL` (checked in the environment and in `backend/.env`), and `tests/conftest.py` refuses any real connection from the document store to a database that does not pass the same name rule.
 
 The document tests cover upload validation (types by content, disguised and malformed files, encrypted/textless PDFs, size and Content-Length limits, filename sanitization), page-aware chunking, the embedding adapter (mocked SDK), ingestion privacy before any embedding call (redact/confirm rules, audit events, fail closed), owner isolation for every operation, deletion, retrieval thresholds/limits, insufficient evidence without a model call, citation and link validation, injection inside documents, response privacy on answers and excerpts, routing/fallback, and no content in logs. `tests/test_documents_postgres.py` runs the same isolation/search/cascade checks against a real PostgreSQL + pgvector database when `TEST_DATABASE_URL` is set (otherwise skipped). The research tests cover the Tavily adapter over a mock HTTP transport (request shape, normalization, every error class, malformed bodies, missing key with no request made), URL validation and de-duplication, result/text bounds, injection neutralisation, prompt construction, citation and link validation, and the endpoint end to end: privacy before search, no search on blocked/unconfirmed questions, no generation without evidence, bounded evidence, response privacy on answers and snippets, routing/fallback without repeated searches, no secrets or content in logs, and no network access. The response-privacy tests cover per-category detection and handling, false-positive regressions (placeholders, names, code, URLs, versions), all modes and overrides, redaction integrity (formatting, multiple spans, Unicode), fail-closed behaviour, block mode never returning the original, fallback replies being scanned without extra provider calls, input behaviour unchanged, and no secrets or reply text in logs/errors (including at DEBUG). The routing tests cover the classifier (every category plus unknown/ambiguous input), every policy, single-model and multi-model setups, missing credentials, ineligible/cooling-down models, manual validation, fallback allow/deny/bounds, privacy-before-routing for original/optimized/edited prompts, metadata and request IDs, backward-compatible response fields, no secrets or prompts in logs/errors, and no network access. The optimizer tests cover exact rewrites, idempotence, preservation of constraints/numbers/formats/quotes/code/secrets, the safety guard rejecting bad rewrites, token-estimate labelling, privacy enforcement on optimized and edited prompts, provider-call prevention (including with network access blocked), cancellation, and log hygiene. The privacy tests run the real Presidio engine: detection per category, benign text, redaction and re-scan, overlapping spans, emoji offsets, policy and overrides, edited and redacted prompts, blocked requests with a provider-call counter proving the provider is never reached, fail-closed behaviour, and checks that logs and error bodies contain no sensitive values. The live Gemini call and the mobile UI are not covered by automated tests.
 
@@ -553,6 +579,25 @@ The document tests cover upload validation (types by content, disguised and malf
 | `Activate.ps1 cannot be loaded` | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | Android dev build blocks `http://` | Expo Go allows it. Standalone/dev builds need cleartext traffic enabled or an HTTPS URL. |
 | Expo shows stale env values | `npx expo start -c` |
+| Backend exits at startup with `ValidationError` | An environment variable has an invalid value; the message names it. Fix `backend/.env` (compare with `.env.example`). |
+
+### Telling failures apart (operational logs)
+
+The backend logs to the console (`LOG_LEVEL`). Log lines carry request IDs, codes, counts and exception *class names* only: never keys, authorization headers, connection strings, prompts, questions or document text. Each request's ID is also returned in the `X-Request-ID` header and the error body, so an app error can be matched to a log line.
+
+| Situation | What you see | Where to look |
+|---|---|---|
+| Backend unreachable | App: "Cannot reach the backend". Nothing in the backend log (the request never arrived). | Phone browser `http://<PC IP>:8000/health`; see "Checking the phone-to-backend connection" |
+| Invalid configuration | Backend refuses to start with a `ValidationError` naming the variable. Missing keys are *not* startup errors: `/health` shows which providers/research/embeddings are configured and requests return `provider_not_configured`, `embedding_not_configured`, `research_provider_not_configured`, `documents_database_not_configured`. | Console, `/health` |
+| Database unavailable | `/api/ready` → `database: unavailable`; log `document store ping failed: <ErrorClass>` / `document store error: <ErrorClass>`; document actions return `documents_database_unavailable`. | `/api/ready`, log |
+| Database not migrated | `/api/ready` → `not_migrated`; log `document store reachable but not migrated`. | `python -m app.db.migrate` |
+| Startup state | One line `startup version=… providers={…} research_configured=… embedding_configured=… database=ok\|not_configured\|not_migrated\|unavailable` | First lines of the log |
+| Indexing failed | Log `document embedding failed request_id=… doc=… code=…`; document shows *Failed* with that `error_code`. | Log, app, `POST /api/documents/{id}/reindex` |
+| Indexing interrupted | Log `recovered interrupted indexing doc=…`; `error_code: indexing_interrupted`. | See "Document states and stale indexing recovery" |
+| AI provider failure / timeout | Log `Gemini API error: code=… status=…` or `Gemini call failed: <ErrorClass>`; embeddings: `embedding api error code=…` or `embedding call timed out purpose=…`. API codes: `rate_limited`, `provider_auth_error`, `model_not_found`, `provider_timeout`, `embedding_timeout`, `embedding_rate_limited`, … | Log, request-details sheet |
+| Insufficient retrieval evidence | `404 documents_insufficient_evidence`; log `documents insufficient evidence request_id=… best_similarity=… min_similarity=…` (no model was called). | Tune `RAG_MIN_SIMILARITY` only with your own documents |
+
+There is no metrics, tracing or telemetry service; logs are the only built-in record and live in the console of the uvicorn process (nothing is persisted or rotated by the app).
 
 ## Known limitations
 

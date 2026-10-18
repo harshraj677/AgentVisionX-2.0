@@ -7,7 +7,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env       # then set GEMINI_API_KEY
-python -m pytest
+python -m pytest                  # offline; add TEST_DATABASE_URL for the real pgvector tests (root README)
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -16,7 +16,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 | Path | Role |
 |---|---|
 | `app/main.py` | App factory, CORS, request-ID + body-size middleware |
-| `app/api/routes.py` | `/health`, `/api/chat` |
+| `app/api/routes.py` | All HTTP routes (`/health`, `/api/ready`, chat, privacy, optimize, research, documents) |
 | `app/services/chat_service.py` | The chat workflow: validate → pick provider → call → build metadata. Future privacy/optimizer/router steps go here. |
 | `app/providers/base.py` | `LLMProvider` interface + `ProviderError` |
 | `app/providers/gemini.py` | Real Gemini adapter (`google-genai`) |
@@ -34,7 +34,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 | `app/router/` | `classifier.py` (local task classification), `router.py` (eligibility, policies, bounded fallback), `availability.py` (cooldowns, measured latency) |
 | `app/core/` | Settings (env vars) and error handlers |
 | `app/schemas/` | Pydantic request/response models |
-| `tests/` | API tests (fake provider) and Gemini adapter tests (mocked SDK) |
+| `tests/` | Offline API tests (fakes/mocks), contract tests against the mobile client, and `real_postgres` tests (need `TEST_DATABASE_URL`); see the root README, "Testing" |
 
 To add a provider: implement `LLMProvider` (`is_configured`, `list_models`, `default_model`, `generate`), register it in `providers/registry.py`, and add its name to the `provider` Literal in `schemas/chat.py`. The router picks it up automatically once it is configured, implemented and lists models.
 
