@@ -24,7 +24,7 @@ from tests.helpers import ScriptedProvider, make_settings, reply
 from tests.pg_guard import safe_test_database
 
 DSN, SKIP_REASON = safe_test_database()
-pytestmark = pytest.mark.skipif(DSN is None, reason=SKIP_REASON)
+pytestmark = [pytest.mark.skipif(DSN is None, reason=SKIP_REASON), pytest.mark.real_postgres]
 
 PDF_PAGES = [
     "this handbook explains the onboarding steps for new staff members.",

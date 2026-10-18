@@ -38,6 +38,33 @@ OK_RESULT = ProviderResult(
 )
 
 
+@pytest.fixture(autouse=True, scope="session")
+def _tests_never_open_a_connection_to_a_non_test_database():
+    """Safety net for the whole suite. `import app.main` builds an app from the real backend/.env, so a stray test could
+    otherwise reach the application's own database. Any real connection attempt by the document store is refused unless the
+    database is local and its name contains 'test' (avx_test). In-memory fakes never connect, so they are unaffected."""
+    from app.documents.store import PostgresDocumentStore
+    from tests.pg_guard import is_test_database_url
+
+    real_get_pool, real_ping = PostgresDocumentStore._get_pool, PostgresDocumentStore.ping
+
+    def check(store):
+        if store._dsn and not is_test_database_url(store._dsn):
+            raise RuntimeError("refused: tests may only connect to a local database whose name contains 'test'")
+
+    def guarded_get_pool(self):
+        check(self)
+        return real_get_pool(self)
+
+    async def guarded_ping(self):
+        check(self)
+        return await real_ping(self)
+
+    PostgresDocumentStore._get_pool, PostgresDocumentStore.ping = guarded_get_pool, guarded_ping
+    yield
+    PostgresDocumentStore._get_pool, PostgresDocumentStore.ping = real_get_pool, real_ping
+
+
 @pytest.fixture
 def make_client():
     def _make(provider: LLMProvider | None = None, **overrides) -> TestClient:

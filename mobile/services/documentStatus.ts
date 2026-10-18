@@ -63,9 +63,14 @@ export function describeDocument(d: DocumentInfo, reason: string, categories: st
   }
 }
 
+/** The backend rejects a question about more documents than this (AskRequest.document_ids maxItems). */
+export const MAX_ASK_DOCUMENTS = 20;
+
 export interface Askable {
   /** Selected documents that exist and are ready: the only ones a question should be sent for. */
   readyIds: string[];
+  /** Ready documents left out because more than MAX_ASK_DOCUMENTS were selected (the first ones in the given order are kept). */
+  overLimit: number;
   /** Selected documents the server no longer has (deleted elsewhere or never existed). */
   missing: number;
   /** Selected documents that exist but are not ready (processing, needs review, failed). */
@@ -75,7 +80,7 @@ export interface Askable {
 export function selectAskable(selectedIds: string[], docs: DocumentInfo[]): Askable {
   const byId = new Map(docs.map((d) => [d.id, d]));
   const unique = [...new Set(selectedIds)];
-  const readyIds: string[] = [];
+  let readyIds: string[] = [];
   let missing = 0;
   let notReady = 0;
   for (const id of unique) {
@@ -84,7 +89,9 @@ export function selectAskable(selectedIds: string[], docs: DocumentInfo[]): Aska
     else if (d.status !== 'ready') notReady += 1;
     else readyIds.push(id);
   }
-  return { readyIds, missing, notReady };
+  const overLimit = Math.max(0, readyIds.length - MAX_ASK_DOCUMENTS);
+  readyIds = readyIds.slice(0, MAX_ASK_DOCUMENTS);
+  return { readyIds, overLimit, missing, notReady };
 }
 
 /** Failures after which asking the same (already approved) question again is safe and likely to help. */

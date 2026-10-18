@@ -104,7 +104,7 @@ export default function AskDocumentsScreen() {
   const parts = result ? result.answer.split(/(\[D\d+\])/g) : [];
   const refs = new Set(result?.passages.map((p) => p.ref));
   const selected = result?.passages.find((p) => p.ref === open) ?? null;
-  const skipped = askable ? askable.missing + askable.notReady : 0;
+  const skipped = askable ? askable.missing + askable.notReady + askable.overLimit : 0;
   const canAsk = !!docs && askIds.length > 0 && !!question.trim();
 
   return (
@@ -123,7 +123,7 @@ export default function AskDocumentsScreen() {
             <Text style={[styles.status, styles.warn]} accessibilityRole="alert">
               {askIds.length === 0
                 ? 'None of the selected documents can be asked right now (they were deleted or are not indexed yet). Go back and pick a ready document.'
-                : `${skipped} selected document${skipped === 1 ? ' was' : 's were'} skipped because ${skipped === 1 ? 'it is' : 'they are'} no longer available or not indexed yet.`}
+                : `${skipped} selected document${skipped === 1 ? ' was' : 's were'} skipped because ${skipped === 1 ? 'it is' : 'they are'} no longer available, not indexed yet or over the limit of 20 documents per question.`}
             </Text>
           ) : null}
 

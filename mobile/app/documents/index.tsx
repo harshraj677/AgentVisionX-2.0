@@ -12,7 +12,7 @@ import { describeError, documentErrorMessage, formatBytes } from '@/constants/do
 import { categoryList } from '@/constants/privacy';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { ApiError, decideDocumentPrivacy, deleteDocument, listDocuments, reindexDocument, uploadDocument } from '@/services/api';
-import { canRetryIndexing, describeDocument, type DocTone } from '@/services/documentStatus';
+import { MAX_ASK_DOCUMENTS, canRetryIndexing, describeDocument, type DocTone } from '@/services/documentStatus';
 import { latestOnly } from '@/services/latest';
 import type { DocumentInfo } from '@/types/documents';
 
@@ -263,7 +263,11 @@ export default function DocumentsScreen() {
               <Button label="Upload PDF or TXT" onPress={() => void pickAndUpload()} disabled={pickerOpen} />
             )}
             {ready.length > 1 ? (
-              <Button label={`Ask all ${ready.length} ready documents`} variant="secondary" onPress={() => router.push({ pathname: '/documents/ask', params: { ids: ready.map((d) => d.id).join(',') } })} />
+              <Button
+                label={ready.length > MAX_ASK_DOCUMENTS ? `Ask the ${MAX_ASK_DOCUMENTS} newest ready documents` : `Ask all ${ready.length} ready documents`}
+                variant="secondary"
+                onPress={() => router.push({ pathname: '/documents/ask', params: { ids: ready.slice(0, MAX_ASK_DOCUMENTS).map((d) => d.id).join(',') } })}
+              />
             ) : null}
             {problem ? <ErrorBanner message={problem.message} onRetry={problem.retry} /> : null}
           </View>

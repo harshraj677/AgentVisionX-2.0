@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { RETRYABLE_ASK_CODES, canRetryIndexing, describeDocument, selectAskable } from '../services/documentStatus.ts';
+import { MAX_ASK_DOCUMENTS, RETRYABLE_ASK_CODES, canRetryIndexing, describeDocument, selectAskable } from '../services/documentStatus.ts';
 import { latestOnly } from '../services/latest.ts';
 import { connectionFailureTitle, timeoutMessage } from '../services/validate.ts';
 
@@ -57,9 +57,9 @@ test('every status has a label, tone, explanation and exactly one next action', 
 
 test('asking uses only documents that exist and are ready, and reports the rest', () => {
   const docs = [doc({ id: 'a' }), doc({ id: 'b', status: 'processing' }), doc({ id: 'c', status: 'failed' })];
-  assert.deepEqual(selectAskable(['a', 'b', 'c', 'gone', 'a'], docs), { readyIds: ['a'], missing: 1, notReady: 2 });
-  assert.deepEqual(selectAskable([], docs), { readyIds: [], missing: 0, notReady: 0 });
-  assert.deepEqual(selectAskable(['x'], []), { readyIds: [], missing: 1, notReady: 0 });
+  assert.deepEqual(selectAskable(['a', 'b', 'c', 'gone', 'a'], docs), { readyIds: ['a'], overLimit: 0, missing: 1, notReady: 2 });
+  assert.deepEqual(selectAskable([], docs), { readyIds: [], overLimit: 0, missing: 0, notReady: 0 });
+  assert.deepEqual(selectAskable(['x'], []), { readyIds: [], overLimit: 0, missing: 1, notReady: 0 });
 });
 
 test('only transient network failures are offered a retry for a question', () => {
@@ -88,4 +88,14 @@ test('connection failures get a specific headline and an actionable timeout mess
   const m = timeoutMessage('http://192.168.1.5:8000');
   assert.match(m, /http:\/\/192\.168\.1\.5:8000/);
   assert.match(m, /same Wi-Fi/);
+});
+
+test('never selects more documents than the backend accepts per question (it rejects more than 20 with a validation error)', () => {
+  assert.equal(MAX_ASK_DOCUMENTS, 20);
+  const many = Array.from({ length: 25 }, (_, i) => doc({ id: `d${i}` }));
+  const r = selectAskable(many.map((d) => d.id), many);
+  assert.equal(r.readyIds.length, 20);
+  assert.deepEqual(r.readyIds, many.slice(0, 20).map((d) => d.id)); // the first (newest) ones are kept, in order
+  assert.equal(r.overLimit, 5);
+  assert.equal(selectAskable(['d1'], many).overLimit, 0);
 });

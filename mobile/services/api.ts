@@ -36,6 +36,8 @@ async function request<T>(
   external?: AbortSignal,
   validate: (body: unknown) => void = expectObject,
 ): Promise<T> {
+  // Stopped before the request even started (e.g. while the document scope was loading): do not send it at all.
+  if (external?.aborted) throw new ApiError('Stopped waiting for the server.', 'cancelled');
   const url = `${getApiUrl()}${path}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
