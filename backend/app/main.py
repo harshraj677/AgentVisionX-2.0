@@ -8,7 +8,8 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import VERSION, router
+from app.api.routes import VERSION, public_router, router
+from app.auth.oidc import OidcVerifier
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.privacy.detector import PrivacyDetector
@@ -58,7 +59,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if close is not None:  # release pooled database connections on shutdown
             await asyncio.to_thread(close)
 
-    app = FastAPI(title="AgentVision X API", version=VERSION, lifespan=lifespan)
+    oidc = settings.auth_mode == "oidc"
+    # In oidc mode the interactive docs and the schema are not served (they map every private route for anyone).
+    docs = {"docs_url": None, "redoc_url": None, "openapi_url": None} if oidc else {}
+    app = FastAPI(title="AgentVision X API", version=VERSION, lifespan=lifespan, **docs)
+    app.state.auth = OidcVerifier(settings) if oidc else None
     registry = ProviderRegistry(settings)
     privacy = PrivacyService(settings, shared_detector(settings.privacy_min_score))
     app.state.registry = registry
@@ -77,13 +82,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings, privacy, app.state.router, app.state.response_privacy, TavilyClient(settings)
     )
 
+    # CORS only matters for browsers (native apps ignore it) and is not an access control. In oidc mode only the headers
+    # the API needs are allowed; the development mode keeps the earlier permissive setting for X-Document-Scope.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_methods=["GET", "POST"],
-        allow_headers=["*"],
+        allow_headers=["Authorization", "Content-Type"] if oidc else ["*"],
         expose_headers=["X-Request-ID"],
     )
+
+    http_log = logging.getLogger("agentvision.http")  # path and sizes only: never headers, bodies or file names
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
@@ -95,11 +104,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         limit = settings.document_max_upload_bytes + 64 * 1024 if is_upload else settings.max_request_bytes
         if is_upload and not (length and length.isdigit()):
             # Checked BEFORE the multipart body is parsed, so an unbounded chunked upload is never spooled.
+            http_log.info("request rejected request_id=%s code=length_required method=%s path=%s", request_id, request.method, request.url.path)
             response = JSONResponse(
                 {"error": {"code": "length_required", "message": "Uploads must declare their size (Content-Length).", "request_id": request_id}},
                 status_code=411,
             )
         elif length and length.isdigit() and int(length) > limit:
+            http_log.info(
+                "request rejected request_id=%s code=payload_too_large method=%s path=%s declared_bytes=%s limit_bytes=%d",
+                request_id, request.method, request.url.path, length, limit,
+            )
             response = JSONResponse(
                 {"error": {"code": "payload_too_large", "message": "Request body is too large.", "request_id": request_id}},
                 status_code=413,
@@ -110,6 +124,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     register_error_handlers(app)
+    app.include_router(public_router)
     app.include_router(router)
     return app
 

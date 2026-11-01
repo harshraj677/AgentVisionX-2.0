@@ -2,6 +2,8 @@
 
 **Nothing in this file has been performed on a physical phone.** Every row starts as NOT TESTED. Change a result only after a person has done the step on a real device and wrote down what they saw. Automated tests (service-level, no UI) do not count as phone results.
 
+**Status of this checklist (updated 2026-10-25, Phase 3.9): no physical-phone result has been reported.** Every row below is still NOT TESTED and row 12 is BLOCKED. Requests that succeeded from the PC itself (`localhost`) or from the PC's own Wi-Fi address do **not** show that a phone can reach the backend, and neither do automated tests with fake providers; only a person's own report from a real device counts. Device model, Android version, Expo Go version and tester are deliberately blank until someone reports them.
+
 Record: device model ______  Android version ______  Expo Go version ______  tester ______  date ______  backend commit/state ______
 
 Labels in this document were taken from the current screens (`mobile/app/settings.tsx`, `mobile/app/documents/index.tsx`, `mobile/app/documents/ask.tsx`, `mobile/services/validate.ts`, `mobile/constants/documents.ts`). If a screen's wording changed since, trust the screen and fix this file.

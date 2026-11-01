@@ -11,5 +11,7 @@ psycopg[binary]==3.3.6  # PostgreSQL + pgvector (documents)
 psycopg-pool==3.3.3
 pypdf==6.20.1  # PDF text extraction (parses only; never executes PDF content)
 python-multipart==0.0.32  # file uploads
+PyJWT==2.15.1  # AUTH_MODE=oidc: RS256 access-token verification against the issuer's JWKS
+cryptography==50.0.2  # RSA support for PyJWT (was already installed as a transitive dependency)
 # test-only
 pytest==9.1.1

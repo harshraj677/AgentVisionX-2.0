@@ -82,6 +82,45 @@ class ResponsePrivacyService:
             return None
         return None if failure else out
 
+    # ---- client-supplied assistant history ------------------------------------------------------------------
+
+    async def check_history(self, messages, request_id: str) -> None:
+        """Rejects client-supplied ASSISTANT messages that the response policy would not have let through.
+
+        A genuine assistant message in the history is an earlier reply of ours, and every reply passed the response gate:
+        redact-level values were replaced by placeholders and block-level replies were withheld. So a genuine message holds
+        no redact/block-level finding, and the same check can only reject forged (or pre-policy-change) messages. Warn-level
+        entities (emails, phone numbers, PAN, IBAN ...) are allowed by design, which is the documented residual risk.
+        Runs before any provider call. Fails closed. Never logs or returns matched values."""
+        targets = [(i, m.content) for i, m in enumerate(messages) if m.role == "assistant"]
+        if not targets:
+            return
+
+        def work() -> list[tuple[int, dict[str, int]]]:
+            hits = []
+            for i, text in targets:
+                found = Counter(f.category for f in self._findings(text) if f.action in ("redact", "block"))
+                if found:
+                    hits.append((i, dict(found)))
+            return hits
+
+        try:
+            hits = await asyncio.to_thread(work)
+        except Exception as exc:
+            logger.error("history privacy scan failed request_id=%s: %s", request_id, type(exc).__name__)
+            raise AppError(503, "privacy_engine_unavailable", "The privacy check failed, so the request was not processed.") from None
+        logger.info(
+            "history privacy request_id=%s assistant_messages=%d rejected=%d categories=%s",
+            request_id, len(targets), len(hits), dict(sum((Counter(c) for _, c in hits), Counter())),
+        )
+        if hits:
+            raise AppError(
+                403, "history_privacy_blocked",
+                "An earlier assistant message in this conversation contains sensitive information that the response privacy "
+                "policy does not allow, so the request was not sent. Start a new conversation.",
+                {"messages": [{"message_index": i, "categories": c} for i, c in hits]},
+            )
+
     # ---- public --------------------------------------------------------------------------------------------
 
     async def process(self, text: str, request_id: str) -> tuple[str, ResponsePrivacy]:

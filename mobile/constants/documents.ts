@@ -1,4 +1,5 @@
 import { ApiError } from '@/services/api';
+import { UPLOAD_NOT_COMPLETED_MESSAGE } from '@/services/validate';
 
 const MESSAGES: Record<string, string> = {
   documents_database_not_configured: 'Documents are not set up on the server (no DATABASE_URL). See the README.',
@@ -30,6 +31,9 @@ const MESSAGES: Record<string, string> = {
   indexing_interrupted: 'Indexing was interrupted (the server restarted or stopped).',
   document_indexing_in_progress: 'This document is already being indexed. Wait a moment, then pull down to refresh.',
   document_not_reindexable: 'This document cannot be re-indexed right now.',
+  upload_failed: UPLOAD_NOT_COMPLETED_MESSAGE,
+  file_empty: 'The selected file is empty.',
+  file_unreadable: 'The selected file could not be read. Please pick it again.',
   cancelled: 'The app stopped waiting. The server may still finish what it started.',
 };
 

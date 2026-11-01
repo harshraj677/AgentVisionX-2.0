@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import re
 from collections import Counter
 
 from app.core.config import Settings
@@ -10,6 +11,15 @@ from app.schemas.chat import ChatMessage
 from app.schemas.privacy import Finding, PrivacyRedactResponse, PrivacyScanResponse, PrivacySummary
 
 logger = logging.getLogger("agentvision.privacy")
+
+# Reference-context phone filter (see PrivacyService._drop_reference_numbers_read_as_phones).
+_LOW_PHONE_SCORE = 0.4
+_REFERENCE_BEFORE = re.compile(
+    r"\b(?:ref|reference|invoice|order|tracking|txn|transaction|ticket|case|isbn)\b"
+    r"(?:[ \t]*(?:no|number|num|id)\b\.?|[ \t]*#)?[ \t:#.\-]*$",
+    re.IGNORECASE,
+)
+_INDIAN_MOBILE = re.compile(r"^(?:\+?91)?[6-9]\d{9}$")
 
 
 class PrivacyService:
@@ -24,7 +34,34 @@ class PrivacyService:
 
     def _findings(self, text: str) -> list[Finding]:
         raw = self.detector.detect(text)
-        return self.merge_findings(self._with_actions(raw))
+        findings = self._drop_aadhaar_inside_iban(self._with_actions(raw))
+        return self.merge_findings(self._drop_reference_numbers_read_as_phones(text, findings))
+
+    @staticmethod
+    def _drop_reference_numbers_read_as_phones(text: str, findings: list[Finding]) -> list[Finding]:
+        """Presidio's phone recognizer reads many 10-11 digit runs ("invoice 12345678901") as valid phone numbers at the
+        minimum score 0.4. Such a LOW-confidence phone finding is dropped only when a reference word sits directly before it
+        and the value is not shaped like an Indian mobile number. Higher-scoring phone findings are never touched.
+        Input/document scanning only."""
+        out = []
+        for f in findings:
+            if (f.category == "PHONE_NUMBER" and f.score <= _LOW_PHONE_SCORE
+                    and _REFERENCE_BEFORE.search(text[max(0, f.start - 40):f.start])
+                    and not _INDIAN_MOBILE.match(re.sub(r"[\s\-]", "", text[f.start:f.end]))):
+                continue
+            out.append(f)
+        return out
+
+    @staticmethod
+    def _drop_aadhaar_inside_iban(findings: list[Finding]) -> list[Finding]:
+        """A spaced IBAN ("GB82 WEST 1234 5698 7654 32") contains three 4-digit groups that the grouped Aadhaar rule also matches.
+        An IN_AADHAAR span lying ENTIRELY inside an IBAN_CODE finding (Presidio validates the IBAN checksum) is dropped, so the
+        IBAN keeps its own category and action. Input/document scanning only: replies keep the stricter merged result."""
+        ibans = [(f.start, f.end) for f in findings if f.category == "IBAN_CODE"]
+        if not ibans:
+            return findings
+        return [f for f in findings
+                if not (f.category == "IN_AADHAAR" and any(s <= f.start and f.end <= e for s, e in ibans))]
 
     def _with_actions(self, raw: list[RawFinding]) -> list[Finding]:
         out = []
@@ -56,6 +93,67 @@ class PrivacyService:
             else:
                 merged.append(f)
         return merged
+
+    # ---- values split across neighbouring texts (PDF pages) -------------------------------------------------------
+    # Pages are never merged. For each ADJACENT pair a window "tail of page N + \n + head of page N+1" is scanned, and only
+    # findings that really straddle the join are kept, each mapped back to a span on both pages. A bare "\n" is the join, so
+    # rules that need a label on the same line (password, Aadhaar/PAN/bank labels) do not match across a page break.
+    BOUNDARY_WINDOW = 200
+
+    @classmethod
+    def _tail(cls, text: str) -> tuple[str, int]:
+        """Last BOUNDARY_WINDOW characters, starting at a token boundary, and their offset in `text`."""
+        if len(text) <= cls.BOUNDARY_WINDOW:
+            return text, 0
+        cut = len(text) - cls.BOUNDARY_WINDOW
+        if not text[cut - 1].isspace() and not text[cut].isspace():  # cut through a token: drop the partial token
+            skip = next((i for i, c in enumerate(text[cut:]) if c.isspace()), None)
+            if skip is None:
+                return "", len(text)
+            cut += skip
+        return text[cut:], cut
+
+    @classmethod
+    def _head(cls, text: str) -> str:
+        if len(text) <= cls.BOUNDARY_WINDOW:
+            return text
+        end = cls.BOUNDARY_WINDOW
+        if not text[end - 1].isspace() and not text[end].isspace():
+            end = next((i for i in range(end - 1, -1, -1) if text[i].isspace()), 0)
+        return text[:end]
+
+    def boundary_hits(self, texts: list[str], adjacent: list[bool]) -> list[tuple[int, Finding, Finding]]:
+        """Findings that straddle the join of texts[i] and texts[i+1] (only where adjacent[i]). Each hit is
+        (i, span on texts[i], span on texts[i+1]); offsets are local to each text. Raises if the engine fails."""
+        hits: list[tuple[int, Finding, Finding]] = []
+        for i, is_adjacent in enumerate(adjacent):
+            if not is_adjacent:
+                continue
+            left, right = texts[i], texts[i + 1]
+            tail, offset = self._tail(left)
+            head = self._head(right)
+            if not tail or not head:
+                continue
+            join = len(tail)
+            for f in self._findings(f"{tail}\n{head}"):
+                if f.start < join and f.end > join + 1:  # at least one character on each side of the join
+                    hits.append((
+                        i,
+                        Finding(category=f.category, start=offset + f.start, end=len(left), score=f.score, action=f.action),
+                        Finding(category=f.category, start=0, end=f.end - join - 1, score=f.score, action=f.action),
+                    ))
+        return hits
+
+    def redact_sequence(self, texts: list[str], adjacent: list[bool]) -> tuple[list[str], bool]:
+        """Redacts each text (single-text findings plus both halves of every boundary hit) and re-verifies the exact output,
+        boundaries included. Returns (redacted texts, clean)."""
+        per_text = [self._findings(t) for t in texts]
+        for i, left, right in self.boundary_hits(texts, adjacent):
+            per_text[i].append(left)
+            per_text[i + 1].append(right)
+        out = [self.apply_redaction(t, self.merge_findings(f)) for t, f in zip(texts, per_text)]
+        clean = all(not self._findings(t) for t in out) and not self.boundary_hits(out, adjacent)
+        return out, clean
 
     @staticmethod
     def _response(findings: list[Finding]) -> PrivacyScanResponse:

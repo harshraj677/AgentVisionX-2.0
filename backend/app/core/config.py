@@ -96,11 +96,41 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:8081,http://localhost:19006"
     log_level: str = "INFO"
 
+    # Authentication (Phase 4.2b). AUTH_MODE=dev_header keeps the development-only X-Document-Scope behaviour (no sign-in;
+    # chat and the other routes are open) and is refused unless ENVIRONMENT=development. AUTH_MODE=oidc requires a verified
+    # RS256 access token from AUTH_ISSUER on every private route. There is no fallback from oidc to dev_header.
+    environment: Literal["development", "production"] = "development"
+    auth_mode: Literal["dev_header", "oidc"] = "dev_header"
+    auth_issuer: str | None = None  # exactly the token's "iss", e.g. https://<AUTH0_DOMAIN>/ (Auth0 adds the trailing slash)
+    auth_audience: str | None = None  # the Auth0 API Identifier (the token's "aud")
+    auth_jwks_url: str | None = None  # default: <AUTH_ISSUER>.well-known/jwks.json
+    auth_leeway_seconds: int = Field(default=30, ge=0, le=120)  # clock-skew allowance for exp/nbf
+    auth_jwks_cache_seconds: int = Field(default=600, ge=60, le=86_400)
+    auth_jwks_timeout_seconds: float = Field(default=5, gt=0, le=30)
+
     @model_validator(mode="after")
     def _check_chunking(self) -> "Settings":
         if self.chunk_overlap_chars >= self.chunk_size_chars:
             raise ValueError("CHUNK_OVERLAP_CHARS must be smaller than CHUNK_SIZE_CHARS")
         return self
+
+    @model_validator(mode="after")
+    def _check_auth(self) -> "Settings":
+        if self.auth_mode == "dev_header" and self.environment != "development":
+            raise ValueError("AUTH_MODE=dev_header is development-only; set AUTH_MODE=oidc (with AUTH_ISSUER and AUTH_AUDIENCE)")
+        if self.auth_mode == "oidc":
+            if not self.auth_issuer or not self.auth_audience:
+                raise ValueError("AUTH_MODE=oidc needs AUTH_ISSUER and AUTH_AUDIENCE")
+            for name, url in (("AUTH_ISSUER", self.auth_issuer), ("AUTH_JWKS_URL", self.auth_jwks_url)):
+                if url and not url.startswith("https://"):  # an empty value (as in .env.example) means "not set"
+                    raise ValueError(f"{name} must be an https:// URL")
+        return self
+
+    @property
+    def jwks_url(self) -> str:
+        if self.auth_jwks_url:
+            return self.auth_jwks_url
+        return (self.auth_issuer or "").rstrip("/") + "/.well-known/jwks.json"
 
     @property
     def gemini_model_list(self) -> list[str]:

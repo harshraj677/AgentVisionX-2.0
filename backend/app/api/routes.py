@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
+from fastapi.responses import JSONResponse
 
+from app.auth.deps import document_owner, require_user
 from app.core.errors import AppError
-from app.documents.scope import owner_scope
 
 from app.schemas.chat import ChatRequest, ChatResponse, DocumentsHealth, HealthResponse, ReadyResponse
 from app.schemas.documents import AskRequest, AskResponse, DocumentList, DocumentOut, PrivacyDecisionRequest
@@ -19,7 +20,11 @@ from app.services.chat_service import ChatService
 from app.services.optimizer_service import OptimizerService
 from app.services.privacy_service import PrivacyService
 
-router = APIRouter()
+# Public: only these two, and in AUTH_MODE=oidc they return status (and version) only. Everything else is on `router`,
+# which requires an authenticated user for EVERY route it holds (tests/test_auth.py fails if a route escapes it).
+public_router = APIRouter()
+router = APIRouter(dependencies=[Depends(require_user)])
+PUBLIC_PATHS = frozenset({"/health", "/api/ready"})
 VERSION = "0.7.0"
 
 
@@ -35,8 +40,14 @@ def get_optimizer_service(request: Request) -> OptimizerService:
     return request.app.state.optimizer
 
 
-@router.get("/health", response_model=HealthResponse)
+def _minimal(request: Request) -> bool:
+    return request.app.state.settings.auth_mode == "oidc"
+
+
+@public_router.get("/health", response_model=HealthResponse)
 async def health(request: Request) -> HealthResponse:
+    if _minimal(request):  # no provider, model or database details for unauthenticated callers
+        return JSONResponse({"status": "ok", "version": VERSION})  # type: ignore[return-value]
     return HealthResponse(
         version=VERSION,
         providers=request.app.state.registry.configured_status(),
@@ -54,11 +65,14 @@ async def health(request: Request) -> HealthResponse:
     )
 
 
-@router.get("/api/ready", response_model=ReadyResponse)
+@public_router.get("/api/ready", response_model=ReadyResponse)
 async def ready(request: Request) -> ReadyResponse:
     """Readiness: is the document database actually reachable? Never calls an AI provider and exposes no details."""
     database = await request.app.state.documents.readiness()
-    return ReadyResponse(status="ok" if database in ("ok", "not_configured") else "degraded", database=database)
+    status = "ok" if database in ("ok", "not_configured") else "degraded"
+    if _minimal(request):  # the specific database state is a diagnostic, not for anonymous callers
+        return JSONResponse({"status": status})  # type: ignore[return-value]
+    return ReadyResponse(status=status, database=database)
 
 
 @router.post("/api/chat", response_model=ChatResponse)
@@ -102,10 +116,11 @@ async def research(req: ResearchRequest, request: Request) -> ResearchResponse:
     return await request.app.state.research.research(req, request.state.request_id)
 
 
-# ---- documents (Phase 7). Every route is scoped by the X-Document-Scope owner; IDs alone never grant access. ----
+# ---- documents (Phase 7). Every route is scoped by `document_owner` (the verified user in AUTH_MODE=oidc, the
+# X-Document-Scope key in development dev_header mode); IDs alone never grant access. ----
 
 @router.post("/api/documents", response_model=DocumentOut, status_code=201)
-async def upload_document(request: Request, file: UploadFile = File(...), owner: str = Depends(owner_scope)) -> DocumentOut:
+async def upload_document(request: Request, file: UploadFile = File(...), owner: str = Depends(document_owner)) -> DocumentOut:
     limit = request.app.state.settings.document_max_upload_bytes
     data = await file.read(limit + 1)  # never read more than the limit allows
     if len(data) > limit:
@@ -114,33 +129,33 @@ async def upload_document(request: Request, file: UploadFile = File(...), owner:
 
 
 @router.get("/api/documents", response_model=DocumentList)
-async def list_documents(request: Request, owner: str = Depends(owner_scope)) -> DocumentList:
+async def list_documents(request: Request, owner: str = Depends(document_owner)) -> DocumentList:
     return DocumentList(documents=await request.app.state.documents.list(owner))
 
 
 @router.post("/api/documents/ask", response_model=AskResponse)
-async def ask_documents(req: AskRequest, request: Request, owner: str = Depends(owner_scope)) -> AskResponse:
+async def ask_documents(req: AskRequest, request: Request, owner: str = Depends(document_owner)) -> AskResponse:
     return await request.app.state.documents.ask(owner, req, request.state.request_id)
 
 
 @router.get("/api/documents/{document_id}", response_model=DocumentOut)
-async def get_document(document_id: str, request: Request, owner: str = Depends(owner_scope)) -> DocumentOut:
+async def get_document(document_id: str, request: Request, owner: str = Depends(document_owner)) -> DocumentOut:
     return await request.app.state.documents.get(owner, document_id)
 
 
 @router.post("/api/documents/{document_id}/privacy-decision", response_model=DocumentOut)
 async def document_privacy_decision(
-    document_id: str, req: PrivacyDecisionRequest, request: Request, owner: str = Depends(owner_scope)
+    document_id: str, req: PrivacyDecisionRequest, request: Request, owner: str = Depends(document_owner)
 ) -> DocumentOut:
     return await request.app.state.documents.decide(owner, document_id, req.decision, request.state.request_id)
 
 
 @router.post("/api/documents/{document_id}/reindex", response_model=DocumentOut)
-async def reindex_document(document_id: str, request: Request, owner: str = Depends(owner_scope)) -> DocumentOut:
+async def reindex_document(document_id: str, request: Request, owner: str = Depends(document_owner)) -> DocumentOut:
     return await request.app.state.documents.reindex(owner, document_id, request.state.request_id)
 
 
 @router.delete("/api/documents/{document_id}", status_code=204)
-async def delete_document(document_id: str, request: Request, owner: str = Depends(owner_scope)) -> Response:
+async def delete_document(document_id: str, request: Request, owner: str = Depends(document_owner)) -> Response:
     await request.app.state.documents.delete(owner, document_id, request.state.request_id)
     return Response(status_code=204)

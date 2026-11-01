@@ -7,12 +7,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 class AppError(Exception):
     """An error we raise on purpose; becomes a clean JSON response."""
 
-    def __init__(self, status_code: int, code: str, message: str, details: object | None = None):
+    def __init__(self, status_code: int, code: str, message: str, details: object | None = None, headers: dict[str, str] | None = None):
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.details = details
+        self.headers = headers
 
 
 def _body(request: Request, code: str, message: str, details: object | None = None) -> dict:
@@ -29,7 +30,7 @@ def _body(request: Request, code: str, message: str, details: object | None = No
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def app_error(request: Request, exc: AppError) -> JSONResponse:
-        return JSONResponse(_body(request, exc.code, exc.message, exc.details), status_code=exc.status_code)
+        return JSONResponse(_body(request, exc.code, exc.message, exc.details), status_code=exc.status_code, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:

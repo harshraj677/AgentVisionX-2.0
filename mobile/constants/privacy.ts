@@ -9,11 +9,14 @@ const LABELS: Record<string, string> = {
   US_PASSPORT: 'Passport number',
   US_ITIN: 'US ITIN',
   US_BANK_NUMBER: 'Bank account number',
+  IN_BANK_ACCOUNT: 'Possible bank account number',
   IN_AADHAAR: 'Aadhaar number',
   IN_PAN: 'PAN number',
   PERSON: 'Person name',
   IP_ADDRESS: 'IP address',
   IBAN_CODE: 'Bank account (IBAN)',
+  IFSC_CODE: 'Bank IFSC code',
+  UPI_ID: 'UPI ID',
   MEDICAL_LICENSE: 'Medical license',
 };
 

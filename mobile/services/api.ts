@@ -15,7 +15,7 @@ import type { ResearchRequest, ResearchResponse } from '@/types/research';
 
 import { getApiUrl } from './config';
 import { getDocumentScope } from './documentScope';
-import { INVALID_RESPONSE_MESSAGE, expectObject, networkErrorMessage, timeoutMessage, validateChat, validateDocumentList, validateHealth, validateReady } from './validate';
+import { INVALID_RESPONSE_MESSAGE, UPLOAD_NOT_COMPLETED_MESSAGE, expectObject, networkErrorMessage, timeoutMessage, validateChat, validateDocumentList, validateHealth, validateReady } from './validate';
 
 export class ApiError extends Error {
   constructor(
@@ -27,6 +27,18 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
+}
+
+/** Development-only diagnostics (Metro console). Never receives bodies, file names, file paths, headers or tokens. */
+function devLog(message: string): void {
+  if (typeof __DEV__ !== 'undefined' && __DEV__) console.log(`[api] ${message}`);
+}
+
+/** What a failed fetch threw, reduced to "Name: message" with URLs and file paths removed. React Native reports an
+ *  unreadable upload file and a dropped connection with the same TypeError, so this cannot tell them apart by itself. */
+function describeThrown(e: unknown): string {
+  const raw = e instanceof Error ? `${e.name}: ${e.message}` : typeof e;
+  return raw.replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, '<url>').slice(0, 160);
 }
 
 async function request<T>(
@@ -44,17 +56,20 @@ async function request<T>(
   const onExternalAbort = () => controller.abort();
   external?.addEventListener('abort', onExternalAbort);
   let response: Response;
+  const startedAt = Date.now();
   try {
     response = await fetch(url, { ...init, signal: controller.signal });
   } catch (e) {
+    const cause = describeThrown(e);
+    devLog(`${init.method ?? 'GET'} ${path} did not complete after ${Date.now() - startedAt} ms: ${cause}${external?.aborted ? ' (stopped by user)' : controller.signal.aborted ? ' (timeout)' : ''}`);
     if (external?.aborted) {
       // Only the app stops waiting. The server may still finish (and be billed for) work already started.
       throw new ApiError('Stopped waiting for the server.', 'cancelled');
     }
     if (controller.signal.aborted) {
-      throw new ApiError(timeoutMessage(getApiUrl()), 'timeout');
+      throw new ApiError(timeoutMessage(getApiUrl()), 'timeout', undefined, undefined, { cause });
     }
-    throw new ApiError(networkErrorMessage(getApiUrl()), 'network_error');
+    throw new ApiError(networkErrorMessage(getApiUrl()), 'network_error', undefined, undefined, { cause });
   } finally {
     clearTimeout(timer);
     external?.removeEventListener('abort', onExternalAbort);
@@ -161,11 +176,30 @@ export async function listDocuments(): Promise<DocumentInfo[]> {
 }
 
 /** Uploads one PDF/TXT. The server extracts text and privacy-scans it before anything is sent for indexing. */
-export async function uploadDocument(file: { uri: string; name: string; mimeType?: string | null }, signal?: AbortSignal): Promise<DocumentInfo> {
+export async function uploadDocument(
+  file: { uri: string; name: string; mimeType?: string | null; size?: number | null },
+  signal?: AbortSignal,
+): Promise<DocumentInfo> {
+  if (!file.uri) throw new ApiError('No file was selected.', 'file_unreadable');
+  if (file.size === 0) throw new ApiError('The selected file is empty.', 'file_empty'); // nothing to send; the server would reject it anyway
+  // Metadata only: never the name, the path or the contents.
+  devLog(`upload start scheme=${file.uri.split(':')[0]} ext=${/\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1]?.toLowerCase() ?? 'none'} mime=${file.mimeType ?? 'none'} size=${file.size ?? 'unknown'}`);
   const form = new FormData();
   // React Native's FormData accepts a { uri, name, type } descriptor for files.
   form.append('file', { uri: file.uri, name: file.name, type: file.mimeType || 'application/octet-stream' } as unknown as Blob);
-  return request<DocumentInfo>('/api/documents', await scoped({ method: 'POST', body: form }), 180000, signal);
+  try {
+    return await request<DocumentInfo>('/api/documents', await scoped({ method: 'POST', body: form }), 180000, signal);
+  } catch (e) {
+    if (e instanceof ApiError && e.code === 'network_error' && !signal?.aborted) {
+      // The request failed before any reply. If the backend answers a health check right now, the URL and Wi-Fi are fine
+      // and the failure is specific to this upload (unreadable file, oversized body, dropped transfer): say so instead of
+      // sending the user to check the Backend URL.
+      const reachable = await checkHealth().then(() => true, () => false);
+      devLog(`upload failed; backend reachable afterwards: ${reachable}`);
+      if (reachable) throw new ApiError(UPLOAD_NOT_COMPLETED_MESSAGE, 'upload_failed', undefined, undefined, e.details);
+    }
+    throw e;
+  }
 }
 
 export async function decideDocumentPrivacy(id: string, decision: 'confirm' | 'redact'): Promise<DocumentInfo> {

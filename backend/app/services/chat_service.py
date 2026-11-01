@@ -40,6 +40,8 @@ class ChatService:
         self._validate(req)
         # Privacy gate: runs locally, before routing or any provider is even looked at. Raises if sending is not permitted.
         privacy = await self._privacy.enforce(req.messages, req.privacy_ack, request_id)
+        # Client-supplied assistant history is not trusted: it must satisfy the response policy (see check_history).
+        await self._response_privacy.check_history(req.messages, request_id)
 
         # Local, deterministic task classification of the latest user message (never sent anywhere).
         task = classify(req.messages[-1].content)

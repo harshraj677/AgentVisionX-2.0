@@ -33,6 +33,12 @@ DOCUMENTS_TASK = TaskClassification("documents", "high", ("documents_endpoint",)
 EXCERPT_CHARS = 300
 
 
+def _adjacent(pages: list[Page]) -> list[bool]:
+    """True where page i+1 directly follows page i in the PDF. A page without text is dropped by the extractor, so pages on
+    either side of it are NOT neighbours and are not joined."""
+    return [a.number is not None and b.number == a.number + 1 for a, b in zip(pages, pages[1:])]
+
+
 def to_out(doc: DocumentRecord) -> DocumentOut:
     return DocumentOut(
         id=doc.id, filename=doc.filename, file_type=doc.file_type, size_bytes=doc.size_bytes,  # type: ignore[arg-type]
@@ -135,7 +141,10 @@ class DocumentService:
     # ---- privacy scanning of document text --------------------------------------------------------------------
 
     def _scan_pages(self, pages: list[Page]):
-        return [self._privacy.findings(p.text) for p in pages]
+        """Per-page findings, plus one extra list holding each boundary-straddling value once (for the decision and counts)."""
+        texts = [p.text for p in pages]
+        straddling = [left for _, left, _ in self._privacy.boundary_hits(texts, _adjacent(pages))]
+        return [self._privacy.findings(t) for t in texts] + [straddling]
 
     async def _scan(self, pages: list[Page]):
         try:
@@ -222,9 +231,8 @@ class DocumentService:
         now = datetime.now(timezone.utc)
         if decision == "redact":
             def redact_all() -> tuple[list[Page], bool]:
-                out = [Page(p.index, p.number, self._privacy.apply_redaction(p.text, self._privacy.findings(p.text))) for p in pages]
-                clean = all(not self._privacy.findings(p.text) for p in out)  # verify on the exact text to be indexed
-                return out, clean
+                texts, clean = self._privacy.redact_sequence([p.text for p in pages], _adjacent(pages))  # clean = verified on the exact output
+                return [Page(p.index, p.number, t) for p, t in zip(pages, texts)], clean
 
             try:
                 pages, clean = await asyncio.to_thread(redact_all)

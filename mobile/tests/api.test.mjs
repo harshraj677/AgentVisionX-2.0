@@ -139,6 +139,88 @@ test('upload sends multipart with the scope header and no JSON content type', as
   assert.equal(calls[0].init.headers['Content-Type'], undefined); // fetch must set the multipart boundary itself
 });
 
+// ---- upload failures: "cannot reach the backend" must not hide what really failed -------------------------------------
+// React Native reports an unreadable upload file and a dropped connection as the same TypeError, so the app checks whether
+// the backend still answers (health) and reports an upload-specific failure when it does.
+
+const RN_NETWORK_FAILURE = () => { throw new TypeError('Network request failed'); };
+const FILE = { uri: 'file:///data/user/0/host.exp.exponent/cache/DocumentPicker/secret-name.txt', name: 'secret-name.txt', mimeType: 'text/plain', size: 1234 };
+
+test('upload that fails before any reply while the backend still answers health is upload_failed, not "cannot reach the backend"', async () => {
+  const calls = fakeFetch((url) => (url.endsWith('/health') ? reply(200, health) : RN_NETWORK_FAILURE()));
+  await assert.rejects(uploadDocument(FILE), (e) => {
+    assert.ok(e instanceof ApiError);
+    assert.equal(e.code, 'upload_failed');
+    assert.match(e.message, /backend is reachable, but the upload did not complete/);
+    assert.doesNotMatch(e.message, /Backend URL|same Wi-Fi|Cannot reach/);
+    assert.equal(e.details.cause, 'TypeError: Network request failed'); // kept for diagnostics, not shown
+    return true;
+  });
+  assert.deepEqual(calls.map((c) => `${c.init.method ?? 'GET'} ${c.url.replace(URL_OK, '')}`), ['POST /api/documents', 'GET /health']);
+});
+
+test('upload that fails while the backend is really unreachable stays network_error with the URL advice', async () => {
+  const calls = fakeFetch(RN_NETWORK_FAILURE);
+  await assert.rejects(uploadDocument(FILE), (e) => e.code === 'network_error' && e.message.includes(URL_OK) && /same Wi-Fi/.test(e.message));
+  assert.equal(calls.length, 2); // the upload and exactly one health probe
+});
+
+test('stopping an upload is "cancelled" and sends no health probe; a server rejection keeps its own code', async () => {
+  const controller = new AbortController();
+  const calls = fakeFetch(hangUntilAborted);
+  const pending = uploadDocument(FILE, controller.signal);
+  controller.abort();
+  await assert.rejects(pending, (e) => e.code === 'cancelled');
+  assert.equal(calls.filter((c) => c.url.endsWith('/health')).length, 0); // no probe after the user stopped waiting
+  fakeFetch(() => reply(413, { error: { code: 'payload_too_large', message: 'Request body is too large.', request_id: 'r9' } }));
+  await assert.rejects(uploadDocument(FILE), (e) => e.code === 'payload_too_large' && e.status === 413 && e.requestId === 'r9');
+});
+
+test('an empty or missing file is rejected locally without any request', async () => {
+  const calls = fakeFetch(() => reply(201, { id: 'd1' }));
+  await assert.rejects(uploadDocument({ ...FILE, size: 0 }), (e) => e.code === 'file_empty');
+  await assert.rejects(uploadDocument({ ...FILE, uri: '' }), (e) => e.code === 'file_unreadable');
+  assert.equal(calls.length, 0);
+});
+
+test('the multipart file part is a { uri, name, type } descriptor; a missing mime type falls back to octet-stream', async () => {
+  // Node's FormData stringifies React Native's file descriptor, so record what is appended instead.
+  const RealFormData = globalThis.FormData;
+  globalThis.FormData = class { items = []; append(k, v) { this.items.push([k, v]); } };
+  try {
+    const calls = fakeFetch(() => reply(201, { id: 'd1' }));
+    await uploadDocument({ ...FILE, mimeType: null });
+    assert.deepEqual(calls[0].init.body.items, [['file', { uri: FILE.uri, name: FILE.name, type: 'application/octet-stream' }]]);
+    assert.equal(calls[0].init.headers['Content-Type'], undefined);
+  } finally {
+    globalThis.FormData = RealFormData;
+  }
+});
+
+test('development diagnostics never contain the file name, path, scope key or reply content', async () => {
+  const lines = [];
+  const original = console.log;
+  console.log = (...a) => lines.push(a.join(' '));
+  globalThis.__DEV__ = true;
+  try {
+    fakeFetch((url) => (url.endsWith('/health') ? reply(200, health) : RN_NETWORK_FAILURE()));
+    await assert.rejects(uploadDocument(FILE));
+  } finally {
+    console.log = original;
+    delete globalThis.__DEV__;
+  }
+  const text = lines.join('\n');
+  assert.match(text, /\[api\] upload start scheme=file ext=txt mime=text\/plain size=1234/);
+  assert.match(text, /POST \/api\/documents did not complete after \d+ ms: TypeError: Network request failed/);
+  assert.match(text, /backend reachable afterwards: true/);
+  assert.doesNotMatch(text, /secret-name|DocumentPicker|host\.exp\.exponent|X-Document-Scope|[0-9a-f]{64}/);
+});
+
+test('URLs and file paths inside a thrown message are removed from the diagnostic cause', async () => {
+  fakeFetch(() => { throw new TypeError('failed to open file:///data/user/0/x/secret-name.txt via http://192.168.1.5:8000/api/documents'); });
+  await assert.rejects(checkHealth(), (e) => e.code === 'network_error' && !/secret-name|192\.168/.test(JSON.stringify(e.details)) && /<url>/.test(e.details.cause));
+});
+
 // ---- saved Backend URL ------------------------------------------------------------------------------------------------
 
 test('a saved Backend URL is loaded normalised at start-up, and unusable saved values are ignored', async () => {

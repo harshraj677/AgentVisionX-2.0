@@ -68,7 +68,7 @@ export default function ResearchScreen() {
   const [failure, setFailure] = useState<{ title: string; message: string } | null>(null);
   const [details, setDetails] = useState<ResponseMetadata | null>(null);
   const abort = useRef<AbortController | null>(null);
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const run = async (text: string, source: PromptSource) => {
     setLoading(true);

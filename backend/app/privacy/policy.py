@@ -17,11 +17,14 @@ DEFAULT_POLICY: dict[str, Action] = {
     "US_ITIN": "block",
     "IN_AADHAAR": "block",
     "US_BANK_NUMBER": "block",
+    "IN_BANK_ACCOUNT": "block",
     # Contact and account details: must be redacted (or the prompt edited) before sending.
     "EMAIL_ADDRESS": "redact",
     "PHONE_NUMBER": "redact",
     "IBAN_CODE": "redact",
     "IN_PAN": "redact",
+    "IFSC_CODE": "redact",
+    "UPI_ID": "redact",
     "MEDICAL_LICENSE": "redact",
     # Context-dependent: the user decides.
     "PERSON": "warn",

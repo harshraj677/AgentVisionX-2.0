@@ -20,7 +20,8 @@ ENTITIES = [
     "US_DRIVER_LICENSE", "US_BANK_NUMBER", "US_ITIN", "IBAN_CODE", "IP_ADDRESS", "CRYPTO",
     "MEDICAL_LICENSE",
     # custom rules (app/privacy/recognizers.py)
-    "API_KEY", "PRIVATE_KEY", "PASSWORD_OR_SECRET", "IN_AADHAAR", "IN_PAN",
+    "API_KEY", "PRIVATE_KEY", "PASSWORD_OR_SECRET", "IN_AADHAAR", "IN_PAN", "IFSC_CODE", "UPI_ID",
+    "IN_BANK_ACCOUNT",
 ]
 
 # Our own redaction placeholders, e.g. "[EMAIL_ADDRESS]". The NER model mistakes them for names,

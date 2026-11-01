@@ -67,3 +67,19 @@ def test_embedding_timeout_is_logged_as_a_timeout(caplog, monkeypatch):
 def _raise_timeout(coro):
     coro.close()
     raise asyncio.TimeoutError()
+
+
+def test_early_upload_rejections_are_logged_with_sizes_only(caplog, make_client):
+    """A phone whose upload is refused before the handler runs (no Content-Length, or too large) leaves a log line."""
+    caplog.set_level(logging.INFO, logger="agentvision.http")
+    client = make_client(document_max_upload_bytes=1024)
+    secret_name = "secret-contract-name.txt"
+    body = b"x" * 100_000
+    r = client.post("/api/documents", files={"file": (secret_name, body, "text/plain")}, headers={"X-Document-Scope": "a" * 40})
+    assert r.status_code == 413 and r.json()["error"]["code"] == "payload_too_large"
+    r = client.post("/api/documents", content=iter([b"--b\r\n"]), headers={"Content-Type": "multipart/form-data; boundary=b", "X-Document-Scope": "a" * 40})
+    assert r.status_code == 411 and r.json()["error"]["code"] == "length_required"
+    text = caplog.text
+    assert "code=payload_too_large method=POST path=/api/documents declared_bytes=" in text and "limit_bytes=66560" in text
+    assert "code=length_required method=POST path=/api/documents" in text
+    assert secret_name not in text and "X-Document-Scope" not in text and ("a" * 40) not in text

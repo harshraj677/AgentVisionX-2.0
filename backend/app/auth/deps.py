@@ -1,0 +1,68 @@
+"""FastAPI dependencies for authentication and document ownership.
+
+`require_user` guards every private route (attached to the private router in app/api/routes.py). `document_owner` gives
+the owner used by every document query:
+  * AUTH_MODE=oidc: the owner derived from the verified token; X-Document-Scope is ignored entirely.
+  * AUTH_MODE=dev_header (development only): today's X-Document-Scope key. There is no identity, so non-document routes
+    stay open, exactly as before this phase.
+"""
+import logging
+from dataclasses import dataclass
+
+from fastapi import Depends, Request
+
+from app.auth.oidc import AuthError
+from app.core.errors import AppError
+from app.documents.scope import owner_scope
+
+logger = logging.getLogger("agentvision.auth")
+
+_MESSAGES = {
+    "auth_required": (401, "Sign in to use this endpoint."),
+    "auth_invalid": (401, "The sign-in token was not accepted. Sign in again."),
+    "auth_expired": (401, "Your sign-in session has expired. Sign in again."),
+    "auth_unavailable": (503, "Sign-in could not be verified right now. Try again shortly."),
+}
+
+
+@dataclass(frozen=True)
+class Principal:
+    mode: str  # "oidc" or "dev_header"
+    owner: str | None  # verified owner (oidc); None in dev_header mode, which has no identity
+
+
+_DEV = Principal(mode="dev_header", owner=None)
+
+
+def _reject(request: Request, code: str) -> AppError:
+    # Reason code and request ID only: never the token, the Authorization header or any claim.
+    logger.info("auth rejected request_id=%s code=%s", getattr(request.state, "request_id", None), code)
+    status, message = _MESSAGES[code]
+    headers = {"WWW-Authenticate": 'Bearer error="invalid_token"'} if code in ("auth_invalid", "auth_expired") else (
+        {"WWW-Authenticate": "Bearer"} if code == "auth_required" else None)
+    return AppError(status, code, message, headers=headers)
+
+
+async def require_user(request: Request) -> Principal:
+    if request.app.state.settings.auth_mode != "oidc":
+        return _DEV
+    header = request.headers.get("authorization")
+    if not header or not header.strip():
+        raise _reject(request, "auth_required")
+    scheme, _, token = header.strip().partition(" ")
+    token = token.strip()
+    if scheme.lower() != "bearer" or not token or " " in token:
+        raise _reject(request, "auth_invalid")
+    try:
+        identity = await request.app.state.auth.verify(token)
+    except AuthError as exc:
+        raise _reject(request, exc.code) from None
+    return Principal(mode="oidc", owner=identity.owner)
+
+
+async def document_owner(request: Request, principal: Principal = Depends(require_user)) -> str:
+    if principal.mode == "oidc":
+        if not principal.owner:  # cannot happen after a successful verify; never fall through to the header path
+            raise _reject(request, "auth_invalid")
+        return principal.owner
+    return owner_scope(request)

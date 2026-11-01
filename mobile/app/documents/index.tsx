@@ -95,10 +95,10 @@ export default function DocumentsScreen() {
       setUploading(true);
       abort.current = controller;
       try {
-        upsert(await uploadDocument({ uri: asset.uri, name: asset.name, mimeType: asset.mimeType }, controller.signal));
+        upsert(await uploadDocument({ uri: asset.uri, name: asset.name, mimeType: asset.mimeType, size: asset.size }, controller.signal));
       } catch (e) {
         const err = describeError(e);
-        const unsure = ['timeout', 'network_error', 'cancelled'].includes(err.code);
+        const unsure = ['timeout', 'network_error', 'upload_failed', 'cancelled'].includes(err.code);
         // The server may have received (and even indexed) the file before the connection failed: say so, and look.
         setProblem({
           message: unsure ? `${err.message} The file may still have been received, so the list below was reloaded. Check it before uploading again.` : err.message,
@@ -277,7 +277,7 @@ export default function DocumentsScreen() {
             <ActivityIndicator style={styles.spinner} color={colors.primary} />
           ) : !problem ? (
             <Text style={[font.small, styles.empty]}>No documents yet. Tap “Upload PDF or TXT” to add one.</Text>
-          ) : null
+          ) : undefined
         }
       />
     </Screen>

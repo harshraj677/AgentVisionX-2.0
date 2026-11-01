@@ -85,6 +85,10 @@ export function timeoutMessage(apiUrl: string): string {
   return `The backend at ${apiUrl} did not answer in time. Check that the PC is awake and the backend is running, that the phone is on the same Wi-Fi, then try again.`;
 }
 
+/** The upload request failed although the backend answers other requests: the problem is the file or the transfer, not the URL. */
+export const UPLOAD_NOT_COMPLETED_MESSAGE =
+  'The backend is reachable, but the upload did not complete. The file may be unreadable on this phone, too large, or the connection dropped while sending. Pick the file again; if it keeps failing, try a smaller or different file.';
+
 /** Short headline for a failed connection check, from the error code of the request. */
 export function connectionFailureTitle(code: string | undefined): string {
   switch (code) {

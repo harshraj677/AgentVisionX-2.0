@@ -21,11 +21,14 @@ DEFAULT_RESPONSE_POLICY: dict[str, str] = {
     "US_ITIN": "redact",
     "IN_AADHAAR": "redact",
     "US_BANK_NUMBER": "redact",
+    "IN_BANK_ACCOUNT": "redact",
     # Common in examples and documentation, so flag rather than alter.
     "EMAIL_ADDRESS": "warn",
     "PHONE_NUMBER": "warn",
     "IBAN_CODE": "warn",
     "IN_PAN": "warn",
+    "IFSC_CODE": "warn",
+    "UPI_ID": "warn",
     "MEDICAL_LICENSE": "warn",
     # Too noisy in ordinary prose (names, example IPs): not reported unless you list them in RESPONSE_PRIVACY_POLICY.
     "PERSON": "ignore",
