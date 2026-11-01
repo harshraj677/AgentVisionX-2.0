@@ -94,6 +94,14 @@ class Settings(BaseSettings):
     router_total_timeout_seconds: float = Field(default=80, gt=0)
 
     cors_origins: str = "http://localhost:8081,http://localhost:19006"
+    # Hostnames the API answers to (comma-separated). Empty = any (development). Production must set it (the public hostname).
+    allowed_hosts: str = ""
+    # In-process fixed-window rate limits per minute. IP limits apply to every route (health probes exempt); the user limit
+    # applies to authenticated callers on the expensive routes (chat, research, documents, optimize, privacy).
+    rate_limit_enabled: bool = True
+    rate_limit_ip_per_minute: int = Field(default=240, ge=1)
+    rate_limit_ip_expensive_per_minute: int = Field(default=60, ge=1)
+    rate_limit_user_expensive_per_minute: int = Field(default=30, ge=1)
     log_level: str = "INFO"
 
     # Authentication (Phase 4.2b). AUTH_MODE=dev_header keeps the development-only X-Document-Scope behaviour (no sign-in;
@@ -124,7 +132,13 @@ class Settings(BaseSettings):
             for name, url in (("AUTH_ISSUER", self.auth_issuer), ("AUTH_JWKS_URL", self.auth_jwks_url)):
                 if url and not url.startswith("https://"):  # an empty value (as in .env.example) means "not set"
                     raise ValueError(f"{name} must be an https:// URL")
+        if self.environment == "production" and not self.allowed_host_list:
+            raise ValueError("ENVIRONMENT=production requires ALLOWED_HOSTS (the public hostname)")
         return self
+
+    @property
+    def allowed_host_list(self) -> list[str]:
+        return [h.strip() for h in self.allowed_hosts.split(",") if h.strip()]
 
     @property
     def jwks_url(self) -> str:

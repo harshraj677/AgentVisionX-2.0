@@ -6,12 +6,14 @@ from functools import lru_cache
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes import VERSION, public_router, router
 from app.auth.oidc import OidcVerifier
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
+from app.core.hardening import EXEMPT_PATHS, HSTS, SECURITY_HEADERS, RateLimiter, client_ip, is_expensive, rate_limited_response
 from app.privacy.detector import PrivacyDetector
 from app.providers.registry import ProviderRegistry
 from app.router.router import ModelRouter
@@ -64,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     docs = {"docs_url": None, "redoc_url": None, "openapi_url": None} if oidc else {}
     app = FastAPI(title="AgentVision X API", version=VERSION, lifespan=lifespan, **docs)
     app.state.auth = OidcVerifier(settings) if oidc else None
+    app.state.limiter = RateLimiter()
     registry = ProviderRegistry(settings)
     privacy = PrivacyService(settings, shared_detector(settings.privacy_min_score))
     app.state.registry = registry
@@ -82,15 +85,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings, privacy, app.state.router, app.state.response_privacy, TavilyClient(settings)
     )
 
+    if settings.allowed_host_list:
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_host_list)
+
     # CORS only matters for browsers (native apps ignore it) and is not an access control. In oidc mode only the headers
     # the API needs are allowed; the development mode keeps the earlier permissive setting for X-Document-Scope.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Authorization", "Content-Type"] if oidc else ["*"],
         expose_headers=["X-Request-ID"],
     )
+
+    def _ip_limited(request: Request) -> int | None:
+        ip = client_ip(request)
+        limiter: RateLimiter = app.state.limiter
+        retry = limiter.hit(f"ip:{ip}", settings.rate_limit_ip_per_minute)
+        if is_expensive(request.url.path):
+            retry = limiter.hit(f"ipx:{ip}", settings.rate_limit_ip_expensive_per_minute) or retry
+        return retry
 
     http_log = logging.getLogger("agentvision.http")  # path and sizes only: never headers, bodies or file names
 
@@ -118,9 +132,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 {"error": {"code": "payload_too_large", "message": "Request body is too large.", "request_id": request_id}},
                 status_code=413,
             )
+        elif settings.rate_limit_enabled and request.method != "OPTIONS" and request.url.path not in EXEMPT_PATHS and (
+            retry := _ip_limited(request)
+        ):
+            http_log.info("request rejected request_id=%s code=rate_limited scope=ip path=%s", request_id, request.url.path)
+            response = rate_limited_response(request_id, retry)
         else:
             response = await call_next(request)
         response.headers["X-Request-ID"] = request_id
+        for name, value in SECURITY_HEADERS.items():
+            response.headers[name] = value
+        if settings.environment == "production":
+            response.headers["Strict-Transport-Security"] = HSTS
         return response
 
     register_error_handlers(app)

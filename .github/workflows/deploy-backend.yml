@@ -1,0 +1,53 @@
+name: Deploy backend
+
+# Runs only after CI succeeded on main, and only when the repository variable DEPLOY_ENABLED is "true"
+# (set it after the Lightsail server exists and the secrets below are added). Never deploys a failing commit.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Install SSH key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Pull, rebuild, migrate, restart
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" \
+            'set -e; cd /opt/agentvision && git fetch origin main && git reset --hard origin/main && cd deploy &&
+             BACKUP_PASSPHRASE_FILE=/opt/agentvision/.backup-pass ./scripts/backup.sh &&
+             docker compose --env-file .env.production up -d --build --remove-orphans'
+      - name: Smoke test
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            curl -fsS "$API_URL/health" && curl -fsS "$API_URL/api/ready" && exit 0
+            sleep 10
+          done
+          echo "deployed API did not become healthy" >&2; exit 1

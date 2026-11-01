@@ -39,7 +39,7 @@ def test_oidc_mode_needs_an_https_issuer_and_an_audience(kw, message):
 
 
 def test_oidc_mode_is_allowed_in_production_and_an_empty_jwks_url_means_default():
-    s = oidc_settings(environment="production", auth_jwks_url="")
+    s = oidc_settings(environment="production", allowed_hosts="api.example.test", auth_jwks_url="")
     assert s.jwks_url == "https://tenant.example.test/.well-known/jwks.json"
 
 

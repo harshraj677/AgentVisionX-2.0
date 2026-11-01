@@ -1,0 +1,21 @@
+# Caddy obtains and renews a Let's Encrypt certificate automatically for API_HOST.
+# Temporary hostname: <ip-with-dashes>.nip.io (e.g. 13-233-10-20.nip.io). To move to a real domain, point its A record at
+# the server and change API_HOST in deploy/.env.production; nothing else changes.
+{$API_HOST} {
+	encode zstd gzip
+	request_body {
+		max_size 11MB
+	}
+	header {
+		-Server
+	}
+	reverse_proxy api:8000 {
+		transport http {
+			response_header_timeout 100s
+		}
+	}
+	log {
+		output stdout
+		format console
+	}
+}

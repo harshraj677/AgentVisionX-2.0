@@ -1,0 +1,8 @@
+# Overlay for verifying the stack on a developer machine WITHOUT touching real data or the cloud:
+#   docker compose -p avx-verify -f docker-compose.yml -f docker-compose.local-test.yml --env-file .env.verify up -d --build db migrate api
+# Uses the default json-file log driver (awslogs needs AWS credentials) and publishes no ports.
+services:
+  api:
+    logging:
+      driver: json-file
+      options: {max-size: "5m"}

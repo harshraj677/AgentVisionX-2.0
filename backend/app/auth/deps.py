@@ -13,6 +13,7 @@ from fastapi import Depends, Request
 
 from app.auth.oidc import AuthError
 from app.core.errors import AppError
+from app.core.hardening import is_expensive
 from app.documents.scope import owner_scope
 
 logger = logging.getLogger("agentvision.auth")
@@ -57,6 +58,12 @@ async def require_user(request: Request) -> Principal:
         identity = await request.app.state.auth.verify(token)
     except AuthError as exc:
         raise _reject(request, exc.code) from None
+    settings = request.app.state.settings
+    if settings.rate_limit_enabled and is_expensive(request.url.path):
+        retry = request.app.state.limiter.hit(f"user:{identity.owner}", settings.rate_limit_user_expensive_per_minute)
+        if retry:
+            logger.info("rate limited request_id=%s scope=user", getattr(request.state, "request_id", None))
+            raise AppError(429, "rate_limited", "Too many requests. Slow down and try again shortly.", headers={"Retry-After": str(retry)})
     return Principal(mode="oidc", owner=identity.owner)
 
 

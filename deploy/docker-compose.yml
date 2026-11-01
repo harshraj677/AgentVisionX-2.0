@@ -1,0 +1,76 @@
+# Production stack for ONE small Lightsail instance: Caddy (TLS) -> API -> PostgreSQL+pgvector.
+# Run from deploy/:  docker compose --env-file .env.production up -d --build
+# Only Caddy publishes ports (80/443). The database and API are reachable inside the compose network only.
+name: agentvision
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: agentvision
+      OWNER_DB_PASSWORD: ${OWNER_DB_PASSWORD:?set OWNER_DB_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agentvision"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  # One-shot: applies pending migrations as the schema OWNER role (not the app role, not a superuser).
+  migrate:
+    build: ../backend
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql://agentvision_owner:${OWNER_DB_PASSWORD}@db:5432/agentvision
+    command: ["python", "-m", "app.db.migrate"]
+    networks: [internal]
+
+  api:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    env_file: [.env.production]
+    environment:
+      DATABASE_URL: postgresql://agentvision_app:${APP_DB_PASSWORD}@db:5432/agentvision
+      ENVIRONMENT: production
+      AUTH_MODE: oidc
+      ALLOWED_HOSTS: ${API_HOST}
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION:-ap-south-1}
+        awslogs-group: ${CLOUDWATCH_LOG_GROUP:-/agentvision/api}
+        awslogs-create-group: "true"
+    networks: [internal]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ["80:80", "443:443"]
+    environment:
+      API_HOST: ${API_HOST:?set API_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [internal]
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:

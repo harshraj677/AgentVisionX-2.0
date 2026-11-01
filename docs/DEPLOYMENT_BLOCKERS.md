@@ -1,5 +1,7 @@
 # Before Any Public or Shared Deployment: Required Controls and Design Decisions
 
+> **Update (Phase 2 hardening):** items 1, 2 (backend side), 3 (design), 4, 5 and 6 (design) now exist in code or in `deploy/`: verified-token auth and owner isolation (`app/auth/`), rate limits, security headers, trusted hosts, docs hidden, least-privilege DB roles, Caddy TLS, encrypted backups. See [DEPLOYMENT.md](DEPLOYMENT.md). Still open: the mobile Auth0 login, the Auth0 tenant, a real AWS deployment, a recorded restore rehearsal with real data, the privacy/legal review, device and load testing. The tables below describe the state **before** this phase and are kept as history.
+
 Scope: a review of the current exposure boundaries. **No authentication or deployment change is implemented in Phase 8.16.** This lists what is missing and the decisions to make first. Today's supported setup is one trusted developer machine, with a phone on the same home Wi-Fi.
 
 ## What is exposed today (from the code)

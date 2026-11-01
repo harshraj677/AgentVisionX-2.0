@@ -76,6 +76,7 @@ PRICES = {
 def make_settings(**kw) -> Settings:
     kw.setdefault("gemini_api_key", None)
     kw.setdefault("openai_api_key", None)
+    kw.setdefault("rate_limit_enabled", False)  # tests/test_hardening.py enables it explicitly
     return Settings(_env_file=None, **kw)
 
 
