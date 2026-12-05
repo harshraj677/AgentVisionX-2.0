@@ -138,6 +138,29 @@ export type StreamMessage =
   | { type: 'pong' }
   | { type: 'error'; code: string; message: string };
 
+/** One row of GET /api/executions (server history). */
+export interface ExecutionSummary {
+  execution_id: string;
+  workflow: WorkflowName;
+  query: string | null;
+  status: ExecutionStatus;
+  created_at: string;
+  duration_ms: number | null;
+  agents: string[];
+  category: string | null;
+  usage: Usage | null;
+  error: { code: string; message: string } | null;
+  source: string;
+}
+
+export interface ExecutionList {
+  executions: ExecutionSummary[];
+  ttl_seconds: number;
+  total: number;
+  persisted: boolean;
+  retention_days: number | null;
+}
+
 export type ExecutionRequest =
   | {
       workflow: 'chat';

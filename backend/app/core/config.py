@@ -110,6 +110,16 @@ class Settings(BaseSettings):
     # Usage dashboard: a local SQLite file holding token counts and statuses (no text). ":memory:" keeps nothing.
     usage_db_path: str = "data/usage.db"
 
+    # Execution history for replay, evaluations and analytics. Unlike the usage file this one holds the privacy-checked
+    # query and reply text. Runs older than the retention are deleted (0 keeps them). HISTORY_ENABLED=false stores none.
+    history_enabled: bool = True
+    history_db_path: str = "data/history.db"
+    history_retention_days: int = Field(default=90, ge=0, le=3650)
+    # AUTH_MODE=dev_header has no identity, so another device on the network may only read the runs started from its own
+    # address; this computer reads all. True shares every run with every device that can reach the port (trusted
+    # networks only). Ignored in oidc mode, where each signed-in user sees their own.
+    dev_lan_shared_history: bool = False
+
     cors_origins: str = "http://localhost:8081,http://localhost:19006,http://localhost:3000"
     # Hostnames the API answers to (comma-separated). Empty = any (development). Production must set it (the public hostname).
     allowed_hosts: str = ""

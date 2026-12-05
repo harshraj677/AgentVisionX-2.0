@@ -1,6 +1,6 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, BarChart3, Bot, Gauge, LayoutDashboard, ListTree, Menu, MessageSquare, PanelLeftClose, PanelLeftOpen, Settings, Workflow } from 'lucide-react';
+import { Activity, BarChart3, Bot, ClipboardCheck, FlaskConical, Gauge, History, LayoutDashboard, ListTree, Menu, MessageSquare, PanelLeftClose, PanelLeftOpen, Settings, Timer, Workflow } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -14,11 +14,15 @@ import { Button } from './ui';
 export const NAV = [
   { href: '/', label: 'Overview', icon: LayoutDashboard, description: 'System health and recent activity' },
   { href: '/chat', label: 'Chat', icon: MessageSquare, description: 'Agents are chosen automatically' },
+  { href: '/playground', label: 'Prompt Playground', icon: FlaskConical, description: 'Save, run and compare prompts' },
   { href: '/executions', label: 'Executions', icon: ListTree, description: 'Runs and their traces' },
+  { href: '/replay', label: 'Execution Replay', icon: History, description: 'Step through a recorded run' },
   { href: '/workflow', label: 'Workflow', icon: Workflow, description: 'Live execution graph' },
   { href: '/agents', label: 'Agents', icon: Bot, description: 'The five fixed agents' },
+  { href: '/performance', label: 'Agent Performance', icon: Timer, description: 'Recorded figures per agent' },
+  { href: '/evaluations', label: 'Evaluations', icon: ClipboardCheck, description: 'Datasets and benchmark runs' },
   { href: '/analytics', label: 'Analytics', icon: BarChart3, description: 'Reliability and speed' },
-  { href: '/usage', label: 'Usage', icon: Gauge, description: 'Tokens and provider quota' },
+  { href: '/usage', label: 'Usage', icon: Gauge, description: 'Tokens, cost and provider quota' },
   { href: '/settings', label: 'Settings', icon: Settings, description: 'Account, connection and appearance' },
 ];
 

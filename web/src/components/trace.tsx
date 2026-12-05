@@ -2,6 +2,7 @@
 /** One execution: the graph, the selected step's details, and tabs for the whole run. Used by the trace page and the
  *  workflow visualizer. */
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { agentDetail } from '@/services/agentView';
@@ -154,7 +155,7 @@ export function Trace({ executionId }: { executionId: string }) {
 
   if (!snapshot) {
     return error ? (
-      <ErrorNote error={error.code === 'execution_not_found' ? 'This trace is no longer available. Traces are kept in server memory and expire or are lost on restart.' : error.message} />
+      <ErrorNote error={error.code === 'execution_not_found' ? 'This trace is not available. It may have passed the history retention, predate history, or belong to someone else.' : error.message} />
     ) : (
       <Panel>
         <Skeleton rows={6} />
@@ -195,6 +196,11 @@ export function Trace({ executionId }: { executionId: string }) {
           <span role="status" className={`text-xs ${connection === 'offline' ? 'text-bad' : 'text-muted'}`}>
             {CONNECTION[connection]}
           </span>
+          {running ? null : (
+            <Link href={`/replay/${executionId}`} className="rounded-md px-3 py-1.5 text-sm font-medium text-accent hover:bg-subtle">
+              Replay
+            </Link>
+          )}
           <Button variant="ghost" aria-pressed={!details} onClick={() => setDetails((v) => !v)}>
             {details ? 'Hide details' : 'Show details'}
           </Button>

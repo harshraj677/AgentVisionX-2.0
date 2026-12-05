@@ -12,7 +12,7 @@ import type {
 } from '@/types/chat';
 import type { AskDocumentsRequest, AskDocumentsResponse, DocumentInfo } from '@/types/documents';
 import type { ResearchRequest, ResearchResponse } from '@/types/research';
-import type { ExecutionRequest, ExecutionSnapshot } from '@/types/execution';
+import type { ExecutionList, ExecutionRequest, ExecutionSnapshot } from '@/types/execution';
 import type { AgentRegistryOut, AgentUsageList, UsageBucketSize, UsageExecutions, UsageHistory, UsageSummary } from '@/types/usage';
 
 import { AuthClientError, expireSession, getAccessToken, isAuthEnabled } from './auth';
@@ -226,6 +226,10 @@ function getUsage<T>(path: string, lists: string[]): Promise<T> {
     if (!lists.every((key) => Array.isArray(b[key]))) throw new TypeError('bad usage response');
   });
 }
+
+/** The server's execution history: the same records the web app shows. */
+export const getExecutions = (limit: number, offset: number) =>
+  getUsage<ExecutionList>(`/api/executions?limit=${limit}&offset=${offset}`, ['executions']);
 
 export const getUsageSummary = () => getUsage<UsageSummary>('/api/usage/summary', ['models', 'quota']);
 export const getUsageAgents = () => getUsage<AgentUsageList>('/api/usage/agents', ['agents']);

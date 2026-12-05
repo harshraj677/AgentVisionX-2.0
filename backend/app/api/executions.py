@@ -47,7 +47,7 @@ async def execution_stream(ws: WebSocket, execution_id: str) -> None:
                 return await _refuse(ws, CLOSE_LIMITED, "rate_limited", "Too many requests. Try again shortly.")
         try:
             principal = await authenticate(ws)
-            record = ws.app.state.executions.store.get(execution_id, principal.owner)
+            record = ws.app.state.executions.store.get(execution_id, principal.owner, principal.client)
             queue = record.subscribe()
         except AppError as exc:
             close = {401: CLOSE_UNAUTHORIZED, 404: CLOSE_NOT_FOUND, 429: CLOSE_LIMITED}.get(exc.status_code, 1011)

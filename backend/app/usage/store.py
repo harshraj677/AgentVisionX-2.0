@@ -126,6 +126,11 @@ class UsageStore:
         return self._read("SELECT MIN(ts) AS ts FROM (SELECT ts FROM calls WHERE owner=? UNION ALL "
                           "SELECT ts FROM executions WHERE owner=?)", (owner, owner))[0]["ts"]
 
+    def calls(self, owner: str) -> list[dict[str, Any]]:
+        """Every recorded provider call, for cost estimates."""
+        return self._read("SELECT ts, execution_id, workflow, agent, provider, model, input_tokens, output_tokens, "
+                          "total_tokens FROM calls WHERE owner=?", (owner,))
+
     def by_model(self, owner: str) -> list[dict[str, Any]]:
         return self._read(f"SELECT provider, model, {_TOKENS} FROM calls WHERE owner=? GROUP BY provider, model "
                           "ORDER BY model_calls DESC", (owner,))

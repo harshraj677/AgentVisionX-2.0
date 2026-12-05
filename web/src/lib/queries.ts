@@ -12,8 +12,8 @@ export function useExecutions() {
   return useQuery({
     queryKey: ['executions'],
     queryFn: async () => {
-      const [live, recorded] = await Promise.all([api.executions(), api.usageExecutions(100)]);
-      return { rows: mergeExecutions(live.executions, recorded.executions), recorded: recorded.executions, ttlSeconds: live.ttl_seconds };
+      const [live, recorded] = await Promise.all([api.executions({ limit: 200 }), api.usageExecutions(100)]);
+      return { rows: mergeExecutions(live.executions, recorded.executions), recorded: recorded.executions, ttlSeconds: live.ttl_seconds, persisted: live.persisted, retentionDays: live.retention_days, total: live.total };
     },
     refetchInterval: EVERY,
   });

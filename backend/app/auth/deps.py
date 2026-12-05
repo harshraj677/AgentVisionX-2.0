@@ -6,6 +6,7 @@ the owner used by every document query:
   * AUTH_MODE=dev_header (development only): today's X-Document-Scope key. There is no identity, so non-document routes
     stay open, exactly as before this phase.
 """
+import ipaddress
 import logging
 from dataclasses import dataclass
 
@@ -31,9 +32,18 @@ _MESSAGES = {
 class Principal:
     mode: str  # "oidc" or "dev_header"
     owner: str | None  # verified owner (oidc); None in dev_header mode, which has no identity
+    # dev_header only: set for a caller on another device, who may read only the runs started from this address.
+    client: str | None = None
 
 
-_DEV = Principal(mode="dev_header", owner=None)
+def _other_device(host: str | None) -> str | None:
+    """The caller's address when it is not this computer. Behind uvicorn this is always an IP address."""
+    try:
+        address = ipaddress.ip_address(host or "")
+    except ValueError:
+        return None  # not an address: an in-process caller (tests)
+    address = getattr(address, "ipv4_mapped", None) or address
+    return None if address.is_loopback else str(address)
 
 # Browsers cannot set headers on a WebSocket. They offer these subprotocols instead: WS_PROTOCOL (which the server
 # echoes back) and "bearer.<token>" (never echoed). A handshake header is not part of the URL, so not in access logs.
@@ -59,8 +69,10 @@ def _reject(request: HTTPConnection, code: str) -> AppError:
 
 async def authenticate(connection: HTTPConnection) -> Principal:
     """Identity from the Authorization header, for both HTTP requests and WebSocket handshakes."""
-    if connection.app.state.settings.auth_mode != "oidc":
-        return _DEV
+    settings = connection.app.state.settings
+    if settings.auth_mode != "oidc":
+        client = None if settings.dev_lan_shared_history else _other_device(connection.client.host if connection.client else None)
+        return Principal(mode="dev_header", owner=None, client=client)
     header = connection.headers.get("authorization") or _websocket_bearer(connection)
     if not header or not header.strip():
         raise _reject(connection, "auth_required")
@@ -80,7 +92,7 @@ async def require_user(request: Request) -> Principal:
     if principal.mode != "oidc":
         return principal
     settings = request.app.state.settings
-    if settings.rate_limit_enabled and is_expensive(request.url.path):
+    if settings.rate_limit_enabled and is_expensive(request.url.path, request.method):
         retry = request.app.state.limiter.hit(f"user:{principal.owner}", settings.rate_limit_user_expensive_per_minute)
         if retry:
             logger.info("rate limited request_id=%s scope=user", getattr(request.state, "request_id", None))

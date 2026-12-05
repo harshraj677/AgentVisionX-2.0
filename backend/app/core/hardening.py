@@ -40,9 +40,14 @@ class RateLimiter:
         return None
 
 
-def is_expensive(path: str) -> bool:
-    # Only STARTING an execution (the exact collection path) spends money; snapshot polling must not use that budget.
-    return path == "/api/executions" or path.startswith(EXPENSIVE_PREFIXES)
+def is_expensive(path: str, method: str = "POST") -> bool:
+    # Only STARTING an execution (POST on the exact collection path) spends money; listing and snapshot polling must not
+    # use that budget.
+    if path == "/api/executions":
+        return method == "POST"
+    if path.startswith("/api/evaluations/") and path.endswith("/runs"):
+        return method == "POST"  # starts a batch of paid runs
+    return path.startswith(EXPENSIVE_PREFIXES)
 
 
 def rate_limited_response(request_id: str | None, retry_after: int) -> JSONResponse:

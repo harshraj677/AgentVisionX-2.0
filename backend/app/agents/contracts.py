@@ -64,7 +64,7 @@ class RoutingDecision(BaseModel):
     search_query: str | None = None
     reasoning: str
     task_category: str = "general"
-    source: Literal["model", "fallback"] = "model"
+    source: Literal["model", "fallback", "manual"] = "model"
     fallback_reason: str | None = None
 
 

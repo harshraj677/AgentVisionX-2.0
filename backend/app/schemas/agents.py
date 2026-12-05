@@ -1,7 +1,7 @@
 """API schemas for multi-agent executions."""
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.chat import ChatMessage
 from app.schemas.optimize import PromptSource
@@ -19,6 +19,17 @@ class AgentsRequest(BaseModel):
     search_depth: Literal["basic", "advanced"] | None = None
     max_sources: int | None = Field(default=None, ge=1, le=10)
     time_range: Literal["day", "week", "month", "year"] | None = None
+    agents: list[Literal["search", "research", "analysis", "writing", "quality"]] | None = Field(
+        default=None, min_length=1, max_length=5,
+        description="Choose agents instead of the router. Only the fixed five; writing and quality always run and "
+                    "research brings search with it.")
+    origin: Literal["playground"] | None = None
+    prompt_version_id: str | None = Field(default=None, pattern=r"^pv_[0-9a-f]{32}$")
+
+    @field_validator("agents")
+    @classmethod
+    def _unique(cls, value):
+        return None if value is None else list(dict.fromkeys(value))
 
 
 class AgentInfo(BaseModel):

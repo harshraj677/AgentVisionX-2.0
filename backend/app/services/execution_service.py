@@ -6,6 +6,7 @@ from app.core.config import Settings
 from app.core.errors import AppError
 from app.executions.store import ExecutionStore
 from app.executions.trace import ExecutionRecorder
+from app.history.store import HistoryStore
 from app.schemas.execution import (
     AgentsExecutionRequest, ChatExecutionRequest, ExecutionError, ExecutionRequest, ExecutionSnapshot,
 )
@@ -22,20 +23,26 @@ class ExecutionService:
     ResearchService methods as the direct endpoints, so privacy gates and routing are identical."""
 
     def __init__(self, settings: Settings, chat: ChatService, research: ResearchService, store: ExecutionStore | None = None,
-                 orchestrator: Orchestrator | None = None, usage: UsageStore | None = None):
+                 orchestrator: Orchestrator | None = None, usage: UsageStore | None = None,
+                 history: HistoryStore | None = None):
         self._settings = settings
         self._chat = chat
         self._research = research
         self.orchestrator = orchestrator
         self.usage = usage or UsageStore(":memory:")
+        self.history = history
         self.store = store or ExecutionStore(
-            settings.execution_ttl_seconds, settings.execution_max_stored, settings.execution_max_active
+            settings.execution_ttl_seconds, settings.execution_max_stored, settings.execution_max_active,
+            history=history,
         )
         self._tasks: set[asyncio.Task] = set()  # strong references: the loop only keeps weak ones
         self._by_id: dict[str, asyncio.Task] = {}  # for cancellation
 
-    def start(self, request: ExecutionRequest, owner: str | None, request_id: str) -> ExecutionSnapshot:
-        record = self.store.create(request.workflow, owner)
+    def start(self, request: ExecutionRequest, owner: str | None, request_id: str,
+              source: str = "api", client: str | None = None) -> ExecutionSnapshot:
+        if source == "api" and isinstance(request, AgentsExecutionRequest) and request.agents.origin:
+            source = request.agents.origin
+        record = self.store.create(request.workflow, owner, source, self._run_config(request), client)
         recorder = record.recorder
         recorder.start()
         snapshot = recorder.snapshot()
@@ -58,9 +65,24 @@ class ExecutionService:
                     request_id, recorder.execution_id[-6:], request.workflow)
         return snapshot
 
-    def cancel(self, execution_id: str, owner: str | None, request_id: str) -> ExecutionSnapshot:
+    @staticmethod
+    def _run_config(request: ExecutionRequest) -> dict:
+        """The options a run was started with, for history. Never the query or conversation text."""
+        body = getattr(request, request.workflow)
+        keys = ("provider", "model", "routing_policy", "search_depth", "max_sources", "time_range", "prompt_source",
+                "conversation_id", "agents", "prompt_version_id")
+        return {k: v for k in keys if (v := getattr(body, k, None)) is not None}
+
+    async def wait(self, execution_id: str) -> None:
+        """Returns when the execution has ended. Cancelling the waiter does not cancel the execution."""
+        task = self._by_id.get(execution_id)
+        if task:
+            await asyncio.wait({task})
+
+    def cancel(self, execution_id: str, owner: str | None, request_id: str,
+               client: str | None = None) -> ExecutionSnapshot:
         """Idempotent: cancelling a finished execution just returns it unchanged."""
-        recorder = self.store.get(execution_id, owner).recorder  # someone else's execution is "not found"
+        recorder = self.store.get(execution_id, owner, client).recorder  # someone else's execution is "not found"
         if not recorder.finished:
             recorder.cancel()  # recorded first: a task that has not started yet never runs its own handlers
             task = self._by_id.get(execution_id)

@@ -13,6 +13,7 @@ from app.agents.orchestrator import Orchestrator
 from app.api.executions import ws_router
 from app.api.routes import VERSION, public_router, router
 from app.usage.store import UsageStore
+from app.history.store import HistoryStore
 from app.auth.oidc import OidcVerifier
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
@@ -28,6 +29,7 @@ from app.research.tavily import TavilyClient
 from app.documents.embeddings import GeminiEmbeddingProvider
 from app.documents.store import PostgresDocumentStore
 from app.services.document_service import DocumentService
+from app.services.evaluation_service import EvaluationService
 from app.services.execution_service import ExecutionService
 from app.services.research_service import ResearchService
 
@@ -61,7 +63,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.documents.embedder.is_configured(), database,
         )
         yield
+        await app.state.evaluations.shutdown()
         await app.state.executions.shutdown()  # running executions end as "failed", never silently
+        app.state.history.close()
         close = getattr(app.state.documents.store, "close", None)
         if close is not None:  # release pooled database connections on shutdown
             await asyncio.to_thread(close)
@@ -94,10 +98,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.orchestrator = Orchestrator(
         settings, app.state.router, privacy, app.state.response_privacy, app.state.research.search
     )
+    app.state.history = HistoryStore(settings.history_db_path, settings.history_retention_days, settings.history_enabled)
     app.state.executions = ExecutionService(
         settings, app.state.chat_service, app.state.research, orchestrator=app.state.orchestrator,
-        usage=app.state.usage,
+        usage=app.state.usage, history=app.state.history,
     )
+    app.state.evaluations = EvaluationService(app.state)
 
     if settings.allowed_host_list:
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_host_list)
@@ -116,7 +122,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ip = client_ip(request)
         limiter: RateLimiter = app.state.limiter
         retry = limiter.hit(f"ip:{ip}", settings.rate_limit_ip_per_minute)
-        if is_expensive(request.url.path):
+        if is_expensive(request.url.path, request.method):
             retry = limiter.hit(f"ipx:{ip}", settings.rate_limit_ip_expensive_per_minute) or retry
         return retry
 

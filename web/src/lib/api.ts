@@ -1,9 +1,7 @@
 /** Typed calls to the existing FastAPI backend. Response types are the mobile app's, which backend tests check
  *  against the server's schema. */
-import type { AgentId } from '@/types/agents';
 import type { HealthResponse } from '@/types/chat';
-import type { ExecutionEvent, ExecutionLog, ExecutionRequest, ExecutionSnapshot, ExecutionStatus, WorkflowName } from '@/types/execution';
-import type { Usage } from '@/types/chat';
+import type { ExecutionEvent, ExecutionList, ExecutionLog, ExecutionRequest, ExecutionSnapshot, ExecutionSummary } from '@/types/execution';
 import type { AgentRegistryOut, AgentUsageList, UsageBucketSize, UsageExecutions, UsageHistory, UsageSummary } from '@/types/usage';
 import { validateExecution } from '@/services/executionState';
 
@@ -12,23 +10,7 @@ import { API_URL } from './config';
 
 export { ApiError };
 
-export interface ExecutionSummary {
-  execution_id: string;
-  workflow: WorkflowName;
-  query: string | null;
-  status: ExecutionStatus;
-  created_at: string;
-  duration_ms: number | null;
-  agents: AgentId[];
-  category: string | null;
-  usage: Usage | null;
-  error: { code: string; message: string } | null;
-}
-
-export interface ExecutionList {
-  executions: ExecutionSummary[];
-  ttl_seconds: number;
-}
+export type { ExecutionList, ExecutionSummary };
 
 type TokenGetter = () => Promise<string>;
 let getToken: TokenGetter | null = null;
@@ -45,7 +27,7 @@ export async function accessToken(): Promise<string | null> {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}, authed = true): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, authed = true): Promise<T> {
   const token = authed ? await accessToken() : null;
   const headers: Record<string, string> = {};
   if (init.body) headers['Content-Type'] = 'application/json';
@@ -79,7 +61,10 @@ export const api = {
   cancel: (executionId: string) => snapshot(`/api/executions/${id(executionId)}/cancel`, { method: 'POST' }),
   events: (executionId: string) => request<{ events: ExecutionEvent[]; last_seq: number }>(`/api/executions/${id(executionId)}/events`),
   logs: (executionId: string) => request<{ logs: ExecutionLog[] }>(`/api/executions/${id(executionId)}/logs`),
-  executions: () => request<ExecutionList>('/api/executions'),
+  executions: (query: { limit?: number; offset?: number; workflow?: string; status?: string; since?: string } = {}) => {
+    const params = new URLSearchParams(Object.entries(query).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)]));
+    return request<ExecutionList>(`/api/executions${params.size ? `?${params}` : ''}`);
+  },
   agents: () => request<AgentRegistryOut>('/api/agents'),
   usageSummary: () => request<UsageSummary>('/api/usage/summary'),
   usageAgents: () => request<AgentUsageList>('/api/usage/agents'),

@@ -68,19 +68,19 @@ session is restored from Auth0, which some browsers' cookie blocking can prevent
 
 ## What the data means
 
-- Traces and queries live in server memory (1 hour by default, 200 executions, lost on restart). Older rows come from
-  the usage record, which has no text and no trace.
-- Overview and Analytics charts that need single runs use the latest 100 recorded executions.
+- Executions, events and the newer screens are described in [OBSERVABILITY.md](OBSERVABILITY.md).
+- Overview and Analytics charts that need single runs use recent executions only.
 - Chat history is in the browser (`localStorage`), not on the server, and is not shared with the phone.
 - Replies are not streamed word by word; agent progress is live.
 - Token and quota rules are in [USAGE.md](USAGE.md).
 
 ## Security notes
 
-- In `dev_header` mode there is no identity: anyone who can reach the backend port can now **list** recent queries.
-  Do not expose a development backend beyond a network you trust.
+- In `dev_header` mode there is no identity. Other devices can read only the runs they started, unless
+  `DEV_LAN_SHARED_HISTORY=true`. Still do not expose a development backend beyond a network you trust.
 - Model output is rendered without raw HTML or images.
-- No Content-Security-Policy yet; add one before any public deployment.
+- A Content-Security-Policy limits the page to the configured backend and Auth0 domain (`web/next.config.ts`).
+  It is built from `NEXT_PUBLIC_*`, so rebuild after changing them.
 
 ## Tests
 
@@ -89,13 +89,6 @@ cd web; npm run typecheck; npm test; npm run build
 ```
 
 `web/tests/web.test.tsx` uses a stubbed backend and recorded executions. It does not check visual layout or real Auth0.
-
-## Recommendation: durable history (not built)
-
-For production, store executions, events and conversations in the existing PostgreSQL, keyed by owner, written by the
-execution service; keep the current API shapes and add paging. Decide first how long query and reply text may be kept,
-because that changes the current privacy position (no text on disk). It needs a reviewed migration. The usage SQLite
-file should move to the same database, or be given a persistent volume.
 
 ## Not done
 

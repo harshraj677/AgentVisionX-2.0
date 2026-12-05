@@ -5,6 +5,9 @@ import type { PromptSource, ResponsePrivacy, RoutingPolicy, Usage } from '@/type
 export type AgentId = 'search' | 'research' | 'analysis' | 'writing' | 'quality';
 
 export interface AgentsRequest {
+  agents?: AgentId[] | null;
+  origin?: 'playground' | null;
+  prompt_version_id?: string | null;
   query: string;
   history?: { role: 'user' | 'assistant'; content: string }[];
   conversation_id?: string;
@@ -21,7 +24,7 @@ export interface RoutingDecision {
   selected_agents: AgentId[];
   reasoning: string;
   task_category?: string;
-  source: 'model' | 'fallback';
+  source: 'model' | 'fallback' | 'manual';
   fallback_reason: string | null;
 }
 

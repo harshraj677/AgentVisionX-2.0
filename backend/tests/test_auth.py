@@ -99,6 +99,20 @@ PRIVATE_CALLS = [
     ("GET", "/api/executions/{execution_id}/agents", {}),
     ("GET", "/api/executions/{execution_id}/agents/{agent_id}", {}),
     ("POST", "/api/executions/{execution_id}/cancel", {}),
+    ("GET", "/api/prompts", {}),
+    ("POST", "/api/prompts", {"json": {"name": "n", "text": "hi"}}),
+    ("POST", "/api/prompts/{prompt_id}/versions", {"json": {"text": "hi"}}),
+    ("GET", "/api/prompts/{prompt_id}/runs", {}),
+    ("GET", "/api/performance/agents", {}),
+    ("GET", "/api/cost", {}),
+    ("POST", "/api/cost/prices", {"json": {"provider": "gemini", "model": "m", "input_per_mtok": 1, "output_per_mtok": 1, "note": "n", "effective_from": "2026-01-01"}}),
+    ("POST", "/api/cost/budgets", {"json": {"period": "day", "amount": 1}}),
+    ("GET", "/api/evaluations/datasets", {}),
+    ("POST", "/api/evaluations/datasets", {"json": {"name": "n", "cases": [{"question": "q"}]}}),
+    ("GET", "/api/evaluations/datasets/{dataset_id}/runs", {}),
+    ("POST", "/api/evaluations/datasets/{dataset_id}/runs", {"json": {"label": "l"}}),
+    ("GET", "/api/evaluations/runs/{run_id}", {}),
+    ("POST", "/api/evaluations/runs/{run_id}/cancel", {}),
 ]
 
 

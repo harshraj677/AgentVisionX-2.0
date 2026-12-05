@@ -5,6 +5,7 @@ import { agentBars, bucketLabel, missingNote, quotaView } from '@/services/usage
 import type { UsageBucketSize } from '@/types/usage';
 
 import { Bars } from '~/components/charts';
+import { Cost } from '~/components/cost';
 import { Empty, ErrorNote, Panel, Skeleton, Stats, Tabs } from '~/components/ui';
 import { formatCount, tokenText } from '~/lib/format';
 import { useAgentsData, useHistory, useSummary } from '~/lib/queries';
@@ -15,7 +16,23 @@ const PERIODS: { key: UsageBucketSize; label: string }[] = [
   { key: 'month', label: 'Monthly' },
 ];
 
+type View = 'tokens' | 'cost';
+const VIEWS: { key: View; label: string }[] = [
+  { key: 'tokens', label: 'Tokens and quota' },
+  { key: 'cost', label: 'Estimated cost' },
+];
+
 export default function Usage() {
+  const [view, setView] = useState<View>('tokens');
+  return (
+    <div className="space-y-4">
+      <Tabs value={view} options={VIEWS} onChange={setView} />
+      {view === 'tokens' ? <Tokens /> : <Cost />}
+    </div>
+  );
+}
+
+function Tokens() {
   const [bucket, setBucket] = useState<UsageBucketSize>('day');
   const summary = useSummary();
   const agents = useAgentsData();

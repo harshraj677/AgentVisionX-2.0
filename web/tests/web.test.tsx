@@ -221,7 +221,7 @@ describe('authentication', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out', hidden: true }));
     expect(signOut).toHaveBeenCalled();
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(8);
+    expect(within(nav).getAllByRole('link')).toHaveLength(12);
   });
 
   test('the navigation opens and closes on small screens', () => {
@@ -234,7 +234,7 @@ describe('authentication', () => {
 });
 
 describe('execution history', () => {
-  const live = [{ execution_id: 'exec_a', workflow: 'agents' as const, query: 'Compare TLS', status: 'completed' as const, created_at: '2026-12-05T10:00:00+00:00', duration_ms: 2000, agents: ['writing' as const], category: null, usage: null, error: null }];
+  const live = [{ execution_id: 'exec_a', workflow: 'agents' as const, query: 'Compare TLS', status: 'completed' as const, created_at: '2026-12-05T10:00:00+00:00', duration_ms: 2000, agents: ['writing' as const], category: null, usage: null, error: null, source: 'api' }];
   const recorded = [
     { execution_id: 'exec_a', conversation_id: null, workflow: 'agents', status: 'completed', category: null, agents: ['writing'], duration_ms: 2000, started_at: '2026-12-05T10:00:00+00:00', input_tokens: 1, output_tokens: 1, total_tokens: 2, model_calls: 2, calls_without_usage: 1 },
     { execution_id: 'exec_old', conversation_id: null, workflow: 'chat', status: 'failed', category: null, agents: [], duration_ms: null, started_at: '2026-12-04T10:00:00+00:00', input_tokens: null, output_tokens: null, total_tokens: null, model_calls: 1, calls_without_usage: 1 },

@@ -1,7 +1,13 @@
-from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, Depends, File, Query, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
 
 from app.agents.registry import AGENTS
+from app.api.cost import ROUTES as COST_ROUTES
+from app.api.evaluations import ROUTES as EVALUATION_ROUTES
+from app.api.performance import ROUTES as PERFORMANCE_ROUTES
+from app.api.playground import ROUTES as PLAYGROUND_ROUTES
 from app.api.usage import ROUTES as USAGE_ROUTES
 from app.usage.context import UsageScope, usage_scope
 from app.auth.deps import Principal, document_owner, require_user
@@ -10,7 +16,7 @@ from app.core.errors import AppError
 from app.schemas.chat import ChatRequest, ChatResponse, DocumentsHealth, HealthResponse, ReadyResponse
 from app.schemas.agents import AgentInfo, AgentRegistryOut
 from app.schemas.execution import (
-    ExecutionList, ExecutionSummary, NodeError,
+    ExecutionList, ExecutionStatus, ExecutionSummary, NodeError, WorkflowName,
     AgentDetail, ExecutionAgents, ExecutionEvents, ExecutionGraph, ExecutionLogs, ExecutionPlanOut, ExecutionRequest,
     ExecutionSnapshot, GraphNodeStatus,
 )
@@ -134,7 +140,7 @@ async def research(
 # execution is visible only to the user who started it; in dev_header mode its unguessable ID is the only protection. ----
 
 def _execution(request: Request, execution_id: str, principal: Principal) -> ExecutionSnapshot:
-    return request.app.state.executions.store.get(execution_id, principal.owner).recorder.snapshot()
+    return request.app.state.executions.store.get(execution_id, principal.owner, principal.client).recorder.snapshot()
 
 
 @router.post("/api/executions", response_model=ExecutionSnapshot, status_code=202)
@@ -143,23 +149,46 @@ async def start_execution(
 ) -> ExecutionSnapshot:
     """Starts the chat, research or multi-agent workflow in the background. Follow it over the WebSocket or by polling the snapshot.
     Pipeline failures (privacy, routing, provider ...) are reported in the snapshot, not as an HTTP error here."""
-    return request.app.state.executions.start(req, principal.owner, request.state.request_id)
+    return request.app.state.executions.start(req, principal.owner, request.state.request_id, client=principal.client)
+
+
+def _summary(s: ExecutionSnapshot, source: str) -> ExecutionSummary:
+    orchestration = s.orchestration or {}
+    return ExecutionSummary(
+        execution_id=s.execution_id, workflow=s.workflow, query=s.query, status=s.status, created_at=s.created_at,
+        duration_ms=s.duration_ms, agents=orchestration.get("selected_agents") or [],
+        category=(orchestration.get("routing") or {}).get("task_category"), usage=s.usage,
+        error=NodeError(code=s.error.code, message=s.error.message) if s.error else None, source=source,
+    )
 
 
 @router.get("/api/executions", response_model=ExecutionList)
-async def list_executions(request: Request, principal: Principal = Depends(require_user)) -> ExecutionList:
-    """The caller's recent executions, newest first. In dev_header mode there is no identity: all are listed."""
-    found = []
-    for record in request.app.state.executions.store.list(principal.owner):
-        s = record.recorder.state
-        orchestration = s.orchestration or {}
-        found.append(ExecutionSummary(
-            execution_id=s.execution_id, workflow=s.workflow, query=s.query, status=s.status, created_at=s.created_at,
-            duration_ms=s.duration_ms, agents=orchestration.get("selected_agents") or [],
-            category=(orchestration.get("routing") or {}).get("task_category"), usage=s.usage,
-            error=NodeError(code=s.error.code, message=s.error.message) if s.error else None,
-        ))
-    return ExecutionList(executions=found, ttl_seconds=request.app.state.settings.execution_ttl_seconds)
+async def list_executions(
+    request: Request, principal: Principal = Depends(require_user),
+    limit: int = Query(100, ge=1, le=200), offset: int = Query(0, ge=0),
+    workflow: WorkflowName | None = None, status: ExecutionStatus | None = None,
+    since: datetime | None = None, until: datetime | None = None,
+) -> ExecutionList:
+    """The caller's executions, newest first, with paging and filters. In dev_header mode there is no identity: this
+    computer sees all; another device sees only the runs it started (unless DEV_LAN_SHARED_HISTORY)."""
+    settings = request.app.state.settings
+    history = request.app.state.history
+    if history.available:
+        def iso(moment: datetime | None) -> str | None:  # a time without a zone is UTC
+            if moment is None:
+                return None
+            moment = moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+            return moment.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+        rows, total = history.list(principal.owner, limit=limit, offset=offset, workflow=workflow, status=status,
+                                   since=iso(since), until=iso(until), client=principal.client)
+        return ExecutionList(executions=[_summary(s, source) for s, source in rows], total=total, persisted=True,
+                             retention_days=history.retention_days, ttl_seconds=settings.execution_ttl_seconds)
+    found = [_summary(r.recorder.state, "api") for r in request.app.state.executions.store.list(principal.owner, principal.client)
+             if (not workflow or r.recorder.state.workflow == workflow)
+             and (not status or r.recorder.state.status == status)]
+    return ExecutionList(executions=found[offset:offset + limit], total=len(found),
+                         ttl_seconds=settings.execution_ttl_seconds)
 
 
 @router.get("/api/executions/{execution_id}", response_model=ExecutionSnapshot)
@@ -215,7 +244,7 @@ async def list_agents(request: Request) -> AgentRegistryOut:
 async def get_execution_events(
     execution_id: str, request: Request, after: int = 0, principal: Principal = Depends(require_user)
 ) -> ExecutionEvents:
-    record = request.app.state.executions.store.get(execution_id, principal.owner)
+    record = request.app.state.executions.store.get(execution_id, principal.owner, principal.client)
     return ExecutionEvents(execution_id=execution_id, events=[e for e in record.events if e.seq > after],
                            last_seq=record.recorder.state.last_seq)
 
@@ -261,7 +290,7 @@ async def get_execution_agent(
 async def cancel_execution(
     execution_id: str, request: Request, principal: Principal = Depends(require_user)
 ) -> ExecutionSnapshot:
-    return request.app.state.executions.cancel(execution_id, principal.owner, request.state.request_id)
+    return request.app.state.executions.cancel(execution_id, principal.owner, request.state.request_id, principal.client)
 
 
 # ---- documents (Phase 7). Every route is scoped by `document_owner` (the verified user in AUTH_MODE=oidc, the
@@ -315,3 +344,5 @@ async def delete_document(document_id: str, request: Request, owner: str = Depen
 
 for _path, _handler, _model in USAGE_ROUTES:  # on the guarded router itself, not a nested one
     router.add_api_route(_path, _handler, methods=["GET"], response_model=_model)
+for _method, _path, _handler, _model, _status in (*PLAYGROUND_ROUTES, *PERFORMANCE_ROUTES, *COST_ROUTES, *EVALUATION_ROUTES):
+    router.add_api_route(_path, _handler, methods=[_method], response_model=_model, status_code=_status)

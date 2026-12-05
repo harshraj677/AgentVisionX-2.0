@@ -1,12 +1,14 @@
-"""In-process execution store and event fan-out. One server process (as deployed: uvicorn --workers 1), kept in memory
-only: executions expire after a TTL and are lost on restart. Nothing here is written to disk or logged."""
+"""In-process execution store and event fan-out. One server process (as deployed: uvicorn --workers 1). Live executions
+are held in memory and expire after a TTL; each event is also written to the durable history (app/history), from which
+older or pre-restart executions are served read-only."""
 import asyncio
 import time
 from dataclasses import dataclass, field
 
 from app.core.errors import AppError
-from app.executions.trace import ExecutionRecorder
-from app.schemas.execution import ExecutionEvent, WorkflowName
+from app.executions.trace import TERMINAL, ExecutionRecorder
+from app.history.store import HistoryStore
+from app.schemas.execution import ExecutionEvent, ExecutionSnapshot, WorkflowName
 
 SUBSCRIBER_QUEUE_SIZE = 256  # far more than one execution emits; a consumer this far behind is dropped and re-syncs
 MAX_SUBSCRIBERS_PER_EXECUTION = 5
@@ -21,6 +23,8 @@ class ExecutionRecord:
     created: float
     subscribers: set[asyncio.Queue] = field(default_factory=set)
     events: list[ExecutionEvent] = field(default_factory=list)
+    archived: bool = False  # read back from history; it will not change
+    client: str | None = None  # dev_header: the other device that started it
 
     def publish(self, event: ExecutionEvent) -> None:
         if len(self.events) < MAX_EVENT_HISTORY:
@@ -45,8 +49,22 @@ class ExecutionRecord:
         self.subscribers.discard(queue)
 
 
+class _ArchivedRecorder:
+    """The recorder's read side, for an execution that is no longer in memory."""
+
+    def __init__(self, state: ExecutionSnapshot) -> None:
+        self.state = state
+        self.execution_id = state.execution_id
+        self.finished = state.status in TERMINAL
+
+    def snapshot(self) -> ExecutionSnapshot:
+        return self.state.model_copy(deep=True)
+
+
 class ExecutionStore:
-    def __init__(self, ttl_seconds: int, max_stored: int, max_active: int, clock=time.monotonic) -> None:
+    def __init__(self, ttl_seconds: int, max_stored: int, max_active: int, clock=time.monotonic,
+                 history: HistoryStore | None = None) -> None:
+        self.history = history
         self._ttl, self._max_stored, self._max_active = ttl_seconds, max_stored, max_active
         self._clock = clock
         self._records: dict[str, ExecutionRecord] = {}  # insertion order = age
@@ -66,26 +84,50 @@ class ExecutionStore:
             if record.recorder.finished:
                 del self._records[key]
 
-    def create(self, workflow: WorkflowName, owner: str | None) -> ExecutionRecord:
+    def create(self, workflow: WorkflowName, owner: str | None, source: str = "api",
+               config: dict | None = None, client: str | None = None) -> ExecutionRecord:
         self._evict(room_for=1)
         active = sum(1 for r in self._records.values() if not r.recorder.finished)
         if active >= self._max_active:
             raise AppError(429, "too_many_executions", "Too many requests are being processed. Try again shortly.",
                            headers={"Retry-After": "5"})
         record: ExecutionRecord
-        recorder = ExecutionRecorder(workflow, publish=lambda event: record.publish(event))
-        record = ExecutionRecord(recorder=recorder, owner=owner, created=self._clock())
+
+        def publish(event: ExecutionEvent) -> None:
+            if self.history:
+                self.history.record(event, record.recorder.snapshot)
+            record.publish(event)
+
+        recorder = ExecutionRecorder(workflow, publish=publish)
+        record = ExecutionRecord(recorder=recorder, owner=owner, created=self._clock(), client=client)
         self._records[recorder.execution_id] = record
+        if self.history:
+            self.history.start(recorder.execution_id, owner, workflow, source, config or {}, client)
         return record
 
-    def list(self, owner: str | None) -> list[ExecutionRecord]:
+    def list(self, owner: str | None, client: str | None = None) -> list[ExecutionRecord]:
         """The caller's executions still in memory, newest first."""
         self._evict()
-        return [r for r in reversed(self._records.values()) if r.owner == owner]
+        return [r for r in reversed(self._records.values()) if r.owner == owner and client in (None, r.client)]
 
-    def get(self, execution_id: str, owner: str | None) -> ExecutionRecord:
+    def get(self, execution_id: str, owner: str | None, client: str | None = None) -> ExecutionRecord:
         self._evict()
         record = self._records.get(execution_id)
-        if record is None or record.owner != owner:  # someone else's ID looks exactly like a missing one
-            raise AppError(404, "execution_not_found", "Execution not found. It may have expired or the server restarted.")
-        return record
+        if record is not None and record.owner == owner and client in (None, record.client):
+            return record
+        if record is None:
+            archived = self.archived(execution_id, owner, client)
+            if archived:
+                return archived
+        # someone else's ID looks exactly like a missing one
+        raise AppError(404, "execution_not_found", "Execution not found. It may have expired or been removed.")
+
+    def archived(self, execution_id: str, owner: str | None, client: str | None = None) -> ExecutionRecord | None:
+        state = self.history.get(execution_id, owner, client) if self.history else None
+        if state is None:
+            return None
+        return ExecutionRecord(recorder=_ArchivedRecorder(state), owner=owner, created=self._clock(),  # type: ignore[arg-type]
+                               events=self.history.events(execution_id, owner, client=client), archived=True)
+
+    def is_live(self, execution_id: str) -> bool:
+        return execution_id in self._records

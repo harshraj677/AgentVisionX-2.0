@@ -141,13 +141,17 @@ class ExecutionSummary(BaseModel):
     category: str | None
     usage: Usage | None
     error: NodeError | None
+    source: str = Field(default="api", description="What started it: api, playground or evaluation.")
 
 
 class ExecutionList(BaseModel):
-    """Only what is still in server memory: executions expire and are lost on restart."""
+    """From durable history when `persisted`; otherwise only what is still in server memory."""
 
     executions: list[ExecutionSummary]
     ttl_seconds: int
+    total: int = 0
+    persisted: bool = False
+    retention_days: int | None = Field(default=None, description="Null or 0: no automatic removal.")
 
 
 class GraphNodeStatus(BaseModel):

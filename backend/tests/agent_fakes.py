@@ -7,10 +7,12 @@ import time
 from app.agents.router import ROUTER_SYSTEM
 from app.agents.specialists import ANALYSIS_SYSTEM, QUALITY_SYSTEM, RESEARCH_SYSTEM, WRITING_SYSTEM
 from app.providers.base import LLMProvider, ProviderResult
+from app.services.evaluation_service import JUDGE_SYSTEM
 from app.schemas.chat import Usage
 
 ROLE_BY_SYSTEM = {ROUTER_SYSTEM: "router", RESEARCH_SYSTEM: "research", ANALYSIS_SYSTEM: "analysis",
-                  WRITING_SYSTEM: "writing", QUALITY_SYSTEM: "quality"}
+                  WRITING_SYSTEM: "writing", QUALITY_SYSTEM: "quality",
+                  JUDGE_SYSTEM: "judge"}
 
 
 def routing(search=False, research=False, analysis=False, uses_retrieved=True) -> str:
@@ -33,6 +35,8 @@ DEFAULTS = {
                             "recommendation": None, "limitations": []}),
     "writing": "FINAL-DRAFT [1]",
     "quality": verdict(),
+    "judge": json.dumps({"relevance": 4, "factual_consistency": None, "completeness": 3, "citation_quality": None,
+                        "rationale": "Scripted."}),
 }
 
 

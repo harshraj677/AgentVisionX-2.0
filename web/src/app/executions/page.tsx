@@ -123,8 +123,10 @@ export default function Executions() {
         ) : null}
       </Panel>
       <p className="text-xs text-muted">
-        Queries and traces are held in server memory for up to {Math.round(q.data.ttlSeconds / 60)} minutes and are lost on restart.
-        Older rows come from the usage record (latest 100), which keeps no text. Tokens in older rows count only calls that reported usage.
+        {q.data.persisted
+          ? `Queries and traces are stored on the server${q.data.retentionDays ? ` for ${q.data.retentionDays} days` : ''} (latest 200 of ${q.data.total} shown). `
+          : `Queries and traces are held in server memory for up to ${Math.round(q.data.ttlSeconds / 60)} minutes and are lost on restart. `}
+        Rows without a trace come from the usage record (latest 100), which keeps no text; their tokens count only calls that reported usage.
       </p>
     </div>
   );

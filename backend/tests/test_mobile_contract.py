@@ -88,6 +88,8 @@ RESPONSES = {
     "ResponseMetadata": ["ChatMetadata", "AskMetadata", "ResearchMetadata"],
     "HealthResponse": ["HealthResponse"],
     "ExecutionSnapshot": ["ExecutionSnapshot"],
+    "ExecutionList": ["ExecutionList"],
+    "ExecutionSummary": ["ExecutionSummary"],
     "ExecutionNode": ["ExecutionNode"],
     "ExecutionEdge": ["ExecutionEdge"],
     "ExecutionLog": ["ExecutionLog"],

@@ -10,7 +10,7 @@ from app.agents.contracts import AgentError, AgentInput, AgentOutput, ExecutionC
 from app.agents.llm import AgentLLM, ModelChoice, UsageMeter
 from app.agents.planner import build_plan, node_id
 from app.agents.registry import AGENTS
-from app.agents.router import route_query
+from app.agents.router import decide, route_query
 from app.agents.scheduler import run_plan
 from app.agents.specialists import RUNNERS, Tools
 from app.core.config import Settings
@@ -96,7 +96,12 @@ class Orchestrator:
             meter = UsageMeter()
             label = usage_agent.set("router")
             try:
-                decision = await route_query(llm, query, meter, attempt_logger(recorder, "agent_routing"), conversation)
+                if req.agents:  # chosen by the user: no router model call
+                    chosen = set(req.agents)
+                    decision = decide("search" in chosen, "research" in chosen, "analysis" in chosen, True,
+                                      reasoning="Agents were chosen by the user.", source="manual")
+                else:
+                    decision = await route_query(llm, query, meter, attempt_logger(recorder, "agent_routing"), conversation)
             finally:
                 usage_agent.reset(label)
             # The router's free text is model output: same response policy as everything else.

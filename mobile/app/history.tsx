@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppHeader } from '@/components/AppHeader';
+import { AppHeader, HeaderIconButton } from '@/components/AppHeader';
 import { Screen } from '@/components/Screen';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { useConversations } from '@/hooks/ConversationsContext';
@@ -14,7 +14,10 @@ export default function HistoryScreen() {
 
   return (
     <Screen>
-      <AppHeader title="Conversations" />
+      <AppHeader
+        title="Conversations"
+        right={<HeaderIconButton icon="server-outline" label="Server execution history" onPress={() => router.push('/execution')} />}
+      />
       <FlatList
         data={items}
         keyExtractor={(c) => c.id}
