@@ -60,10 +60,24 @@ def enum_of(prop: dict, schemas: dict) -> set[str] | None:
     return None
 
 
-TYPES = ts_interfaces("types/chat.ts", "types/documents.ts", "types/research.ts", "types/execution.ts")
+TYPES = ts_interfaces("types/chat.ts", "types/documents.ts", "types/research.ts", "types/execution.ts", "types/agents.ts",
+                      "types/usage.ts")
 
 # mobile interface -> backend schema(s). Metadata is one mobile type for chat/documents/research answers.
 RESPONSES = {
+    "TokenTotals": ["TokenTotals"],
+    "ExecutionCounts": ["ExecutionCounts"],
+    "ModelUsage": ["ModelUsage"],
+    "ProviderQuota": ["ProviderQuota"],
+    "UsageSummary": ["UsageSummary"],
+    "AgentUsage": ["AgentUsage"],
+    "AgentUsageList": ["AgentUsageList"],
+    "UsageBucket": ["UsageBucket"],
+    "UsageHistory": ["UsageHistory"],
+    "UsageExecution": ["UsageExecution"],
+    "UsageExecutions": ["UsageExecutions"],
+    "AgentInfo": ["AgentInfo"],
+    "AgentRegistryOut": ["AgentRegistryOut"],
     "DocumentInfo": ["DocumentOut"],
     "DocumentPassage": ["DocumentCitation"],
     "AskDocumentsResponse": ["AskResponse"],
@@ -80,7 +94,7 @@ RESPONSES = {
     "ExecutionError": ["ExecutionError"],
     "UnavailableStage": ["UnavailableStage"],
 }
-REQUESTS = {"AskDocumentsRequest": "AskRequest", "ResearchRequest": "ResearchRequest"}
+REQUESTS = {"AskDocumentsRequest": "AskRequest", "ResearchRequest": "ResearchRequest", "AgentsRequest": "AgentsRequest"}
 
 
 def test_the_typescript_parser_found_the_types_it_is_supposed_to_check():

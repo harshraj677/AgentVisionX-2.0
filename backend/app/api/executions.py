@@ -5,6 +5,7 @@ Server messages (JSON):
   {"type": "event", "event": ExecutionEvent}            each later change, in `seq` order
   {"type": "heartbeat"} / {"type": "pong"}
   {"type": "error", "code": "...", "message": "..."}
+Sign-in: the Authorization header, or for browsers the subprotocols described in app/auth/deps.py.
 Client messages: only {"type": "ping"}. The server closes with 1000 after the terminal event.
 
 This router is separate from the HTTP routers because FastAPI's `require_user` dependency needs a Request. The handler
@@ -15,9 +16,10 @@ import json
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from app.auth.deps import authenticate
+from app.auth.deps import WS_PROTOCOL, authenticate
 from app.core.errors import AppError
 from app.executions.store import OVERFLOW
+from app.schemas.execution import TERMINAL_EVENTS
 
 ws_router = APIRouter()
 
@@ -36,7 +38,7 @@ async def _refuse(ws: WebSocket, close_code: int, code: str, message: str) -> No
 
 @ws_router.websocket("/api/executions/{execution_id}/ws")
 async def execution_stream(ws: WebSocket, execution_id: str) -> None:
-    await ws.accept()
+    await ws.accept(subprotocol=WS_PROTOCOL if WS_PROTOCOL in ws.scope.get("subprotocols", []) else None)
     settings = ws.app.state.settings
     try:
         if settings.rate_limit_enabled:
@@ -53,7 +55,7 @@ async def execution_stream(ws: WebSocket, execution_id: str) -> None:
         try:
             snapshot = record.recorder.snapshot()  # no await since subscribe(): nothing can be missed in between
             await ws.send_json({"type": "snapshot", "snapshot": snapshot.model_dump(mode="json")})
-            if snapshot.status in ("completed", "failed"):
+            if snapshot.status in ("completed", "failed", "cancelled"):
                 return await ws.close(1000)
             await _stream(ws, queue)
         finally:
@@ -77,7 +79,7 @@ async def _stream(ws: WebSocket, queue: asyncio.Queue) -> None:
                 if event is OVERFLOW:
                     return await ws.close(1013)
                 await ws.send_json({"type": "event", "event": event.model_dump(mode="json")})
-                if event.event_type in ("execution.completed", "execution.failed"):
+                if event.event_type in TERMINAL_EVENTS:
                     return await ws.close(1000)
                 next_event = asyncio.create_task(queue.get())
             if receive in done:

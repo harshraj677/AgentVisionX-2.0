@@ -11,14 +11,16 @@ import type {
   StreamMessage,
 } from '@/types/execution';
 
-const NODE_STATUSES: readonly string[] = ['pending', 'running', 'completed', 'failed', 'skipped'];
-const EXECUTION_STATUSES: readonly string[] = ['pending', 'running', 'completed', 'failed'];
+const NODE_STATUSES: readonly string[] = ['pending', 'queued', 'running', 'completed', 'failed', 'skipped', 'cancelled'];
+const EXECUTION_STATUSES: readonly string[] = ['pending', 'running', 'completed', 'failed', 'cancelled'];
 const EDGE_FOR_TARGET: Record<NodeStatus, EdgeStatus> = {
   pending: 'pending',
+  queued: 'pending',
   running: 'active',
   completed: 'completed',
   failed: 'completed',
   skipped: 'skipped',
+  cancelled: 'skipped',
 };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -48,7 +50,7 @@ export function validateExecution(body: unknown): asserts body is ExecutionSnaps
 }
 
 export const isFinished = (s: Pick<ExecutionSnapshot, 'status'> | null | undefined): boolean =>
-  s?.status === 'completed' || s?.status === 'failed';
+  s?.status === 'completed' || s?.status === 'failed' || s?.status === 'cancelled';
 
 /** Parses one WebSocket frame. Returns null for anything malformed or unknown, which the caller ignores. */
 export function parseStreamMessage(raw: unknown): StreamMessage | null {
@@ -81,10 +83,14 @@ export function parseStreamMessage(raw: unknown): StreamMessage | null {
         return null;
       }
       const type = e.event_type;
-      if (type === 'node.log') {
+      if (type === 'node.log' || type === 'agent.log') {
         if (!isLog(e.data.log)) return null;
-      } else if (type.startsWith('node.')) {
+      } else if (type.startsWith('node.') || type.startsWith('agent.')) {
         if (!isNode(e.data.node)) return null;
+      } else if (type === 'orchestration.plan_created') {
+        if (!Array.isArray(e.data.nodes) || !e.data.nodes.every(isNode) || !Array.isArray(e.data.edges)) return null;
+      } else if (type.startsWith('orchestration.') || type.startsWith('quality.')) {
+        // Milestones: they only advance the sequence number.
       } else if (type.startsWith('execution.')) {
         if (!isObject(e.data.execution) || !EXECUTION_STATUSES.includes(e.data.execution.status as string)) return null;
       } else {
@@ -119,10 +125,15 @@ export function applyEvent(snapshot: ExecutionSnapshot, event: ExecutionEvent): 
   if (event.seq !== snapshot.last_seq + 1) return { outcome: 'gap' };
 
   let next: ExecutionSnapshot = { ...snapshot, last_seq: event.seq };
-  const { node, log, execution } = event.data;
-  if (event.event_type === 'node.log') {
+  const { node, log, execution, nodes, edges } = event.data;
+  if (event.event_type === 'node.log' || event.event_type === 'agent.log') {
     if (log && !next.logs.some((l) => l.id === log.id)) next.logs = [...next.logs, log];
-  } else if (event.event_type.startsWith('node.')) {
+  } else if (event.event_type === 'orchestration.plan_created') {
+    if (!nodes || !edges) return { outcome: 'gap' };
+    next.nodes = nodes;
+    next.edges = edges;
+    next.orchestration = event.data.orchestration ?? next.orchestration;
+  } else if (event.event_type.startsWith('node.') || event.event_type.startsWith('agent.')) {
     if (!node || !next.nodes.some((n) => n.id === node.id)) return { outcome: 'gap' }; // graph mismatch: re-sync
     next.nodes = next.nodes.map((n) => (n.id === node.id ? node : n));
     next.edges = withEdges(next.edges, node);
@@ -140,15 +151,17 @@ export interface NodeAppearance {
   label: string;
   tone: 'neutral' | 'active' | 'success' | 'danger' | 'muted';
   /** Ionicons name; null while running, where the UI shows a spinner. */
-  icon: 'ellipse-outline' | 'checkmark-circle' | 'close-circle' | 'remove-circle-outline' | null;
+  icon: 'ellipse-outline' | 'time-outline' | 'checkmark-circle' | 'close-circle' | 'remove-circle-outline' | 'ban-outline' | null;
 }
 
 const APPEARANCE: Record<NodeStatus, NodeAppearance> = {
   pending: { label: 'Pending', tone: 'neutral', icon: 'ellipse-outline' },
+  queued: { label: 'Queued', tone: 'neutral', icon: 'time-outline' },
   running: { label: 'Running', tone: 'active', icon: null },
   completed: { label: 'Completed', tone: 'success', icon: 'checkmark-circle' },
   failed: { label: 'Failed', tone: 'danger', icon: 'close-circle' },
   skipped: { label: 'Skipped', tone: 'muted', icon: 'remove-circle-outline' },
+  cancelled: { label: 'Cancelled', tone: 'muted', icon: 'ban-outline' },
 };
 
 export const nodeAppearance = (status: NodeStatus): NodeAppearance => APPEARANCE[status] ?? APPEARANCE.pending;
@@ -165,9 +178,33 @@ export function summaryOf(s: ExecutionSnapshot): string {
     const failed = s.nodes.find((n) => n.status === 'failed');
     return failed ? `Failed at ${failed.name}` : 'Failed';
   }
-  const running = s.nodes.find((n) => n.id === s.current_node_id);
-  return running ? `Running: ${running.name} · ${completed}/${total} done` : `Starting · ${completed}/${total} done`;
+  if (s.status === 'cancelled') return `Cancelled · ${completed}/${total} steps completed`;
+  const running = s.nodes.filter((n) => n.status === 'running').map((n) => n.name);
+  return running.length ? `Running: ${running.join(' + ')} · ${completed}/${total} done` : `Starting · ${completed}/${total} done`;
 }
+
+/** Nodes grouped by dependency depth, in server order. Nodes sharing a row do not depend on each other, so they may
+ *  run in parallel. Linear workflows give one node per row. */
+export function layersOf(s: Pick<ExecutionSnapshot, 'nodes' | 'edges'>): ExecutionNode[][] {
+  const depth = new Map<string, number>();
+  const visit = (id: string, seen: Set<string>): number => {
+    const known = depth.get(id);
+    if (known !== undefined) return known;
+    if (seen.has(id)) return 0; // a cycle cannot come from the server; never recurse forever
+    seen.add(id);
+    const parents = s.edges.filter((e) => e.target === id).map((e) => visit(e.source, seen));
+    const d = parents.length ? Math.max(...parents) + 1 : 0;
+    depth.set(id, d);
+    return d;
+  };
+  const layers: ExecutionNode[][] = [];
+  for (const node of s.nodes) (layers[visit(node.id, new Set())] ??= []).push(node);
+  return layers.filter(Boolean);
+}
+
+/** Names of the steps a node waits for. */
+export const dependencyNames = (s: ExecutionSnapshot, nodeId: string): string[] =>
+  s.edges.filter((e) => e.target === nodeId).map((e) => s.nodes.find((n) => n.id === e.source)?.name ?? e.source);
 
 export const logsForNode = (s: ExecutionSnapshot, nodeId: string): ExecutionLog[] => s.logs.filter((l) => l.node_id === nodeId);
 

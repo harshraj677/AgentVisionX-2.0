@@ -11,10 +11,12 @@ import { TONE } from './statusStyle';
 /** Why a field is empty, so nothing is ever invented for a step that has not run. */
 const EMPTY: Record<NodeStatus, string> = {
   pending: 'Pending: this step has not run yet.',
+  queued: 'Queued: waiting for a free slot.',
   running: 'Not available while the step is running.',
   completed: 'Nothing was recorded.',
   failed: 'The step failed before producing this.',
   skipped: 'Skipped: this step did not run.',
+  cancelled: 'Cancelled before it produced this.',
 };
 
 function Row({ label, value }: { label: string; value: string }) {

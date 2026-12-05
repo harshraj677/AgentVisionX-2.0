@@ -9,8 +9,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
+from app.agents.orchestrator import Orchestrator
 from app.api.executions import ws_router
 from app.api.routes import VERSION, public_router, router
+from app.usage.store import UsageStore
 from app.auth.oidc import OidcVerifier
 from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
@@ -76,6 +78,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.privacy = privacy
     app.state.optimizer = OptimizerService(settings, privacy)
     app.state.router = ModelRouter(settings, registry)
+    app.state.usage = UsageStore(settings.usage_db_path)
+    app.state.router.recorder = app.state.usage.record_call
     app.state.response_privacy = ResponsePrivacyService(settings, privacy.detector)
     app.state.chat_service = ChatService(settings, app.state.router, privacy, app.state.response_privacy)
     app.state.settings = settings
@@ -87,7 +91,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.research = ResearchService(
         settings, privacy, app.state.router, app.state.response_privacy, TavilyClient(settings)
     )
-    app.state.executions = ExecutionService(settings, app.state.chat_service, app.state.research)
+    app.state.orchestrator = Orchestrator(
+        settings, app.state.router, privacy, app.state.response_privacy, app.state.research.search
+    )
+    app.state.executions = ExecutionService(
+        settings, app.state.chat_service, app.state.research, orchestrator=app.state.orchestrator,
+        usage=app.state.usage,
+    )
 
     if settings.allowed_host_list:
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_host_list)

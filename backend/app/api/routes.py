@@ -1,11 +1,19 @@
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
 
+from app.agents.registry import AGENTS
+from app.api.usage import ROUTES as USAGE_ROUTES
+from app.usage.context import UsageScope, usage_scope
 from app.auth.deps import Principal, document_owner, require_user
 from app.core.errors import AppError
 
 from app.schemas.chat import ChatRequest, ChatResponse, DocumentsHealth, HealthResponse, ReadyResponse
-from app.schemas.execution import ExecutionGraph, ExecutionLogs, ExecutionRequest, ExecutionSnapshot, GraphNodeStatus
+from app.schemas.agents import AgentInfo, AgentRegistryOut
+from app.schemas.execution import (
+    ExecutionList, ExecutionSummary, NodeError,
+    AgentDetail, ExecutionAgents, ExecutionEvents, ExecutionGraph, ExecutionLogs, ExecutionPlanOut, ExecutionRequest,
+    ExecutionSnapshot, GraphNodeStatus,
+)
 from app.schemas.documents import AskRequest, AskResponse, DocumentList, DocumentOut, PrivacyDecisionRequest
 from app.schemas.research import ResearchRequest, ResearchResponse, ResearchStatus
 from app.schemas.routing import RouterModelsResponse
@@ -78,8 +86,10 @@ async def ready(request: Request) -> ReadyResponse:
 
 @router.post("/api/chat", response_model=ChatResponse)
 async def chat(
-    req: ChatRequest, request: Request, service: ChatService = Depends(get_chat_service)
+    req: ChatRequest, request: Request, service: ChatService = Depends(get_chat_service),
+    principal: Principal = Depends(require_user),
 ) -> ChatResponse:
+    usage_scope.set(UsageScope(principal.owner or "", workflow="chat"))
     return await service.chat(req, request.state.request_id)
 
 
@@ -112,8 +122,11 @@ async def router_models(request: Request) -> RouterModelsResponse:
 
 
 @router.post("/api/research", response_model=ResearchResponse)
-async def research(req: ResearchRequest, request: Request) -> ResearchResponse:
+async def research(
+    req: ResearchRequest, request: Request, principal: Principal = Depends(require_user)
+) -> ResearchResponse:
     """Privacy-checked question -> one Tavily search -> bounded, cited synthesis -> response privacy scan."""
+    usage_scope.set(UsageScope(principal.owner or "", workflow="research"))
     return await request.app.state.research.research(req, request.state.request_id)
 
 
@@ -128,9 +141,25 @@ def _execution(request: Request, execution_id: str, principal: Principal) -> Exe
 async def start_execution(
     req: ExecutionRequest, request: Request, principal: Principal = Depends(require_user)
 ) -> ExecutionSnapshot:
-    """Starts the chat or research workflow in the background. Follow it over the WebSocket or by polling the snapshot.
+    """Starts the chat, research or multi-agent workflow in the background. Follow it over the WebSocket or by polling the snapshot.
     Pipeline failures (privacy, routing, provider ...) are reported in the snapshot, not as an HTTP error here."""
     return request.app.state.executions.start(req, principal.owner, request.state.request_id)
+
+
+@router.get("/api/executions", response_model=ExecutionList)
+async def list_executions(request: Request, principal: Principal = Depends(require_user)) -> ExecutionList:
+    """The caller's recent executions, newest first. In dev_header mode there is no identity: all are listed."""
+    found = []
+    for record in request.app.state.executions.store.list(principal.owner):
+        s = record.recorder.state
+        orchestration = s.orchestration or {}
+        found.append(ExecutionSummary(
+            execution_id=s.execution_id, workflow=s.workflow, query=s.query, status=s.status, created_at=s.created_at,
+            duration_ms=s.duration_ms, agents=orchestration.get("selected_agents") or [],
+            category=(orchestration.get("routing") or {}).get("task_category"), usage=s.usage,
+            error=NodeError(code=s.error.code, message=s.error.message) if s.error else None,
+        ))
+    return ExecutionList(executions=found, ttl_seconds=request.app.state.settings.execution_ttl_seconds)
 
 
 @router.get("/api/executions/{execution_id}", response_model=ExecutionSnapshot)
@@ -147,7 +176,8 @@ async def get_execution_graph(
     s = _execution(request, execution_id, principal)
     return ExecutionGraph(
         execution_id=s.execution_id, workflow=s.workflow, status=s.status, current_node_id=s.current_node_id,
-        nodes=[GraphNodeStatus(id=n.id, name=n.name, type=n.type, status=n.status) for n in s.nodes],
+        nodes=[GraphNodeStatus(id=n.id, name=n.name, type=n.type, status=n.status, agent_id=n.agent_id,
+                               depends_on=n.depends_on) for n in s.nodes],
         edges=s.edges, unavailable_stages=s.unavailable_stages, last_seq=s.last_seq,
     )
 
@@ -158,6 +188,80 @@ async def get_execution_logs(
 ) -> ExecutionLogs:
     s = _execution(request, execution_id, principal)
     return ExecutionLogs(execution_id=s.execution_id, logs=s.logs)
+
+
+def _agent_info(request: Request, spec) -> AgentInfo:
+    """Which provider and models the agent would really use now. "Enabled" follows configuration; there is no switch."""
+    if spec.id == "search":
+        ok = request.app.state.orchestrator.search.is_configured()
+        provider, models, reason = "tavily", [], None if ok else "TAVILY_API_KEY is not set on the server"
+    else:
+        eligible = request.app.state.router.eligible()
+        ok = bool(eligible)
+        provider = eligible[0].provider if eligible else None
+        models = [c.model for c in eligible]
+        reason = None if ok else "No AI model is configured or available"
+    return AgentInfo(id=spec.id, name=spec.name, purpose=spec.purpose, description=spec.description,
+                     provider=provider, models=models, enabled=ok, disabled_reason=reason)
+
+
+@router.get("/api/agents", response_model=AgentRegistryOut)
+async def list_agents(request: Request) -> AgentRegistryOut:
+    """The fixed agent registry."""
+    return AgentRegistryOut(agents=[_agent_info(request, a) for a in AGENTS.values()])
+
+
+@router.get("/api/executions/{execution_id}/events", response_model=ExecutionEvents)
+async def get_execution_events(
+    execution_id: str, request: Request, after: int = 0, principal: Principal = Depends(require_user)
+) -> ExecutionEvents:
+    record = request.app.state.executions.store.get(execution_id, principal.owner)
+    return ExecutionEvents(execution_id=execution_id, events=[e for e in record.events if e.seq > after],
+                           last_seq=record.recorder.state.last_seq)
+
+
+@router.get("/api/executions/{execution_id}/plan", response_model=ExecutionPlanOut)
+async def get_execution_plan(
+    execution_id: str, request: Request, principal: Principal = Depends(require_user)
+) -> ExecutionPlanOut:
+    """Routing decision and orchestration plan (null for Chat/Research, or before routing has finished)."""
+    s = _execution(request, execution_id, principal)
+    return ExecutionPlanOut(execution_id=s.execution_id, orchestration=s.orchestration)
+
+
+def _agent_detail(s: ExecutionSnapshot, agent_id: str) -> AgentDetail:
+    spec = AGENTS[agent_id]
+    nodes = [n for n in s.nodes if n.agent_id == agent_id]
+    ids = {n.id for n in nodes}
+    return AgentDetail(execution_id=s.execution_id, agent_id=spec.id, name=spec.name, purpose=spec.purpose,
+                       selected=bool(nodes), nodes=nodes, logs=[entry for entry in s.logs if entry.node_id in ids])
+
+
+@router.get("/api/executions/{execution_id}/agents", response_model=ExecutionAgents)
+async def get_execution_agents(
+    execution_id: str, request: Request, principal: Principal = Depends(require_user)
+) -> ExecutionAgents:
+    s = _execution(request, execution_id, principal)
+    selected = dict.fromkeys(n.agent_id for n in s.nodes if n.agent_id)
+    return ExecutionAgents(execution_id=s.execution_id, agents=[_agent_detail(s, a) for a in selected])
+
+
+@router.get("/api/executions/{execution_id}/agents/{agent_id}", response_model=AgentDetail)
+async def get_execution_agent(
+    execution_id: str, agent_id: str, request: Request, principal: Principal = Depends(require_user)
+) -> AgentDetail:
+    """One agent's inputs, outputs, metrics and logs."""
+    s = _execution(request, execution_id, principal)
+    if agent_id not in AGENTS:
+        raise AppError(404, "agent_not_found", "There is no such agent.")
+    return _agent_detail(s, agent_id)
+
+
+@router.post("/api/executions/{execution_id}/cancel", response_model=ExecutionSnapshot)
+async def cancel_execution(
+    execution_id: str, request: Request, principal: Principal = Depends(require_user)
+) -> ExecutionSnapshot:
+    return request.app.state.executions.cancel(execution_id, principal.owner, request.state.request_id)
 
 
 # ---- documents (Phase 7). Every route is scoped by `document_owner` (the verified user in AUTH_MODE=oidc, the
@@ -178,7 +282,11 @@ async def list_documents(request: Request, owner: str = Depends(document_owner))
 
 
 @router.post("/api/documents/ask", response_model=AskResponse)
-async def ask_documents(req: AskRequest, request: Request, owner: str = Depends(document_owner)) -> AskResponse:
+async def ask_documents(
+    req: AskRequest, request: Request, owner: str = Depends(document_owner),
+    principal: Principal = Depends(require_user),
+) -> AskResponse:
+    usage_scope.set(UsageScope(principal.owner or "", workflow="documents"))
     return await request.app.state.documents.ask(owner, req, request.state.request_id)
 
 
@@ -203,3 +311,7 @@ async def reindex_document(document_id: str, request: Request, owner: str = Depe
 async def delete_document(document_id: str, request: Request, owner: str = Depends(document_owner)) -> Response:
     await request.app.state.documents.delete(owner, document_id, request.state.request_id)
     return Response(status_code=204)
+
+
+for _path, _handler, _model in USAGE_ROUTES:  # on the guarded router itself, not a nested one
+    router.add_api_route(_path, _handler, methods=["GET"], response_model=_model)

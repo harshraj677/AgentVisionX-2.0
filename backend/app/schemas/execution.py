@@ -9,19 +9,26 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.agents import AgentsRequest
 from app.schemas.chat import ChatRequest, Usage
 from app.schemas.research import ResearchRequest
 
-WorkflowName = Literal["chat", "research"]
-ExecutionStatus = Literal["pending", "running", "completed", "failed"]
-NodeStatus = Literal["pending", "running", "completed", "failed", "skipped"]
+WorkflowName = Literal["chat", "research", "agents"]
+ExecutionStatus = Literal["pending", "running", "completed", "failed", "cancelled"]
+NodeStatus = Literal["pending", "queued", "running", "completed", "failed", "skipped", "cancelled"]
 EdgeStatus = Literal["pending", "active", "completed", "skipped"]
-NodeType = Literal["input", "privacy", "routing", "retrieval", "generation", "validation"]
+NodeType = Literal["input", "privacy", "routing", "retrieval", "generation", "validation", "agent"]
 LogLevel = Literal["INFO", "WARNING", "ERROR"]
 EventType = Literal[
-    "execution.started", "execution.completed", "execution.failed",
-    "node.started", "node.completed", "node.failed", "node.skipped", "node.log",
+    "execution.started", "execution.completed", "execution.failed", "execution.cancelled",
+    "node.started", "node.completed", "node.failed", "node.skipped", "node.cancelled", "node.log",
+    # Multi-agent executions only (workflow "agents"). `agent.*` replaces `node.*` for agent nodes.
+    "agent.queued", "agent.started", "agent.completed", "agent.failed", "agent.skipped", "agent.cancelled",
+    "agent.log", "agent.retrying",
+    "orchestration.plan_created", "orchestration.started", "orchestration.completed", "orchestration.failed",
+    "orchestration.cancelled", "quality.review_started", "quality.review_completed",
 ]
+TERMINAL_EVENTS = ("execution.completed", "execution.failed", "execution.cancelled")
 
 
 class ChatExecutionRequest(BaseModel):
@@ -34,7 +41,14 @@ class ResearchExecutionRequest(BaseModel):
     research: ResearchRequest
 
 
-ExecutionRequest = Annotated[ChatExecutionRequest | ResearchExecutionRequest, Field(discriminator="workflow")]
+class AgentsExecutionRequest(BaseModel):
+    workflow: Literal["agents"]
+    agents: AgentsRequest
+
+
+ExecutionRequest = Annotated[
+    ChatExecutionRequest | ResearchExecutionRequest | AgentsExecutionRequest, Field(discriminator="workflow")
+]
 
 
 class ExecutionError(BaseModel):
@@ -63,6 +77,9 @@ class ExecutionNode(BaseModel):
     duration_ms: float | None = None
     error: NodeError | None = None
     usage: Usage | None = Field(default=None, description="Provider-reported token usage only; never estimated.")
+    agent_id: str | None = Field(default=None, description="Set on agent nodes only.")
+    depends_on: list[str] = Field(default=[], description="Upstream node IDs (multi-agent graphs).")
+    attempts: int = Field(default=0, description="Times an agent node was attempted (retries included).")
 
 
 class ExecutionEdge(BaseModel):
@@ -107,7 +124,30 @@ class ExecutionSnapshot(BaseModel):
     )
     logs: list[ExecutionLog] = []
     unavailable_stages: list[UnavailableStage] = []
+    orchestration: dict[str, Any] | None = Field(
+        default=None, description="Multi-agent only: routing decision, selected agents and execution plan."
+    )
     last_seq: int = Field(default=0, description="Sequence number of the last event reflected in this snapshot.")
+
+
+class ExecutionSummary(BaseModel):
+    execution_id: str
+    workflow: WorkflowName
+    query: str | None = Field(description="Null until the input privacy gate approves the text.")
+    status: ExecutionStatus
+    created_at: str
+    duration_ms: float | None
+    agents: list[str]
+    category: str | None
+    usage: Usage | None
+    error: NodeError | None
+
+
+class ExecutionList(BaseModel):
+    """Only what is still in server memory: executions expire and are lost on restart."""
+
+    executions: list[ExecutionSummary]
+    ttl_seconds: int
 
 
 class GraphNodeStatus(BaseModel):
@@ -115,6 +155,8 @@ class GraphNodeStatus(BaseModel):
     name: str
     type: NodeType
     status: NodeStatus
+    agent_id: str | None = None
+    depends_on: list[str] = []
 
 
 class ExecutionGraph(BaseModel):
@@ -140,5 +182,32 @@ class ExecutionEvent(BaseModel):
     event_type: EventType
     timestamp: str
     node_id: str | None = None
+    agent_id: str | None = None
     status: str | None = None
     data: dict[str, Any] = {}
+
+
+class ExecutionEvents(BaseModel):
+    execution_id: str
+    events: list[ExecutionEvent]
+    last_seq: int
+
+
+class ExecutionPlanOut(BaseModel):
+    execution_id: str
+    orchestration: dict[str, Any] | None
+
+
+class AgentDetail(BaseModel):
+    execution_id: str
+    agent_id: str
+    name: str
+    purpose: str
+    selected: bool
+    nodes: list[ExecutionNode] = Field(description="One per pass; a revision adds a pass.")
+    logs: list[ExecutionLog]
+
+
+class ExecutionAgents(BaseModel):
+    execution_id: str
+    agents: list[AgentDetail]

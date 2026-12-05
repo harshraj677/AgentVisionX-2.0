@@ -26,6 +26,16 @@ export function validateResearch(body: unknown): void {
   }
 }
 
+export function validateAgentResult(body: unknown): void {
+  const b = expectObject(body);
+  if (
+    typeof b.response !== 'string' || !Array.isArray(b.selected_agents) || !Array.isArray(b.sources) ||
+    !Array.isArray(b.failed_agents) || !isObject(b.quality) || typeof b.quality.status !== 'string' || !isObject(b.usage)
+  ) {
+    throw new TypeError('bad agent result');
+  }
+}
+
 export function validateHealth(body: unknown): void {
   const b = expectObject(body);
   // A production (signed-in) backend answers anonymous checks with status and version only.

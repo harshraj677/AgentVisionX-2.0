@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing } from '@/constants/theme';
-import { formatDuration, nodeAppearance } from '@/services/executionState';
+import { dependencyNames, formatDuration, layersOf, nodeAppearance } from '@/services/executionState';
 import type { EdgeStatus, ExecutionNode, ExecutionSnapshot } from '@/types/execution';
 
 import { TONE } from './statusStyle';
@@ -23,18 +23,20 @@ function Connector({ status }: { status: EdgeStatus }) {
   );
 }
 
-function GraphNode({ node, onPress }: { node: ExecutionNode; onPress: () => void }) {
+function GraphNode({ node, after, compact, onPress }: { node: ExecutionNode; after: string[]; compact: boolean; onPress: () => void }) {
   const look = nodeAppearance(node.status);
   const tone = TONE[look.tone];
+  const retries = node.attempts > 1 ? node.attempts - 1 : 0;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${node.name}: ${look.label}`}
+      accessibilityLabel={`${node.name}: ${look.label}${after.length ? `, after ${after.join(' and ')}` : ''}`}
       accessibilityHint="Shows step details"
       accessibilityState={{ busy: node.status === 'running' }}
       onPress={onPress}
       style={({ pressed }) => [
         styles.node,
+        compact && styles.nodeCompact,
         { backgroundColor: tone.background, borderColor: tone.border },
         node.status === 'running' && styles.nodeRunning,
         node.status === 'skipped' && styles.nodeSkipped,
@@ -48,29 +50,44 @@ function GraphNode({ node, onPress }: { node: ExecutionNode; onPress: () => void
         <Text style={[styles.meta, { color: tone.color }]}>
           {look.label}
           {node.duration_ms != null ? ` · ${formatDuration(node.duration_ms)}` : ''}
+          {retries ? ` · ${retries} ${retries === 1 ? 'retry' : 'retries'}` : ''}
         </Text>
+        {after.length ? <Text style={styles.after}>After: {after.join(', ')}</Text> : null}
         {node.error ? (
           <Text style={styles.error} numberOfLines={2}>
             {node.error.message}
           </Text>
         ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      {compact ? null : <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />}
     </Pressable>
   );
 }
 
-/** A top-to-bottom graph that fits any phone width; the screen around it provides vertical scrolling.
- *  Both current workflows are linear, so each node has at most one incoming edge. */
+/** A top-to-bottom graph that fits any phone width; the screen around it provides vertical scrolling. Steps that do not
+ *  depend on each other share a row; multi-agent steps name what they wait for. */
 export function ExecutionGraph({ snapshot, onSelect }: { snapshot: ExecutionSnapshot; onSelect: (nodeId: string) => void }) {
   return (
     <View>
-      {snapshot.nodes.map((node) => {
-        const incoming = snapshot.edges.find((e) => e.target === node.id);
+      {layersOf(snapshot).map((layer, i) => {
+        const incoming = layer.map((n) => snapshot.edges.find((e) => e.target === n.id)).find(Boolean);
+        const parallel = layer.length > 1;
         return (
-          <View key={node.id}>
-            {incoming ? <Connector status={incoming.status} /> : null}
-            <GraphNode node={node} onPress={() => onSelect(node.id)} />
+          <View key={layer[0].id}>
+            {i > 0 ? <Connector status={incoming?.status ?? 'pending'} /> : null}
+            {parallel ? <Text style={styles.parallel}>Parallel branches</Text> : null}
+            <View style={styles.row}>
+              {layer.map((node) => (
+                <View key={node.id} style={styles.cell}>
+                  <GraphNode
+                    node={node}
+                    compact={parallel}
+                    after={snapshot.workflow === 'agents' && node.agent_id ? dependencyNames(snapshot, node.id) : []}
+                    onPress={() => onSelect(node.id)}
+                  />
+                </View>
+              ))}
+            </View>
           </View>
         );
       })}
@@ -82,7 +99,11 @@ const styles = StyleSheet.create({
   connector: { alignItems: 'center', height: 24 },
   line: { width: 2, flex: 1 },
   arrow: { marginTop: -5, marginBottom: -2 },
+  parallel: { fontSize: 11, color: colors.textMuted, textAlign: 'center', marginBottom: 4 },
+  row: { flexDirection: 'row', gap: spacing.sm, alignItems: 'stretch' },
+  cell: { flex: 1 },
   node: {
+    flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
@@ -92,6 +113,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     minHeight: 64,
   },
+  nodeCompact: { gap: spacing.xs, paddingHorizontal: spacing.sm },
   nodeRunning: { borderWidth: 2 },
   nodeSkipped: { opacity: 0.65, borderStyle: 'dashed' },
   pressed: { opacity: 0.8 },
@@ -99,5 +121,6 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   name: { fontSize: 15, fontWeight: '600', color: colors.text },
   meta: { fontSize: 12, fontWeight: '600', marginTop: 2 },
+  after: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
   error: { fontSize: 12, lineHeight: 17, color: colors.danger, marginTop: 4 },
 });

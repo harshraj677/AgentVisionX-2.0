@@ -147,6 +147,8 @@ export interface ResponseMetadata {
 }
 
 export interface Message {
+  /** Agent progress record of a chat reply (see services/runRecord.ts). */
+  run?: import('@/services/runRecord').RunRecord;
   id: string;
   role: Role;
   content: string;

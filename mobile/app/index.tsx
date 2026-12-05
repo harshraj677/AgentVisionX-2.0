@@ -71,6 +71,14 @@ export default function HomeScreen() {
               onPress={() => router.push('/documents')}
             />
           </View>
+          <View style={styles.gridRow}>
+            <FeatureCard
+              title="Agents"
+              description="Specialist agents work together on one task."
+              icon="git-network-outline"
+              onPress={() => router.push('/agents')}
+            />
+          </View>
         </View>
 
         <View style={styles.sectionHeader}>

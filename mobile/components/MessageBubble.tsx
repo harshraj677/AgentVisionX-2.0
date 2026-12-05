@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { AgentRunCard } from '@/components/execution/AgentRunCard';
 import { categoryList } from '@/constants/privacy';
 import { colors, radius, spacing } from '@/constants/theme';
 import type { Message } from '@/types/chat';
@@ -15,11 +16,13 @@ export function MessageBubble({ message, onShowDetails, onShowGraph }: Props) {
   const isUser = message.role === 'user';
   return (
     <View style={[styles.row, isUser ? styles.rowUser : styles.rowAssistant]}>
+      {!isUser && message.run ? <AgentRunCard run={message.run} executionId={message.executionId} /> : null}
       <View style={[styles.bubble, isUser ? styles.bubbleUser : styles.bubbleAssistant]}>
         <Text selectable style={[styles.text, isUser && { color: colors.textOnPrimary }]}>
           {message.content}
         </Text>
       </View>
+      {!isUser && message.run?.responsePrivacy ? <ResponsePrivacyNotice rp={message.run.responsePrivacy} /> : null}
       {!isUser && message.metadata?.response_privacy ? <ResponsePrivacyNotice rp={message.metadata.response_privacy} /> : null}
       {!isUser && message.metadata && onShowDetails ? (
         <Pressable
@@ -37,7 +40,7 @@ export function MessageBubble({ message, onShowDetails, onShowGraph }: Props) {
           </Text>
         </Pressable>
       ) : null}
-      {!isUser && message.executionId && onShowGraph ? (
+      {!isUser && !message.run && message.executionId && onShowGraph ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Show execution graph"

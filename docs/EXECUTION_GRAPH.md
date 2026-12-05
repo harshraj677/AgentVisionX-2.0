@@ -1,5 +1,8 @@
 # Execution graph (Phase 1)
 
+Phase 2 adds a third workflow, `agents`, to this same graph: see [MULTI_AGENT.md](MULTI_AGENT.md). It also adds the
+`queued` and `cancelled` states and a cancel route. The linear rules below still describe Chat and Research.
+
 Chat and Research requests from the app run as **executions**: a graph whose node states are reported by the backend
 pipeline as it runs. There are no timers or simulated transitions. `POST /api/chat` and `POST /api/research` still work
 as before and share the same service code.

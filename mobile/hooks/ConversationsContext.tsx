@@ -2,12 +2,14 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react';
 
 import { categoryList } from '@/constants/privacy';
-import { ApiError, chatRequestBody } from '@/services/api';
-import { runExecution } from '@/services/executionStore';
+import { ApiError } from '@/services/api';
+import { getExecutionState, runExecution } from '@/services/executionStore';
 import { getRoutingPreference } from '@/services/preferences';
+import { chatHistory, runRecord } from '@/services/runRecord';
 import { loadConversations, saveConversations } from '@/services/storage';
-import { validateChat } from '@/services/validate';
-import type { ChatResponse, Conversation, Message, PromptSource } from '@/types/chat';
+import { validateAgentResult } from '@/services/validate';
+import type { AgentRunResult } from '@/types/agents';
+import type { Conversation, Message, PromptSource } from '@/types/chat';
 
 export interface RequestStatus {
   state: 'idle' | 'loading' | 'error';
@@ -34,7 +36,6 @@ const Ctx = createContext<ConversationsValue | null>(null);
 
 const makeId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 const IDLE: RequestStatus = { state: 'idle' };
-const MAX_CONTEXT_MESSAGES = 30;
 
 export function ConversationsProvider({ children }: { children: ReactNode }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -73,14 +74,24 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       setStatus(id, { state: 'loading' });
       let executionId: string | undefined;
       try {
-        const payload = conv.messages
-          .slice(-MAX_CONTEXT_MESSAGES)
-          .map((m) => ({ role: m.role, content: m.content }));
         const lastUser = [...conv.messages].reverse().find((m) => m.role === 'user');
-        const res = await runExecution<ChatResponse>(
-          { workflow: 'chat', chat: chatRequestBody(payload, lastUser?.promptSource, await getRoutingPreference()) },
+        const routing = await getRoutingPreference();
+        // Every chat message goes to the multi-agent workflow; the server picks the agents.
+        const res = await runExecution<AgentRunResult>(
           {
-            validate: validateChat,
+            workflow: 'agents',
+            agents: {
+              ...chatHistory(conv.messages),
+              conversation_id: id,
+              // The user has already been through the privacy review for this conversation.
+              privacy_ack: true,
+              prompt_source: lastUser?.promptSource,
+              routing_policy: routing?.policy,
+              model: routing?.policy === 'manual' ? routing.model : undefined,
+            },
+          },
+          {
+            validate: validateAgentResult,
             onStarted: (started) => {
               executionId = started;
               // Saved with the user message so the graph can still be opened if the app restarts mid-request.
@@ -95,12 +106,13 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
             },
           },
         );
+        const snapshot = executionId ? getExecutionState(executionId).snapshot : null;
         const reply: Message = {
           id: makeId(),
           role: 'assistant',
-          content: res.message.content,
+          content: res.response,
           createdAt: Date.now(),
-          metadata: res.metadata,
+          run: snapshot ? runRecord(snapshot) : undefined,
           executionId,
         };
         update((prev) =>

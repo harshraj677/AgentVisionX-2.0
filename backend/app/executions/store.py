@@ -10,6 +10,7 @@ from app.schemas.execution import ExecutionEvent, WorkflowName
 
 SUBSCRIBER_QUEUE_SIZE = 256  # far more than one execution emits; a consumer this far behind is dropped and re-syncs
 MAX_SUBSCRIBERS_PER_EXECUTION = 5
+MAX_EVENT_HISTORY = 1000  # a full multi-agent run emits far fewer
 OVERFLOW = None  # queue marker: "you missed events, reconnect and take a new snapshot"
 
 
@@ -19,8 +20,11 @@ class ExecutionRecord:
     owner: str | None  # verified owner in AUTH_MODE=oidc, else None
     created: float
     subscribers: set[asyncio.Queue] = field(default_factory=set)
+    events: list[ExecutionEvent] = field(default_factory=list)
 
     def publish(self, event: ExecutionEvent) -> None:
+        if len(self.events) < MAX_EVENT_HISTORY:
+            self.events.append(event)
         for queue in list(self.subscribers):
             try:
                 queue.put_nowait(event)
@@ -73,6 +77,11 @@ class ExecutionStore:
         record = ExecutionRecord(recorder=recorder, owner=owner, created=self._clock())
         self._records[recorder.execution_id] = record
         return record
+
+    def list(self, owner: str | None) -> list[ExecutionRecord]:
+        """The caller's executions still in memory, newest first."""
+        self._evict()
+        return [r for r in reversed(self._records.values()) if r.owner == owner]
 
     def get(self, execution_id: str, owner: str | None) -> ExecutionRecord:
         self._evict()

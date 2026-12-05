@@ -1,0 +1,2026 @@
+{
+ "started": {
+  "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+  "workflow": "agents",
+  "query": null,
+  "status": "running",
+  "created_at": "2026-12-05T16:32:13.605Z",
+  "started_at": "2026-12-05T16:32:13.605Z",
+  "completed_at": null,
+  "duration_ms": null,
+  "nodes": [
+   {
+    "id": "query_input",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Query Input",
+    "type": "input",
+    "description": "Validates the request.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   },
+   {
+    "id": "input_privacy",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Input Privacy Check",
+    "type": "privacy",
+    "description": "Scans the query locally before anything leaves the backend.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   },
+   {
+    "id": "agent_routing",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Query Routing",
+    "type": "routing",
+    "description": "Decides which specialist agents this query needs and how they depend on each other.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   }
+  ],
+  "edges": [
+   {
+    "id": "query_input->input_privacy",
+    "source": "query_input",
+    "target": "input_privacy",
+    "status": "pending"
+   },
+   {
+    "id": "input_privacy->agent_routing",
+    "source": "input_privacy",
+    "target": "agent_routing",
+    "status": "pending"
+   }
+  ],
+  "current_node_id": null,
+  "error": null,
+  "usage": null,
+  "result": null,
+  "logs": [
+   {
+    "id": 1,
+    "timestamp": "2026-12-05T16:32:13.605Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": null,
+    "level": "INFO",
+    "message": "Execution started"
+   }
+  ],
+  "unavailable_stages": [],
+  "orchestration": null,
+  "last_seq": 2
+ },
+ "messages": [
+  {
+   "type": "snapshot",
+   "snapshot": {
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "workflow": "agents",
+    "query": "Compare HTTP and HTTPS",
+    "status": "running",
+    "created_at": "2026-12-05T16:32:13.605Z",
+    "started_at": "2026-12-05T16:32:13.605Z",
+    "completed_at": null,
+    "duration_ms": null,
+    "nodes": [
+     {
+      "id": "query_input",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Query Input",
+      "type": "input",
+      "description": "Validates the request.",
+      "status": "completed",
+      "input": {
+       "query_chars": 22,
+       "prompt_source": null
+      },
+      "output": {
+       "valid": true
+      },
+      "started_at": "2026-12-05T16:32:13.607Z",
+      "completed_at": "2026-12-05T16:32:13.607Z",
+      "duration_ms": 0.31,
+      "error": null,
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
+     },
+     {
+      "id": "input_privacy",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Input Privacy Check",
+      "type": "privacy",
+      "description": "Scans the query locally before anything leaves the backend.",
+      "status": "completed",
+      "input": {
+       "user_messages": 1
+      },
+      "output": {
+       "decision": "allow",
+       "categories": {},
+       "approved_query": "Compare HTTP and HTTPS"
+      },
+      "started_at": "2026-12-05T16:32:13.608Z",
+      "completed_at": "2026-12-05T16:32:13.610Z",
+      "duration_ms": 2.48,
+      "error": null,
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
+     },
+     {
+      "id": "agent_routing",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Query Routing",
+      "type": "routing",
+      "description": "Decides which specialist agents this query needs and how they depend on each other.",
+      "status": "running",
+      "input": {
+       "query_chars": 22
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.611Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
+     }
+    ],
+    "edges": [
+     {
+      "id": "query_input->input_privacy",
+      "source": "query_input",
+      "target": "input_privacy",
+      "status": "completed"
+     },
+     {
+      "id": "input_privacy->agent_routing",
+      "source": "input_privacy",
+      "target": "agent_routing",
+      "status": "active"
+     }
+    ],
+    "current_node_id": "agent_routing",
+    "error": null,
+    "usage": null,
+    "result": null,
+    "logs": [
+     {
+      "id": 1,
+      "timestamp": "2026-12-05T16:32:13.605Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": null,
+      "level": "INFO",
+      "message": "Execution started"
+     },
+     {
+      "id": 2,
+      "timestamp": "2026-12-05T16:32:13.607Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "query_input",
+      "level": "INFO",
+      "message": "Query Input started"
+     },
+     {
+      "id": 3,
+      "timestamp": "2026-12-05T16:32:13.608Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "query_input",
+      "level": "INFO",
+      "message": "Query Input completed in 0.31 ms"
+     },
+     {
+      "id": 4,
+      "timestamp": "2026-12-05T16:32:13.608Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "input_privacy",
+      "level": "INFO",
+      "message": "Input Privacy Check started"
+     },
+     {
+      "id": 5,
+      "timestamp": "2026-12-05T16:32:13.611Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "input_privacy",
+      "level": "INFO",
+      "message": "Input Privacy Check completed in 2.48 ms"
+     },
+     {
+      "id": 6,
+      "timestamp": "2026-12-05T16:32:13.611Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_routing",
+      "level": "INFO",
+      "message": "Query Routing started"
+     },
+     {
+      "id": 7,
+      "timestamp": "2026-12-05T16:32:13.611Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_routing",
+      "level": "INFO",
+      "message": "Calling gemini/test-model"
+     }
+    ],
+    "unavailable_stages": [],
+    "orchestration": null,
+    "last_seq": 13
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_dbeda73089b04ceb8e4244b4b21bfe14",
+    "seq": 14,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "node.log",
+    "timestamp": "2026-12-05T16:32:13.630Z",
+    "node_id": "agent_routing",
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 8,
+      "timestamp": "2026-12-05T16:32:13.630Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_routing",
+      "level": "INFO",
+      "message": "gemini/test-model replied"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_c8151024ab30455fa00105ab7f2bc547",
+    "seq": 15,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "node.completed",
+    "timestamp": "2026-12-05T16:32:13.630Z",
+    "node_id": "agent_routing",
+    "agent_id": null,
+    "status": "completed",
+    "data": {
+     "name": "Query Routing",
+     "node": {
+      "id": "agent_routing",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Query Routing",
+      "type": "routing",
+      "description": "Decides which specialist agents this query needs and how they depend on each other.",
+      "status": "completed",
+      "input": {
+       "query_chars": 22
+      },
+      "output": {
+       "selected_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing",
+        "quality"
+       ],
+       "needs_web_search": true,
+       "needs_deep_research": true,
+       "needs_analysis": true,
+       "analysis_uses_retrieved_information": false,
+       "reasoning": "Scripted decision.",
+       "task_category": "general",
+       "source": "model",
+       "fallback_reason": null
+      },
+      "started_at": "2026-12-05T16:32:13.611Z",
+      "completed_at": "2026-12-05T16:32:13.630Z",
+      "duration_ms": 19.35,
+      "error": null,
+      "usage": {
+       "input_tokens": 10,
+       "output_tokens": 5,
+       "total_tokens": 15,
+       "source": "provider"
+      },
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_0c4406d3a3774290b1486412a65b8417",
+    "seq": 16,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "node.log",
+    "timestamp": "2026-12-05T16:32:13.630Z",
+    "node_id": "agent_routing",
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 9,
+      "timestamp": "2026-12-05T16:32:13.630Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_routing",
+      "level": "INFO",
+      "message": "Query Routing completed in 19.35 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_82c0cb27d20e4724b066e397bb2bbf82",
+    "seq": 17,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "orchestration.plan_created",
+    "timestamp": "2026-12-05T16:32:13.631Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "nodes": [
+      {
+       "id": "query_input",
+       "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+       "name": "Query Input",
+       "type": "input",
+       "description": "Validates the request.",
+       "status": "completed",
+       "input": {
+        "query_chars": 22,
+        "prompt_source": null
+       },
+       "output": {
+        "valid": true
+       },
+       "started_at": "2026-12-05T16:32:13.607Z",
+       "completed_at": "2026-12-05T16:32:13.607Z",
+       "duration_ms": 0.31,
+       "error": null,
+       "usage": null,
+       "agent_id": null,
+       "depends_on": [],
+       "attempts": 0
+      },
+      {
+       "id": "input_privacy",
+       "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+       "name": "Input Privacy Check",
+       "type": "privacy",
+       "description": "Scans the query locally before anything leaves the backend.",
+       "status": "completed",
+       "input": {
+        "user_messages": 1
+       },
+       "output": {
+        "decision": "allow",
+        "categories": {},
+        "approved_query": "Compare HTTP and HTTPS"
+       },
+       "started_at": "2026-12-05T16:32:13.608Z",
+       "completed_at": "2026-12-05T16:32:13.610Z",
+       "duration_ms": 2.48,
+       "error": null,
+       "usage": null,
+       "agent_id": null,
+       "depends_on": [],
+       "attempts": 0
+      },
+      {
+       "id": "agent_routing",
+       "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+       "name": "Query Routing",
+       "type": "routing",
+       "description": "Decides which specialist agents this query needs and how they depend on each other.",
+       "status": "completed",
+       "input": {
+        "query_chars": 22
+       },
+       "output": {
+        "selected_agents": [
+         "search",
+         "research",
+         "analysis",
+         "writing",
+         "quality"
+        ],
+        "needs_web_search": true,
+        "needs_deep_research": true,
+        "needs_analysis": true,
+        "analysis_uses_retrieved_information": false,
+        "reasoning": "Scripted decision.",
+        "task_category": "general",
+        "source": "model",
+        "fallback_reason": null
+       },
+       "started_at": "2026-12-05T16:32:13.611Z",
+       "completed_at": "2026-12-05T16:32:13.630Z",
+       "duration_ms": 19.35,
+       "error": null,
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 15,
+        "source": "provider"
+       },
+       "agent_id": null,
+       "depends_on": [],
+       "attempts": 0
+      },
+      {
+       "id": "agent_search",
+       "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+       "name": "Search Agent",
+       "type": "agent",
+       "description": "Searches the web and returns validated, de-duplicated sources.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "search",
+       "depends_on": [
+        "agent_routing"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "agent_research",
+       "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+       "name": "Research Agent",
+       "type": "agent",
+       "description": "Analyses the retrieved sources into cited findings, conflicts and gaps.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "research",
+       "depends_on": [
+        "agent_search"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "agent_analysis",
+       "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+       "name": "Analysis Agent",
+       "type": "agent",
+       "description": "Analyses requirements, compares alternatives and reasons about them.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "analysis",
+       "depends_on": [
+        "agent_routing"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "agent_writing",
+       "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+       "name": "Writing Agent",
+       "type": "agent",
+       "description": "Writes the response from the query and upstream results.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "writing",
+       "depends_on": [
+        "agent_research",
+        "agent_analysis"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "agent_quality",
+       "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+       "name": "Quality Agent",
+       "type": "agent",
+       "description": "Reviews the draft for relevance, support, citations and gaps.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "quality",
+       "depends_on": [
+        "agent_writing"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "final_response",
+       "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+       "name": "Final Response",
+       "type": "validation",
+       "description": "Assembles the response and removes citations that match no source.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": null,
+       "depends_on": [
+        "agent_quality"
+       ],
+       "attempts": 0
+      }
+     ],
+     "edges": [
+      {
+       "id": "query_input->input_privacy",
+       "source": "query_input",
+       "target": "input_privacy",
+       "status": "completed"
+      },
+      {
+       "id": "input_privacy->agent_routing",
+       "source": "input_privacy",
+       "target": "agent_routing",
+       "status": "completed"
+      },
+      {
+       "id": "agent_routing->agent_search",
+       "source": "agent_routing",
+       "target": "agent_search",
+       "status": "pending"
+      },
+      {
+       "id": "agent_search->agent_research",
+       "source": "agent_search",
+       "target": "agent_research",
+       "status": "pending"
+      },
+      {
+       "id": "agent_routing->agent_analysis",
+       "source": "agent_routing",
+       "target": "agent_analysis",
+       "status": "pending"
+      },
+      {
+       "id": "agent_research->agent_writing",
+       "source": "agent_research",
+       "target": "agent_writing",
+       "status": "pending"
+      },
+      {
+       "id": "agent_analysis->agent_writing",
+       "source": "agent_analysis",
+       "target": "agent_writing",
+       "status": "pending"
+      },
+      {
+       "id": "agent_writing->agent_quality",
+       "source": "agent_writing",
+       "target": "agent_quality",
+       "status": "pending"
+      },
+      {
+       "id": "agent_quality->final_response",
+       "source": "agent_quality",
+       "target": "final_response",
+       "status": "pending"
+      }
+     ],
+     "orchestration": {
+      "routing": {
+       "selected_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing",
+        "quality"
+       ],
+       "needs_web_search": true,
+       "needs_deep_research": true,
+       "needs_analysis": true,
+       "analysis_uses_retrieved_information": false,
+       "reasoning": "Scripted decision.",
+       "task_category": "general",
+       "source": "model",
+       "fallback_reason": null
+      },
+      "selected_agents": [
+       "search",
+       "research",
+       "analysis",
+       "writing",
+       "quality"
+      ],
+      "plan": [
+       {
+        "node_id": "agent_search",
+        "agent_id": "search",
+        "depends_on": [],
+        "optional_depends_on": []
+       },
+       {
+        "node_id": "agent_research",
+        "agent_id": "research",
+        "depends_on": [
+         "agent_search"
+        ],
+        "optional_depends_on": []
+       },
+       {
+        "node_id": "agent_analysis",
+        "agent_id": "analysis",
+        "depends_on": [],
+        "optional_depends_on": []
+       },
+       {
+        "node_id": "agent_writing",
+        "agent_id": "writing",
+        "depends_on": [
+         "agent_research"
+        ],
+        "optional_depends_on": [
+         "agent_analysis"
+        ]
+       },
+       {
+        "node_id": "agent_quality",
+        "agent_id": "quality",
+        "depends_on": [
+         "agent_writing"
+        ],
+        "optional_depends_on": []
+       }
+      ],
+      "max_concurrency": 3,
+      "max_revisions": 1,
+      "revisions": 0
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_debcc204b18645efad606ee41d47045f",
+    "seq": 18,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "orchestration.started",
+    "timestamp": "2026-12-05T16:32:13.631Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "agents": [
+      "search",
+      "research",
+      "analysis",
+      "writing",
+      "quality"
+     ]
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_d637c302c4234237ad2d53e384e83b48",
+    "seq": 19,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.queued",
+    "timestamp": "2026-12-05T16:32:13.631Z",
+    "node_id": "agent_search",
+    "agent_id": "search",
+    "status": "queued",
+    "data": {
+     "name": "Search Agent",
+     "node": {
+      "id": "agent_search",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Search Agent",
+      "type": "agent",
+      "description": "Searches the web and returns validated, de-duplicated sources.",
+      "status": "queued",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "search",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_6f7e2823ed9542158155f2fea3d547ed",
+    "seq": 20,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.queued",
+    "timestamp": "2026-12-05T16:32:13.631Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": "queued",
+    "data": {
+     "name": "Analysis Agent",
+     "node": {
+      "id": "agent_analysis",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Analysis Agent",
+      "type": "agent",
+      "description": "Analyses requirements, compares alternatives and reasons about them.",
+      "status": "queued",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "analysis",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_2c8589ac193a4160ba93b6e83dcff266",
+    "seq": 21,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.started",
+    "timestamp": "2026-12-05T16:32:13.631Z",
+    "node_id": "agent_search",
+    "agent_id": "search",
+    "status": "running",
+    "data": {
+     "name": "Search Agent",
+     "node": {
+      "id": "agent_search",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Search Agent",
+      "type": "agent",
+      "description": "Searches the web and returns validated, de-duplicated sources.",
+      "status": "running",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [],
+       "upstream_chars": 0,
+       "revision_requested": false
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.631Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "search",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": "agent_search",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_a29046635d6f4beebc22b47d7794b973",
+    "seq": 22,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.631Z",
+    "node_id": "agent_search",
+    "agent_id": "search",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 10,
+      "timestamp": "2026-12-05T16:32:13.631Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_search",
+      "level": "INFO",
+      "message": "Search Agent started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_13afd8e00b12444a9664938fb80710ee",
+    "seq": 23,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.failed",
+    "timestamp": "2026-12-05T16:32:13.632Z",
+    "node_id": "agent_search",
+    "agent_id": "search",
+    "status": "failed",
+    "data": {
+     "name": "Search Agent",
+     "node": {
+      "id": "agent_search",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Search Agent",
+      "type": "agent",
+      "description": "Searches the web and returns validated, de-duplicated sources.",
+      "status": "failed",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [],
+       "upstream_chars": 0,
+       "revision_requested": false
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.631Z",
+      "completed_at": "2026-12-05T16:32:13.631Z",
+      "duration_ms": 0.53,
+      "error": {
+       "code": "research_auth_error",
+       "message": "The web search service rejected the API key."
+      },
+      "usage": null,
+      "agent_id": "search",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_02020ab16cd449acadcc95e8a37db2a9",
+    "seq": 24,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.632Z",
+    "node_id": "agent_search",
+    "agent_id": "search",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 11,
+      "timestamp": "2026-12-05T16:32:13.632Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_search",
+      "level": "ERROR",
+      "message": "Search Agent failed (research_auth_error): The web search service rejected the API key."
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_6eec535e3b494662831e260f854d2901",
+    "seq": 25,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.started",
+    "timestamp": "2026-12-05T16:32:13.632Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": "running",
+    "data": {
+     "name": "Analysis Agent",
+     "node": {
+      "id": "agent_analysis",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Analysis Agent",
+      "type": "agent",
+      "description": "Analyses requirements, compares alternatives and reasons about them.",
+      "status": "running",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [],
+       "upstream_chars": 0,
+       "revision_requested": false
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.632Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "analysis",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": "agent_analysis",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_ede1698952cc4fb189b73e796cdd9c89",
+    "seq": 26,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.632Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 12,
+      "timestamp": "2026-12-05T16:32:13.632Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_analysis",
+      "level": "INFO",
+      "message": "Analysis Agent started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_dab86f16b6eb4a81b5475f95c855ea5c",
+    "seq": 27,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.632Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 13,
+      "timestamp": "2026-12-05T16:32:13.632Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_analysis",
+      "level": "INFO",
+      "message": "Calling gemini/test-model"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_babc973396f44bddaf1bc36bfe067ad2",
+    "seq": 28,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.632Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 14,
+      "timestamp": "2026-12-05T16:32:13.632Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_analysis",
+      "level": "INFO",
+      "message": "gemini/test-model replied"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_9a612547c87d401ca14d55c9551aa5f7",
+    "seq": 29,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.skipped",
+    "timestamp": "2026-12-05T16:32:13.633Z",
+    "node_id": "agent_research",
+    "agent_id": "research",
+    "status": "skipped",
+    "data": {
+     "name": "Research Agent",
+     "node": {
+      "id": "agent_research",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Research Agent",
+      "type": "agent",
+      "description": "Analyses the retrieved sources into cited findings, conflicts and gaps.",
+      "status": "skipped",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "research",
+      "depends_on": [
+       "agent_search"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": "agent_analysis",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_2568fb29f373441babb50191bee5d249",
+    "seq": 30,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.633Z",
+    "node_id": "agent_research",
+    "agent_id": "research",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 15,
+      "timestamp": "2026-12-05T16:32:13.633Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_research",
+      "level": "WARNING",
+      "message": "Research Agent skipped: required upstream output is unavailable (Search Agent)"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_69f80389127f46f682b66b88cb789d54",
+    "seq": 31,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.completed",
+    "timestamp": "2026-12-05T16:32:13.636Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": "completed",
+    "data": {
+     "name": "Analysis Agent",
+     "node": {
+      "id": "agent_analysis",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Analysis Agent",
+      "type": "agent",
+      "description": "Analyses requirements, compares alternatives and reasons about them.",
+      "status": "completed",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [],
+       "upstream_chars": 0,
+       "revision_requested": false
+      },
+      "output": {
+       "result": "ANALYSIS-SUMMARY\nAnalysis:\n- ANALYSIS-POINT",
+       "structured_data": {
+        "summary": "ANALYSIS-SUMMARY",
+        "requirements": [],
+        "points": [
+         "ANALYSIS-POINT"
+        ],
+        "recommendation": null,
+        "limitations": []
+       },
+       "source_references": [],
+       "models": [
+        "gemini/test-model"
+       ],
+       "calls_without_usage": 0
+      },
+      "started_at": "2026-12-05T16:32:13.632Z",
+      "completed_at": "2026-12-05T16:32:13.636Z",
+      "duration_ms": 4.04,
+      "error": null,
+      "usage": {
+       "input_tokens": 10,
+       "output_tokens": 5,
+       "total_tokens": 15,
+       "source": "provider"
+      },
+      "agent_id": "analysis",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_06ba22330cf64128a9e3c96efe57bffa",
+    "seq": 32,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.636Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 16,
+      "timestamp": "2026-12-05T16:32:13.636Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_analysis",
+      "level": "INFO",
+      "message": "Analysis Agent completed in 4.04 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_88ddfaf30f714ad9a22d9a10f5dc622b",
+    "seq": 33,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.skipped",
+    "timestamp": "2026-12-05T16:32:13.636Z",
+    "node_id": "agent_writing",
+    "agent_id": "writing",
+    "status": "skipped",
+    "data": {
+     "name": "Writing Agent",
+     "node": {
+      "id": "agent_writing",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Writing Agent",
+      "type": "agent",
+      "description": "Writes the response from the query and upstream results.",
+      "status": "skipped",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "writing",
+      "depends_on": [
+       "agent_research",
+       "agent_analysis"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_2f72d114e8b24af096e8523586ece470",
+    "seq": 34,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "node_id": "agent_writing",
+    "agent_id": "writing",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 17,
+      "timestamp": "2026-12-05T16:32:13.637Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_writing",
+      "level": "WARNING",
+      "message": "Writing Agent skipped: required upstream output is unavailable (Research Agent)"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_3d4211aabc8640e7b4a0a2a84320411f",
+    "seq": 35,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.skipped",
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": "skipped",
+    "data": {
+     "name": "Quality Agent",
+     "node": {
+      "id": "agent_quality",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Quality Agent",
+      "type": "agent",
+      "description": "Reviews the draft for relevance, support, citations and gaps.",
+      "status": "skipped",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "quality",
+      "depends_on": [
+       "agent_writing"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_a9d1394a703545f59254b08035502754",
+    "seq": 36,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 18,
+      "timestamp": "2026-12-05T16:32:13.637Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "agent_quality",
+      "level": "WARNING",
+      "message": "Quality Agent skipped: required upstream output is unavailable (Writing Agent)"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_2f1c0e3421cb4a178cf1862efc6072ae",
+    "seq": 37,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "node.skipped",
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "node_id": "final_response",
+    "agent_id": null,
+    "status": "skipped",
+    "data": {
+     "name": "Final Response",
+     "node": {
+      "id": "final_response",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "name": "Final Response",
+      "type": "validation",
+      "description": "Assembles the response and removes citations that match no source.",
+      "status": "skipped",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [
+       "agent_quality"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_fcb3622bec6b4492a5f72aeb76696871",
+    "seq": 38,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "node.log",
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "node_id": "final_response",
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 19,
+      "timestamp": "2026-12-05T16:32:13.637Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": "final_response",
+      "level": "WARNING",
+      "message": "Final Response skipped: it did not run"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_d9ae5f9ea63b4f6d81f60a435ffe0577",
+    "seq": 39,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "node.log",
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 20,
+      "timestamp": "2026-12-05T16:32:13.637Z",
+      "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+      "node_id": null,
+      "level": "ERROR",
+      "message": "Execution failed (research_auth_error)"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_b2afb522c7b147cd9f950c7ecbf7c7c9",
+    "seq": 40,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "orchestration.failed",
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "status": "failed"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_b3e8b6bd19d94234b4da9e14d3d9f42a",
+    "seq": 41,
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "event_type": "execution.failed",
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": "failed",
+    "data": {
+     "execution": {
+      "query": "Compare HTTP and HTTPS",
+      "status": "failed",
+      "started_at": "2026-12-05T16:32:13.605Z",
+      "completed_at": "2026-12-05T16:32:13.637Z",
+      "duration_ms": 32.36,
+      "current_node_id": null,
+      "error": {
+       "code": "research_auth_error",
+       "message": "The web search service rejected the API key.",
+       "status_code": 502,
+       "details": {
+        "failed_agents": [
+         "search"
+        ]
+       }
+      },
+      "usage": null,
+      "result": null
+     }
+    }
+   }
+  }
+ ],
+ "final": {
+  "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+  "workflow": "agents",
+  "query": "Compare HTTP and HTTPS",
+  "status": "failed",
+  "created_at": "2026-12-05T16:32:13.605Z",
+  "started_at": "2026-12-05T16:32:13.605Z",
+  "completed_at": "2026-12-05T16:32:13.637Z",
+  "duration_ms": 32.36,
+  "nodes": [
+   {
+    "id": "query_input",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Query Input",
+    "type": "input",
+    "description": "Validates the request.",
+    "status": "completed",
+    "input": {
+     "query_chars": 22,
+     "prompt_source": null
+    },
+    "output": {
+     "valid": true
+    },
+    "started_at": "2026-12-05T16:32:13.607Z",
+    "completed_at": "2026-12-05T16:32:13.607Z",
+    "duration_ms": 0.31,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   },
+   {
+    "id": "input_privacy",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Input Privacy Check",
+    "type": "privacy",
+    "description": "Scans the query locally before anything leaves the backend.",
+    "status": "completed",
+    "input": {
+     "user_messages": 1
+    },
+    "output": {
+     "decision": "allow",
+     "categories": {},
+     "approved_query": "Compare HTTP and HTTPS"
+    },
+    "started_at": "2026-12-05T16:32:13.608Z",
+    "completed_at": "2026-12-05T16:32:13.610Z",
+    "duration_ms": 2.48,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   },
+   {
+    "id": "agent_routing",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Query Routing",
+    "type": "routing",
+    "description": "Decides which specialist agents this query needs and how they depend on each other.",
+    "status": "completed",
+    "input": {
+     "query_chars": 22
+    },
+    "output": {
+     "selected_agents": [
+      "search",
+      "research",
+      "analysis",
+      "writing",
+      "quality"
+     ],
+     "needs_web_search": true,
+     "needs_deep_research": true,
+     "needs_analysis": true,
+     "analysis_uses_retrieved_information": false,
+     "reasoning": "Scripted decision.",
+     "task_category": "general",
+     "source": "model",
+     "fallback_reason": null
+    },
+    "started_at": "2026-12-05T16:32:13.611Z",
+    "completed_at": "2026-12-05T16:32:13.630Z",
+    "duration_ms": 19.35,
+    "error": null,
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 5,
+     "total_tokens": 15,
+     "source": "provider"
+    },
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   },
+   {
+    "id": "agent_search",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Search Agent",
+    "type": "agent",
+    "description": "Searches the web and returns validated, de-duplicated sources.",
+    "status": "failed",
+    "input": {
+     "query": "Compare HTTP and HTTPS",
+     "upstream_agents": [],
+     "upstream_chars": 0,
+     "revision_requested": false
+    },
+    "output": null,
+    "started_at": "2026-12-05T16:32:13.631Z",
+    "completed_at": "2026-12-05T16:32:13.631Z",
+    "duration_ms": 0.53,
+    "error": {
+     "code": "research_auth_error",
+     "message": "The web search service rejected the API key."
+    },
+    "usage": null,
+    "agent_id": "search",
+    "depends_on": [
+     "agent_routing"
+    ],
+    "attempts": 1
+   },
+   {
+    "id": "agent_research",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Research Agent",
+    "type": "agent",
+    "description": "Analyses the retrieved sources into cited findings, conflicts and gaps.",
+    "status": "skipped",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null,
+    "agent_id": "research",
+    "depends_on": [
+     "agent_search"
+    ],
+    "attempts": 0
+   },
+   {
+    "id": "agent_analysis",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Analysis Agent",
+    "type": "agent",
+    "description": "Analyses requirements, compares alternatives and reasons about them.",
+    "status": "completed",
+    "input": {
+     "query": "Compare HTTP and HTTPS",
+     "upstream_agents": [],
+     "upstream_chars": 0,
+     "revision_requested": false
+    },
+    "output": {
+     "result": "ANALYSIS-SUMMARY\nAnalysis:\n- ANALYSIS-POINT",
+     "structured_data": {
+      "summary": "ANALYSIS-SUMMARY",
+      "requirements": [],
+      "points": [
+       "ANALYSIS-POINT"
+      ],
+      "recommendation": null,
+      "limitations": []
+     },
+     "source_references": [],
+     "models": [
+      "gemini/test-model"
+     ],
+     "calls_without_usage": 0
+    },
+    "started_at": "2026-12-05T16:32:13.632Z",
+    "completed_at": "2026-12-05T16:32:13.636Z",
+    "duration_ms": 4.04,
+    "error": null,
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 5,
+     "total_tokens": 15,
+     "source": "provider"
+    },
+    "agent_id": "analysis",
+    "depends_on": [
+     "agent_routing"
+    ],
+    "attempts": 1
+   },
+   {
+    "id": "agent_writing",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Writing Agent",
+    "type": "agent",
+    "description": "Writes the response from the query and upstream results.",
+    "status": "skipped",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null,
+    "agent_id": "writing",
+    "depends_on": [
+     "agent_research",
+     "agent_analysis"
+    ],
+    "attempts": 0
+   },
+   {
+    "id": "agent_quality",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Quality Agent",
+    "type": "agent",
+    "description": "Reviews the draft for relevance, support, citations and gaps.",
+    "status": "skipped",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null,
+    "agent_id": "quality",
+    "depends_on": [
+     "agent_writing"
+    ],
+    "attempts": 0
+   },
+   {
+    "id": "final_response",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "name": "Final Response",
+    "type": "validation",
+    "description": "Assembles the response and removes citations that match no source.",
+    "status": "skipped",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [
+     "agent_quality"
+    ],
+    "attempts": 0
+   }
+  ],
+  "edges": [
+   {
+    "id": "query_input->input_privacy",
+    "source": "query_input",
+    "target": "input_privacy",
+    "status": "completed"
+   },
+   {
+    "id": "input_privacy->agent_routing",
+    "source": "input_privacy",
+    "target": "agent_routing",
+    "status": "completed"
+   },
+   {
+    "id": "agent_routing->agent_search",
+    "source": "agent_routing",
+    "target": "agent_search",
+    "status": "completed"
+   },
+   {
+    "id": "agent_search->agent_research",
+    "source": "agent_search",
+    "target": "agent_research",
+    "status": "skipped"
+   },
+   {
+    "id": "agent_routing->agent_analysis",
+    "source": "agent_routing",
+    "target": "agent_analysis",
+    "status": "completed"
+   },
+   {
+    "id": "agent_research->agent_writing",
+    "source": "agent_research",
+    "target": "agent_writing",
+    "status": "skipped"
+   },
+   {
+    "id": "agent_analysis->agent_writing",
+    "source": "agent_analysis",
+    "target": "agent_writing",
+    "status": "skipped"
+   },
+   {
+    "id": "agent_writing->agent_quality",
+    "source": "agent_writing",
+    "target": "agent_quality",
+    "status": "skipped"
+   },
+   {
+    "id": "agent_quality->final_response",
+    "source": "agent_quality",
+    "target": "final_response",
+    "status": "skipped"
+   }
+  ],
+  "current_node_id": null,
+  "error": {
+   "code": "research_auth_error",
+   "message": "The web search service rejected the API key.",
+   "status_code": 502,
+   "details": {
+    "failed_agents": [
+     "search"
+    ]
+   }
+  },
+  "usage": null,
+  "result": null,
+  "logs": [
+   {
+    "id": 1,
+    "timestamp": "2026-12-05T16:32:13.605Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": null,
+    "level": "INFO",
+    "message": "Execution started"
+   },
+   {
+    "id": 2,
+    "timestamp": "2026-12-05T16:32:13.607Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "query_input",
+    "level": "INFO",
+    "message": "Query Input started"
+   },
+   {
+    "id": 3,
+    "timestamp": "2026-12-05T16:32:13.608Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "query_input",
+    "level": "INFO",
+    "message": "Query Input completed in 0.31 ms"
+   },
+   {
+    "id": 4,
+    "timestamp": "2026-12-05T16:32:13.608Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "input_privacy",
+    "level": "INFO",
+    "message": "Input Privacy Check started"
+   },
+   {
+    "id": 5,
+    "timestamp": "2026-12-05T16:32:13.611Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "input_privacy",
+    "level": "INFO",
+    "message": "Input Privacy Check completed in 2.48 ms"
+   },
+   {
+    "id": 6,
+    "timestamp": "2026-12-05T16:32:13.611Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_routing",
+    "level": "INFO",
+    "message": "Query Routing started"
+   },
+   {
+    "id": 7,
+    "timestamp": "2026-12-05T16:32:13.611Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_routing",
+    "level": "INFO",
+    "message": "Calling gemini/test-model"
+   },
+   {
+    "id": 8,
+    "timestamp": "2026-12-05T16:32:13.630Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_routing",
+    "level": "INFO",
+    "message": "gemini/test-model replied"
+   },
+   {
+    "id": 9,
+    "timestamp": "2026-12-05T16:32:13.630Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_routing",
+    "level": "INFO",
+    "message": "Query Routing completed in 19.35 ms"
+   },
+   {
+    "id": 10,
+    "timestamp": "2026-12-05T16:32:13.631Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_search",
+    "level": "INFO",
+    "message": "Search Agent started"
+   },
+   {
+    "id": 11,
+    "timestamp": "2026-12-05T16:32:13.632Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_search",
+    "level": "ERROR",
+    "message": "Search Agent failed (research_auth_error): The web search service rejected the API key."
+   },
+   {
+    "id": 12,
+    "timestamp": "2026-12-05T16:32:13.632Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_analysis",
+    "level": "INFO",
+    "message": "Analysis Agent started"
+   },
+   {
+    "id": 13,
+    "timestamp": "2026-12-05T16:32:13.632Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_analysis",
+    "level": "INFO",
+    "message": "Calling gemini/test-model"
+   },
+   {
+    "id": 14,
+    "timestamp": "2026-12-05T16:32:13.632Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_analysis",
+    "level": "INFO",
+    "message": "gemini/test-model replied"
+   },
+   {
+    "id": 15,
+    "timestamp": "2026-12-05T16:32:13.633Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_research",
+    "level": "WARNING",
+    "message": "Research Agent skipped: required upstream output is unavailable (Search Agent)"
+   },
+   {
+    "id": 16,
+    "timestamp": "2026-12-05T16:32:13.636Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_analysis",
+    "level": "INFO",
+    "message": "Analysis Agent completed in 4.04 ms"
+   },
+   {
+    "id": 17,
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_writing",
+    "level": "WARNING",
+    "message": "Writing Agent skipped: required upstream output is unavailable (Research Agent)"
+   },
+   {
+    "id": 18,
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "agent_quality",
+    "level": "WARNING",
+    "message": "Quality Agent skipped: required upstream output is unavailable (Writing Agent)"
+   },
+   {
+    "id": 19,
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": "final_response",
+    "level": "WARNING",
+    "message": "Final Response skipped: it did not run"
+   },
+   {
+    "id": 20,
+    "timestamp": "2026-12-05T16:32:13.637Z",
+    "execution_id": "exec_c336ac53297f4e78931b85d6fcb7c05d",
+    "node_id": null,
+    "level": "ERROR",
+    "message": "Execution failed (research_auth_error)"
+   }
+  ],
+  "unavailable_stages": [],
+  "orchestration": {
+   "routing": {
+    "selected_agents": [
+     "search",
+     "research",
+     "analysis",
+     "writing",
+     "quality"
+    ],
+    "needs_web_search": true,
+    "needs_deep_research": true,
+    "needs_analysis": true,
+    "analysis_uses_retrieved_information": false,
+    "reasoning": "Scripted decision.",
+    "task_category": "general",
+    "source": "model",
+    "fallback_reason": null
+   },
+   "selected_agents": [
+    "search",
+    "research",
+    "analysis",
+    "writing",
+    "quality"
+   ],
+   "plan": [
+    {
+     "node_id": "agent_search",
+     "agent_id": "search",
+     "depends_on": [],
+     "optional_depends_on": []
+    },
+    {
+     "node_id": "agent_research",
+     "agent_id": "research",
+     "depends_on": [
+      "agent_search"
+     ],
+     "optional_depends_on": []
+    },
+    {
+     "node_id": "agent_analysis",
+     "agent_id": "analysis",
+     "depends_on": [],
+     "optional_depends_on": []
+    },
+    {
+     "node_id": "agent_writing",
+     "agent_id": "writing",
+     "depends_on": [
+      "agent_research"
+     ],
+     "optional_depends_on": [
+      "agent_analysis"
+     ]
+    },
+    {
+     "node_id": "agent_quality",
+     "agent_id": "quality",
+     "depends_on": [
+      "agent_writing"
+     ],
+     "optional_depends_on": []
+    }
+   ],
+   "max_concurrency": 3,
+   "max_revisions": 1,
+   "revisions": 0
+  },
+  "last_seq": 41
+ }
+}

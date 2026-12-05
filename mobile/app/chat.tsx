@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader, HeaderIconButton } from '@/components/AppHeader';
 import { ChatInput } from '@/components/ChatInput';
 import { ErrorBanner } from '@/components/ErrorBanner';
-import { ExecutionProgressCard } from '@/components/execution/ExecutionProgressCard';
+import { LiveAgentRun } from '@/components/execution/AgentRunCard';
 import { Logo } from '@/components/Logo';
 import { MessageBubble } from '@/components/MessageBubble';
 import { Screen } from '@/components/Screen';
@@ -69,7 +69,7 @@ export default function ChatScreen() {
     <Screen edges={['top', 'left', 'right']}>
       <AppHeader
         title={conversation?.title ?? 'New chat'}
-        subtitle="Gemini via AgentVision backend"
+        subtitle="Agents are chosen automatically"
         right={<HeaderIconButton icon="create-outline" label="New conversation" onPress={() => setConvId(undefined)} />}
       />
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
@@ -78,7 +78,7 @@ export default function ChatScreen() {
             <Logo size={56} />
             <Text style={styles.emptyTitle}>How can I help?</Text>
             <Text style={[font.small, styles.emptyNote]}>
-              Each message is checked locally on your backend for sensitive data before anything is sent to Gemini, and
+              Each message is checked locally on your backend for sensitive data before anything is sent to Gemini (and, when a web search is needed, a search query to Tavily), and
               you can review a shorter version of your prompt first. Detection is not perfect, so still avoid sharing
               secrets.
             </Text>
@@ -106,6 +106,7 @@ export default function ChatScreen() {
             )}
             ListFooterComponent={
               <View>
+                {activeExecutionId ? <LiveAgentRun key={activeExecutionId} executionId={activeExecutionId} /> : null}
                 {loading ? <TypingIndicator /> : null}
                 {!loading && lastIsUser && !privacyRefusal ? (
                   <ErrorBanner
@@ -117,11 +118,6 @@ export default function ChatScreen() {
             }
           />
         )}
-        {activeExecutionId ? (
-          <View style={styles.bannerWrap}>
-            <ExecutionProgressCard key={activeExecutionId} executionId={activeExecutionId} />
-          </View>
-        ) : null}
         {scanError || privacyRefusal ? (
           <View style={styles.bannerWrap}>
             <ErrorBanner message={(scanError ?? privacyRefusal) as string} />

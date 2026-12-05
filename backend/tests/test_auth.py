@@ -88,6 +88,17 @@ PRIVATE_CALLS = [
     ("GET", "/api/executions/{execution_id}", {}),
     ("GET", "/api/executions/{execution_id}/graph", {}),
     ("GET", "/api/executions/{execution_id}/logs", {}),
+    ("GET", "/api/agents", {}),
+    ("GET", "/api/executions", {}),
+    ("GET", "/api/usage/summary", {}),
+    ("GET", "/api/usage/agents", {}),
+    ("GET", "/api/usage/history", {}),
+    ("GET", "/api/usage/executions", {}),
+    ("GET", "/api/executions/{execution_id}/events", {}),
+    ("GET", "/api/executions/{execution_id}/plan", {}),
+    ("GET", "/api/executions/{execution_id}/agents", {}),
+    ("GET", "/api/executions/{execution_id}/agents/{agent_id}", {}),
+    ("POST", "/api/executions/{execution_id}/cancel", {}),
 ]
 
 

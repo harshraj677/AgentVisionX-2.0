@@ -22,7 +22,10 @@
     "completed_at": null,
     "duration_ms": null,
     "error": null,
-    "usage": null
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
    },
    {
     "id": "input_privacy",
@@ -37,7 +40,10 @@
     "completed_at": null,
     "duration_ms": null,
     "error": null,
-    "usage": null
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
    },
    {
     "id": "context_analysis",
@@ -52,7 +58,10 @@
     "completed_at": null,
     "duration_ms": null,
     "error": null,
-    "usage": null
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
    },
    {
     "id": "response_generation",
@@ -67,7 +76,10 @@
     "completed_at": null,
     "duration_ms": null,
     "error": null,
-    "usage": null
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
    },
    {
     "id": "response_check",
@@ -82,7 +94,10 @@
     "completed_at": null,
     "duration_ms": null,
     "error": null,
-    "usage": null
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
    }
   ],
   "edges": [
@@ -135,7 +150,8 @@
     "reason": "There is no separate reasoning operation. Any model reasoning happens inside the single provider call (Response Generation) and cannot be observed."
    }
   ],
-  "last_seq": 2
+  "last_seq": 2,
+  "orchestration": null
  },
  "messages": [
   {
@@ -170,7 +186,10 @@
       "completed_at": "2026-11-29T05:50:46.360Z",
       "duration_ms": 0.21,
       "error": null,
-      "usage": null
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
      },
      {
       "id": "input_privacy",
@@ -192,7 +211,10 @@
       "completed_at": "2026-11-29T05:50:46.371Z",
       "duration_ms": 10.65,
       "error": null,
-      "usage": null
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
      },
      {
       "id": "context_analysis",
@@ -217,7 +239,10 @@
       "completed_at": "2026-11-29T05:50:46.372Z",
       "duration_ms": 0.24,
       "error": null,
-      "usage": null
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
      },
      {
       "id": "response_generation",
@@ -236,7 +261,10 @@
       "completed_at": null,
       "duration_ms": null,
       "error": null,
-      "usage": null
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
      },
      {
       "id": "response_check",
@@ -251,7 +279,10 @@
       "completed_at": null,
       "duration_ms": null,
       "error": null,
-      "usage": null
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
      }
     ],
     "edges": [
@@ -368,7 +399,8 @@
       "reason": "There is no separate reasoning operation. Any model reasoning happens inside the single provider call (Response Generation) and cannot be observed."
      }
     ],
-    "last_seq": 17
+    "last_seq": 17,
+    "orchestration": null
    }
   },
   {
@@ -390,7 +422,8 @@
       "level": "WARNING",
       "message": "gemini/test-model failed (provider_timeout)"
      }
-    }
+    },
+    "agent_id": null
    }
   },
   {
@@ -425,11 +458,15 @@
        "code": "provider_timeout",
        "message": "Gemini did not respond in time."
       },
-      "usage": null
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
      },
      "current_node_id": null,
      "query": "What is HTTPS?"
-    }
+    },
+    "agent_id": null
    }
   },
   {
@@ -451,7 +488,8 @@
       "level": "ERROR",
       "message": "Response Generation failed (provider_timeout): Gemini did not respond in time."
      }
-    }
+    },
+    "agent_id": null
    }
   },
   {
@@ -479,11 +517,15 @@
       "completed_at": null,
       "duration_ms": null,
       "error": null,
-      "usage": null
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
      },
      "current_node_id": null,
      "query": "What is HTTPS?"
-    }
+    },
+    "agent_id": null
    }
   },
   {
@@ -505,7 +547,8 @@
       "level": "WARNING",
       "message": "Response Safety Check skipped: it did not run"
      }
-    }
+    },
+    "agent_id": null
    }
   },
   {
@@ -527,7 +570,8 @@
       "level": "ERROR",
       "message": "Execution failed (provider_timeout)"
      }
-    }
+    },
+    "agent_id": null
    }
   },
   {
@@ -569,7 +613,8 @@
       "usage": null,
       "result": null
      }
-    }
+    },
+    "agent_id": null
    }
   }
  ],
@@ -603,7 +648,10 @@
     "completed_at": "2026-11-29T05:50:46.360Z",
     "duration_ms": 0.21,
     "error": null,
-    "usage": null
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
    },
    {
     "id": "input_privacy",
@@ -625,7 +673,10 @@
     "completed_at": "2026-11-29T05:50:46.371Z",
     "duration_ms": 10.65,
     "error": null,
-    "usage": null
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
    },
    {
     "id": "context_analysis",
@@ -650,7 +701,10 @@
     "completed_at": "2026-11-29T05:50:46.372Z",
     "duration_ms": 0.24,
     "error": null,
-    "usage": null
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
    },
    {
     "id": "response_generation",
@@ -672,7 +726,10 @@
      "code": "provider_timeout",
      "message": "Gemini did not respond in time."
     },
-    "usage": null
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
    },
    {
     "id": "response_check",
@@ -687,7 +744,10 @@
     "completed_at": null,
     "duration_ms": null,
     "error": null,
-    "usage": null
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
    }
   ],
   "edges": [
@@ -853,6 +913,7 @@
     "reason": "There is no separate reasoning operation. Any model reasoning happens inside the single provider call (Response Generation) and cannot be observed."
    }
   ],
-  "last_seq": 24
+  "last_seq": 24,
+  "orchestration": null
  }
 }

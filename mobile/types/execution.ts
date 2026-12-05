@@ -1,10 +1,11 @@
 // Mirrors backend/app/schemas/execution.py (checked by backend/tests/test_mobile_contract.py).
+import type { AgentId, AgentRunResult, AgentsRequest, Orchestration } from '@/types/agents';
 import type { ChatResponse, Usage } from '@/types/chat';
 import type { ResearchRequest, ResearchResponse } from '@/types/research';
 
-export type WorkflowName = 'chat' | 'research';
-export type ExecutionStatus = 'pending' | 'running' | 'completed' | 'failed';
-export type NodeStatus = 'pending' | 'running' | 'completed' | 'failed' | 'skipped';
+export type WorkflowName = 'chat' | 'research' | 'agents';
+export type ExecutionStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
+export type NodeStatus = 'pending' | 'queued' | 'running' | 'completed' | 'failed' | 'skipped' | 'cancelled';
 export type EdgeStatus = 'pending' | 'active' | 'completed' | 'skipped';
 export type LogLevel = 'INFO' | 'WARNING' | 'ERROR';
 
@@ -19,7 +20,7 @@ export interface ExecutionNode {
   id: string;
   execution_id: string;
   name: string;
-  type: 'input' | 'privacy' | 'routing' | 'retrieval' | 'generation' | 'validation';
+  type: 'input' | 'privacy' | 'routing' | 'retrieval' | 'generation' | 'validation' | 'agent';
   description: string;
   status: NodeStatus;
   input: Record<string, unknown> | null;
@@ -30,6 +31,10 @@ export interface ExecutionNode {
   error: { code: string; message: string } | null;
   /** Provider-reported only. */
   usage: Usage | null;
+  /** Set on agent nodes only. */
+  agent_id: AgentId | null;
+  depends_on: string[];
+  attempts: number;
 }
 
 export interface ExecutionEdge {
@@ -68,10 +73,12 @@ export interface ExecutionSnapshot {
   current_node_id: string | null;
   error: ExecutionError | null;
   usage: Usage | null;
-  /** ChatResponse or ResearchResponse once completed. */
+  /** ChatResponse, ResearchResponse or AgentRunResult once completed. */
   result: Record<string, unknown> | null;
   logs: ExecutionLog[];
   unavailable_stages: UnavailableStage[];
+  /** Multi-agent only. */
+  orchestration: Orchestration | null;
   last_seq: number;
 }
 
@@ -79,11 +86,28 @@ export type ExecutionEventType =
   | 'execution.started'
   | 'execution.completed'
   | 'execution.failed'
+  | 'execution.cancelled'
   | 'node.started'
   | 'node.completed'
   | 'node.failed'
   | 'node.skipped'
-  | 'node.log';
+  | 'node.cancelled'
+  | 'node.log'
+  | 'agent.queued'
+  | 'agent.started'
+  | 'agent.completed'
+  | 'agent.failed'
+  | 'agent.skipped'
+  | 'agent.cancelled'
+  | 'agent.retrying'
+  | 'agent.log'
+  | 'orchestration.plan_created'
+  | 'orchestration.started'
+  | 'orchestration.completed'
+  | 'orchestration.failed'
+  | 'orchestration.cancelled'
+  | 'quality.review_started'
+  | 'quality.review_completed';
 
 /** One WebSocket event (not part of the OpenAPI schema; see backend/app/api/executions.py). */
 export interface ExecutionEvent {
@@ -93,8 +117,12 @@ export interface ExecutionEvent {
   event_type: ExecutionEventType;
   timestamp: string;
   node_id: string | null;
+  agent_id: string | null;
   status: string | null;
   data: {
+    nodes?: ExecutionNode[];
+    edges?: ExecutionEdge[];
+    orchestration?: Orchestration | null;
     node?: ExecutionNode;
     log?: ExecutionLog;
     execution?: Partial<ExecutionSnapshot>;
@@ -121,6 +149,7 @@ export type ExecutionRequest =
         model?: string;
       };
     }
-  | { workflow: 'research'; research: ResearchRequest };
+  | { workflow: 'research'; research: ResearchRequest }
+  | { workflow: 'agents'; agents: AgentsRequest };
 
-export type ExecutionResult = ChatResponse | ResearchResponse;
+export type ExecutionResult = ChatResponse | ResearchResponse | AgentRunResult;

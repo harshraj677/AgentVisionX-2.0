@@ -1,5 +1,9 @@
+import os
+
 import pytest
 from fastapi.testclient import TestClient
+
+os.environ["USAGE_DB_PATH"] = ":memory:"  # before the app is imported: tests never write the real usage file
 
 from app.core.config import Settings
 from app.main import create_app

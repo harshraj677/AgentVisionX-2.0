@@ -18,6 +18,9 @@ A privacy-aware AI gateway (MVP): a React Native / Expo app talks to a FastAPI b
 - Token counts come from Gemini's `usage_metadata`. If missing, the app shows "Unavailable". Nothing is estimated.
 - Voice is clearly marked **Coming soon**. The OpenAI adapter only returns a "not configured / not implemented" error.
 - Execution graph: Chat and Research show a live graph of the real backend steps, with step details and logs. See [docs/EXECUTION_GRAPH.md](docs/EXECUTION_GRAPH.md).
+- Agents: five fixed agents (Search, Research, Analysis, Writing, Quality), chosen per query, run in dependency order or in parallel, with live status, details and cancel. See [docs/MULTI_AGENT.md](docs/MULTI_AGENT.md).
+- Chat routing and usage: every Chat message goes through the agents automatically; Settings shows token and agent usage. See [docs/USAGE.md](docs/USAGE.md).
+- Web app: a desktop interface for chat, live workflow graphs, execution traces, agents and usage, in `web/`. See [docs/WEB.md](docs/WEB.md).
 
 ## Layout
 

@@ -31,3 +31,4 @@ Thumbs.db
 !.env.production.example
 deploy/.env.production
 deploy/.env.verify
+backend/data/

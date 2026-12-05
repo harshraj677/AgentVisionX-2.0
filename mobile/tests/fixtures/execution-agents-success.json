@@ -1,0 +1,4752 @@
+{
+ "started": {
+  "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+  "workflow": "agents",
+  "query": null,
+  "status": "running",
+  "created_at": "2026-12-05T16:32:13.006Z",
+  "started_at": "2026-12-05T16:32:13.007Z",
+  "completed_at": null,
+  "duration_ms": null,
+  "nodes": [
+   {
+    "id": "query_input",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Query Input",
+    "type": "input",
+    "description": "Validates the request.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   },
+   {
+    "id": "input_privacy",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Input Privacy Check",
+    "type": "privacy",
+    "description": "Scans the query locally before anything leaves the backend.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   },
+   {
+    "id": "agent_routing",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Query Routing",
+    "type": "routing",
+    "description": "Decides which specialist agents this query needs and how they depend on each other.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   }
+  ],
+  "edges": [
+   {
+    "id": "query_input->input_privacy",
+    "source": "query_input",
+    "target": "input_privacy",
+    "status": "pending"
+   },
+   {
+    "id": "input_privacy->agent_routing",
+    "source": "input_privacy",
+    "target": "agent_routing",
+    "status": "pending"
+   }
+  ],
+  "current_node_id": null,
+  "error": null,
+  "usage": null,
+  "result": null,
+  "logs": [
+   {
+    "id": 1,
+    "timestamp": "2026-12-05T16:32:13.007Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": null,
+    "level": "INFO",
+    "message": "Execution started"
+   }
+  ],
+  "unavailable_stages": [],
+  "orchestration": null,
+  "last_seq": 2
+ },
+ "messages": [
+  {
+   "type": "snapshot",
+   "snapshot": {
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "workflow": "agents",
+    "query": "Compare HTTP and HTTPS",
+    "status": "running",
+    "created_at": "2026-12-05T16:32:13.006Z",
+    "started_at": "2026-12-05T16:32:13.007Z",
+    "completed_at": null,
+    "duration_ms": null,
+    "nodes": [
+     {
+      "id": "query_input",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Query Input",
+      "type": "input",
+      "description": "Validates the request.",
+      "status": "completed",
+      "input": {
+       "query_chars": 22,
+       "prompt_source": null
+      },
+      "output": {
+       "valid": true
+      },
+      "started_at": "2026-12-05T16:32:13.011Z",
+      "completed_at": "2026-12-05T16:32:13.011Z",
+      "duration_ms": 0.31,
+      "error": null,
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
+     },
+     {
+      "id": "input_privacy",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Input Privacy Check",
+      "type": "privacy",
+      "description": "Scans the query locally before anything leaves the backend.",
+      "status": "completed",
+      "input": {
+       "user_messages": 1
+      },
+      "output": {
+       "decision": "allow",
+       "categories": {},
+       "approved_query": "Compare HTTP and HTTPS"
+      },
+      "started_at": "2026-12-05T16:32:13.011Z",
+      "completed_at": "2026-12-05T16:32:13.128Z",
+      "duration_ms": 116.72,
+      "error": null,
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
+     },
+     {
+      "id": "agent_routing",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Query Routing",
+      "type": "routing",
+      "description": "Decides which specialist agents this query needs and how they depend on each other.",
+      "status": "running",
+      "input": {
+       "query_chars": 22
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.128Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
+     }
+    ],
+    "edges": [
+     {
+      "id": "query_input->input_privacy",
+      "source": "query_input",
+      "target": "input_privacy",
+      "status": "completed"
+     },
+     {
+      "id": "input_privacy->agent_routing",
+      "source": "input_privacy",
+      "target": "agent_routing",
+      "status": "active"
+     }
+    ],
+    "current_node_id": "agent_routing",
+    "error": null,
+    "usage": null,
+    "result": null,
+    "logs": [
+     {
+      "id": 1,
+      "timestamp": "2026-12-05T16:32:13.007Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": null,
+      "level": "INFO",
+      "message": "Execution started"
+     },
+     {
+      "id": 2,
+      "timestamp": "2026-12-05T16:32:13.011Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "query_input",
+      "level": "INFO",
+      "message": "Query Input started"
+     },
+     {
+      "id": 3,
+      "timestamp": "2026-12-05T16:32:13.011Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "query_input",
+      "level": "INFO",
+      "message": "Query Input completed in 0.31 ms"
+     },
+     {
+      "id": 4,
+      "timestamp": "2026-12-05T16:32:13.011Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "input_privacy",
+      "level": "INFO",
+      "message": "Input Privacy Check started"
+     },
+     {
+      "id": 5,
+      "timestamp": "2026-12-05T16:32:13.128Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "input_privacy",
+      "level": "INFO",
+      "message": "Input Privacy Check completed in 116.72 ms"
+     },
+     {
+      "id": 6,
+      "timestamp": "2026-12-05T16:32:13.128Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_routing",
+      "level": "INFO",
+      "message": "Query Routing started"
+     },
+     {
+      "id": 7,
+      "timestamp": "2026-12-05T16:32:13.129Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_routing",
+      "level": "INFO",
+      "message": "Calling gemini/test-model"
+     }
+    ],
+    "unavailable_stages": [],
+    "orchestration": null,
+    "last_seq": 13
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_d590bcece3484314b370a23fa57a1840",
+    "seq": 14,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "node.log",
+    "timestamp": "2026-12-05T16:32:13.161Z",
+    "node_id": "agent_routing",
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 8,
+      "timestamp": "2026-12-05T16:32:13.160Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_routing",
+      "level": "INFO",
+      "message": "gemini/test-model replied"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_2f36210f732847e3907e767a1c13fd96",
+    "seq": 15,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "node.completed",
+    "timestamp": "2026-12-05T16:32:13.212Z",
+    "node_id": "agent_routing",
+    "agent_id": null,
+    "status": "completed",
+    "data": {
+     "name": "Query Routing",
+     "node": {
+      "id": "agent_routing",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Query Routing",
+      "type": "routing",
+      "description": "Decides which specialist agents this query needs and how they depend on each other.",
+      "status": "completed",
+      "input": {
+       "query_chars": 22
+      },
+      "output": {
+       "selected_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing",
+        "quality"
+       ],
+       "needs_web_search": true,
+       "needs_deep_research": true,
+       "needs_analysis": true,
+       "analysis_uses_retrieved_information": false,
+       "reasoning": "Scripted decision.",
+       "task_category": "general",
+       "source": "model",
+       "fallback_reason": null
+      },
+      "started_at": "2026-12-05T16:32:13.128Z",
+      "completed_at": "2026-12-05T16:32:13.211Z",
+      "duration_ms": 83.06,
+      "error": null,
+      "usage": {
+       "input_tokens": 10,
+       "output_tokens": 5,
+       "total_tokens": 15,
+       "source": "provider"
+      },
+      "agent_id": null,
+      "depends_on": [],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_eb04c91db77b472bae4e1e2fe40cc640",
+    "seq": 16,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "node.log",
+    "timestamp": "2026-12-05T16:32:13.212Z",
+    "node_id": "agent_routing",
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 9,
+      "timestamp": "2026-12-05T16:32:13.212Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_routing",
+      "level": "INFO",
+      "message": "Query Routing completed in 83.06 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_72f25313c8724626a6d5a566f5b62119",
+    "seq": 17,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "orchestration.plan_created",
+    "timestamp": "2026-12-05T16:32:13.212Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "nodes": [
+      {
+       "id": "query_input",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Query Input",
+       "type": "input",
+       "description": "Validates the request.",
+       "status": "completed",
+       "input": {
+        "query_chars": 22,
+        "prompt_source": null
+       },
+       "output": {
+        "valid": true
+       },
+       "started_at": "2026-12-05T16:32:13.011Z",
+       "completed_at": "2026-12-05T16:32:13.011Z",
+       "duration_ms": 0.31,
+       "error": null,
+       "usage": null,
+       "agent_id": null,
+       "depends_on": [],
+       "attempts": 0
+      },
+      {
+       "id": "input_privacy",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Input Privacy Check",
+       "type": "privacy",
+       "description": "Scans the query locally before anything leaves the backend.",
+       "status": "completed",
+       "input": {
+        "user_messages": 1
+       },
+       "output": {
+        "decision": "allow",
+        "categories": {},
+        "approved_query": "Compare HTTP and HTTPS"
+       },
+       "started_at": "2026-12-05T16:32:13.011Z",
+       "completed_at": "2026-12-05T16:32:13.128Z",
+       "duration_ms": 116.72,
+       "error": null,
+       "usage": null,
+       "agent_id": null,
+       "depends_on": [],
+       "attempts": 0
+      },
+      {
+       "id": "agent_routing",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Query Routing",
+       "type": "routing",
+       "description": "Decides which specialist agents this query needs and how they depend on each other.",
+       "status": "completed",
+       "input": {
+        "query_chars": 22
+       },
+       "output": {
+        "selected_agents": [
+         "search",
+         "research",
+         "analysis",
+         "writing",
+         "quality"
+        ],
+        "needs_web_search": true,
+        "needs_deep_research": true,
+        "needs_analysis": true,
+        "analysis_uses_retrieved_information": false,
+        "reasoning": "Scripted decision.",
+        "task_category": "general",
+        "source": "model",
+        "fallback_reason": null
+       },
+       "started_at": "2026-12-05T16:32:13.128Z",
+       "completed_at": "2026-12-05T16:32:13.211Z",
+       "duration_ms": 83.06,
+       "error": null,
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 15,
+        "source": "provider"
+       },
+       "agent_id": null,
+       "depends_on": [],
+       "attempts": 0
+      },
+      {
+       "id": "agent_search",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Search Agent",
+       "type": "agent",
+       "description": "Searches the web and returns validated, de-duplicated sources.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "search",
+       "depends_on": [
+        "agent_routing"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "agent_research",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Research Agent",
+       "type": "agent",
+       "description": "Analyses the retrieved sources into cited findings, conflicts and gaps.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "research",
+       "depends_on": [
+        "agent_search"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "agent_analysis",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Analysis Agent",
+       "type": "agent",
+       "description": "Analyses requirements, compares alternatives and reasons about them.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "analysis",
+       "depends_on": [
+        "agent_routing"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "agent_writing",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Writing Agent",
+       "type": "agent",
+       "description": "Writes the response from the query and upstream results.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "writing",
+       "depends_on": [
+        "agent_research",
+        "agent_analysis"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "agent_quality",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Quality Agent",
+       "type": "agent",
+       "description": "Reviews the draft for relevance, support, citations and gaps.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "quality",
+       "depends_on": [
+        "agent_writing"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "final_response",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Final Response",
+       "type": "validation",
+       "description": "Assembles the response and removes citations that match no source.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": null,
+       "depends_on": [
+        "agent_quality"
+       ],
+       "attempts": 0
+      }
+     ],
+     "edges": [
+      {
+       "id": "query_input->input_privacy",
+       "source": "query_input",
+       "target": "input_privacy",
+       "status": "completed"
+      },
+      {
+       "id": "input_privacy->agent_routing",
+       "source": "input_privacy",
+       "target": "agent_routing",
+       "status": "completed"
+      },
+      {
+       "id": "agent_routing->agent_search",
+       "source": "agent_routing",
+       "target": "agent_search",
+       "status": "pending"
+      },
+      {
+       "id": "agent_search->agent_research",
+       "source": "agent_search",
+       "target": "agent_research",
+       "status": "pending"
+      },
+      {
+       "id": "agent_routing->agent_analysis",
+       "source": "agent_routing",
+       "target": "agent_analysis",
+       "status": "pending"
+      },
+      {
+       "id": "agent_research->agent_writing",
+       "source": "agent_research",
+       "target": "agent_writing",
+       "status": "pending"
+      },
+      {
+       "id": "agent_analysis->agent_writing",
+       "source": "agent_analysis",
+       "target": "agent_writing",
+       "status": "pending"
+      },
+      {
+       "id": "agent_writing->agent_quality",
+       "source": "agent_writing",
+       "target": "agent_quality",
+       "status": "pending"
+      },
+      {
+       "id": "agent_quality->final_response",
+       "source": "agent_quality",
+       "target": "final_response",
+       "status": "pending"
+      }
+     ],
+     "orchestration": {
+      "routing": {
+       "selected_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing",
+        "quality"
+       ],
+       "needs_web_search": true,
+       "needs_deep_research": true,
+       "needs_analysis": true,
+       "analysis_uses_retrieved_information": false,
+       "reasoning": "Scripted decision.",
+       "task_category": "general",
+       "source": "model",
+       "fallback_reason": null
+      },
+      "selected_agents": [
+       "search",
+       "research",
+       "analysis",
+       "writing",
+       "quality"
+      ],
+      "plan": [
+       {
+        "node_id": "agent_search",
+        "agent_id": "search",
+        "depends_on": [],
+        "optional_depends_on": []
+       },
+       {
+        "node_id": "agent_research",
+        "agent_id": "research",
+        "depends_on": [
+         "agent_search"
+        ],
+        "optional_depends_on": []
+       },
+       {
+        "node_id": "agent_analysis",
+        "agent_id": "analysis",
+        "depends_on": [],
+        "optional_depends_on": []
+       },
+       {
+        "node_id": "agent_writing",
+        "agent_id": "writing",
+        "depends_on": [
+         "agent_research"
+        ],
+        "optional_depends_on": [
+         "agent_analysis"
+        ]
+       },
+       {
+        "node_id": "agent_quality",
+        "agent_id": "quality",
+        "depends_on": [
+         "agent_writing"
+        ],
+        "optional_depends_on": []
+       }
+      ],
+      "max_concurrency": 3,
+      "max_revisions": 1,
+      "revisions": 0
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_66cbd896b9df4270a038aa45f8dfd84a",
+    "seq": 18,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "orchestration.started",
+    "timestamp": "2026-12-05T16:32:13.212Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "agents": [
+      "search",
+      "research",
+      "analysis",
+      "writing",
+      "quality"
+     ]
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_007fc3833e9e42c29b6a8ae6e228c59e",
+    "seq": 19,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.queued",
+    "timestamp": "2026-12-05T16:32:13.212Z",
+    "node_id": "agent_search",
+    "agent_id": "search",
+    "status": "queued",
+    "data": {
+     "name": "Search Agent",
+     "node": {
+      "id": "agent_search",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Search Agent",
+      "type": "agent",
+      "description": "Searches the web and returns validated, de-duplicated sources.",
+      "status": "queued",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "search",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_5d93d6dc630b4cceb6336696b83385fe",
+    "seq": 20,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.queued",
+    "timestamp": "2026-12-05T16:32:13.212Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": "queued",
+    "data": {
+     "name": "Analysis Agent",
+     "node": {
+      "id": "agent_analysis",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Analysis Agent",
+      "type": "agent",
+      "description": "Analyses requirements, compares alternatives and reasons about them.",
+      "status": "queued",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "analysis",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_465d07a79b0c4cbc97570df52edbcad2",
+    "seq": 21,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.started",
+    "timestamp": "2026-12-05T16:32:13.213Z",
+    "node_id": "agent_search",
+    "agent_id": "search",
+    "status": "running",
+    "data": {
+     "name": "Search Agent",
+     "node": {
+      "id": "agent_search",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Search Agent",
+      "type": "agent",
+      "description": "Searches the web and returns validated, de-duplicated sources.",
+      "status": "running",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [],
+       "upstream_chars": 0,
+       "revision_requested": false
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.213Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "search",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": "agent_search",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_29ba30716793477f9cb25588c4ab5d8f",
+    "seq": 22,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.213Z",
+    "node_id": "agent_search",
+    "agent_id": "search",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 10,
+      "timestamp": "2026-12-05T16:32:13.213Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_search",
+      "level": "INFO",
+      "message": "Search Agent started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_d7f92f9a82f1483e8974fe3986edbe3d",
+    "seq": 23,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.started",
+    "timestamp": "2026-12-05T16:32:13.214Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": "running",
+    "data": {
+     "name": "Analysis Agent",
+     "node": {
+      "id": "agent_analysis",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Analysis Agent",
+      "type": "agent",
+      "description": "Analyses requirements, compares alternatives and reasons about them.",
+      "status": "running",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [],
+       "upstream_chars": 0,
+       "revision_requested": false
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.214Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "analysis",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": "agent_analysis",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_4c9cb9c7a35c4ba385127996f4c1fa21",
+    "seq": 24,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.214Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 11,
+      "timestamp": "2026-12-05T16:32:13.214Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_analysis",
+      "level": "INFO",
+      "message": "Analysis Agent started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_8b121cc5044842679574862488328731",
+    "seq": 25,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.216Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 12,
+      "timestamp": "2026-12-05T16:32:13.216Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_analysis",
+      "level": "INFO",
+      "message": "Calling gemini/test-model"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_a56ec2da40694128b77e0873b30cfca1",
+    "seq": 26,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.219Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 13,
+      "timestamp": "2026-12-05T16:32:13.219Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_analysis",
+      "level": "INFO",
+      "message": "gemini/test-model replied"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_d06489e0c11943fb83689c108e4183cd",
+    "seq": 27,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.completed",
+    "timestamp": "2026-12-05T16:32:13.299Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": "completed",
+    "data": {
+     "name": "Analysis Agent",
+     "node": {
+      "id": "agent_analysis",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Analysis Agent",
+      "type": "agent",
+      "description": "Analyses requirements, compares alternatives and reasons about them.",
+      "status": "completed",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [],
+       "upstream_chars": 0,
+       "revision_requested": false
+      },
+      "output": {
+       "result": "ANALYSIS-SUMMARY\nAnalysis:\n- ANALYSIS-POINT",
+       "structured_data": {
+        "summary": "ANALYSIS-SUMMARY",
+        "requirements": [],
+        "points": [
+         "ANALYSIS-POINT"
+        ],
+        "recommendation": null,
+        "limitations": []
+       },
+       "source_references": [],
+       "models": [
+        "gemini/test-model"
+       ],
+       "calls_without_usage": 0
+      },
+      "started_at": "2026-12-05T16:32:13.214Z",
+      "completed_at": "2026-12-05T16:32:13.298Z",
+      "duration_ms": 84.46,
+      "error": null,
+      "usage": {
+       "input_tokens": 10,
+       "output_tokens": 5,
+       "total_tokens": 15,
+       "source": "provider"
+      },
+      "agent_id": "analysis",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": "agent_search",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_2cf2670cae8f43079b767f658a7afc6d",
+    "seq": 28,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.299Z",
+    "node_id": "agent_analysis",
+    "agent_id": "analysis",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 14,
+      "timestamp": "2026-12-05T16:32:13.299Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_analysis",
+      "level": "INFO",
+      "message": "Analysis Agent completed in 84.46 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_8624f85bfb3247bfa1dc206cba856297",
+    "seq": 29,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.completed",
+    "timestamp": "2026-12-05T16:32:13.328Z",
+    "node_id": "agent_search",
+    "agent_id": "search",
+    "status": "completed",
+    "data": {
+     "name": "Search Agent",
+     "node": {
+      "id": "agent_search",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Search Agent",
+      "type": "agent",
+      "description": "Searches the web and returns validated, de-duplicated sources.",
+      "status": "completed",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [],
+       "upstream_chars": 0,
+       "revision_requested": false
+      },
+      "output": {
+       "result": "[1] Source title 1 (example1.org)\n[2] Source title 2 (example2.org)",
+       "structured_data": {
+        "results_returned": 2,
+        "sources_used": 2,
+        "search_depth": "basic",
+        "search_latency_ms": 42
+       },
+       "source_references": [
+        {
+         "id": 1,
+         "title": "Source title 1",
+         "url": "https://example1.org/article-1",
+         "domain": "example1.org",
+         "snippet": "Evidence sentence number 1 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        },
+        {
+         "id": 2,
+         "title": "Source title 2",
+         "url": "https://example2.org/article-2",
+         "domain": "example2.org",
+         "snippet": "Evidence sentence number 2 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        }
+       ],
+       "provider": "tavily",
+       "models": [],
+       "calls_without_usage": 0
+      },
+      "started_at": "2026-12-05T16:32:13.213Z",
+      "completed_at": "2026-12-05T16:32:13.328Z",
+      "duration_ms": 114.77,
+      "error": null,
+      "usage": null,
+      "agent_id": "search",
+      "depends_on": [
+       "agent_routing"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_c79461470fbe461aa024c4df553db799",
+    "seq": 30,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.328Z",
+    "node_id": "agent_search",
+    "agent_id": "search",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 15,
+      "timestamp": "2026-12-05T16:32:13.328Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_search",
+      "level": "INFO",
+      "message": "Search Agent completed in 114.77 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_579b20f148b8422aa51e492c7a886e0c",
+    "seq": 31,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.queued",
+    "timestamp": "2026-12-05T16:32:13.328Z",
+    "node_id": "agent_research",
+    "agent_id": "research",
+    "status": "queued",
+    "data": {
+     "name": "Research Agent",
+     "node": {
+      "id": "agent_research",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Research Agent",
+      "type": "agent",
+      "description": "Analyses the retrieved sources into cited findings, conflicts and gaps.",
+      "status": "queued",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "research",
+      "depends_on": [
+       "agent_search"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_4cd8466de42a4e0ab6c7b087d1f51bdf",
+    "seq": 32,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.started",
+    "timestamp": "2026-12-05T16:32:13.329Z",
+    "node_id": "agent_research",
+    "agent_id": "research",
+    "status": "running",
+    "data": {
+     "name": "Research Agent",
+     "node": {
+      "id": "agent_research",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Research Agent",
+      "type": "agent",
+      "description": "Analyses the retrieved sources into cited findings, conflicts and gaps.",
+      "status": "running",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [
+        "search"
+       ],
+       "upstream_chars": 67,
+       "revision_requested": false
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.329Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "research",
+      "depends_on": [
+       "agent_search"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": "agent_research",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_99051cf0041e46f89ee07915463eed65",
+    "seq": 33,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.329Z",
+    "node_id": "agent_research",
+    "agent_id": "research",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 16,
+      "timestamp": "2026-12-05T16:32:13.329Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_research",
+      "level": "INFO",
+      "message": "Research Agent started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_c0d321b947ff4727894d44d7775d35a4",
+    "seq": 34,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.329Z",
+    "node_id": "agent_research",
+    "agent_id": "research",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 17,
+      "timestamp": "2026-12-05T16:32:13.329Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_research",
+      "level": "INFO",
+      "message": "Calling gemini/test-model"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_4d6e0d39a8f44b32af67c89fa3f23625",
+    "seq": 35,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.330Z",
+    "node_id": "agent_research",
+    "agent_id": "research",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 18,
+      "timestamp": "2026-12-05T16:32:13.330Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_research",
+      "level": "INFO",
+      "message": "gemini/test-model replied"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_ff27ce8b861b405aa6a4a107a6ac38e6",
+    "seq": 36,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.completed",
+    "timestamp": "2026-12-05T16:32:13.362Z",
+    "node_id": "agent_research",
+    "agent_id": "research",
+    "status": "completed",
+    "data": {
+     "name": "Research Agent",
+     "node": {
+      "id": "agent_research",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Research Agent",
+      "type": "agent",
+      "description": "Analyses the retrieved sources into cited findings, conflicts and gaps.",
+      "status": "completed",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [
+        "search"
+       ],
+       "upstream_chars": 67,
+       "revision_requested": false
+      },
+      "output": {
+       "result": "RESEARCH-SUMMARY\nFindings:\n- RESEARCH-FINDING [1]",
+       "structured_data": {
+        "summary": "RESEARCH-SUMMARY",
+        "findings": [
+         {
+          "source_ids": [
+           1
+          ],
+          "statement": "RESEARCH-FINDING"
+         }
+        ],
+        "conflicts": [],
+        "gaps": []
+       },
+       "source_references": [
+        {
+         "id": 1,
+         "title": "Source title 1",
+         "url": "https://example1.org/article-1",
+         "domain": "example1.org",
+         "snippet": "Evidence sentence number 1 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        },
+        {
+         "id": 2,
+         "title": "Source title 2",
+         "url": "https://example2.org/article-2",
+         "domain": "example2.org",
+         "snippet": "Evidence sentence number 2 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        }
+       ],
+       "invalid_source_ids_removed": 1,
+       "models": [
+        "gemini/test-model"
+       ],
+       "calls_without_usage": 0
+      },
+      "started_at": "2026-12-05T16:32:13.329Z",
+      "completed_at": "2026-12-05T16:32:13.361Z",
+      "duration_ms": 32.88,
+      "error": null,
+      "usage": {
+       "input_tokens": 10,
+       "output_tokens": 5,
+       "total_tokens": 15,
+       "source": "provider"
+      },
+      "agent_id": "research",
+      "depends_on": [
+       "agent_search"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_63518a14d16d47aaa1bd681e7b7b9f6a",
+    "seq": 37,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.362Z",
+    "node_id": "agent_research",
+    "agent_id": "research",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 19,
+      "timestamp": "2026-12-05T16:32:13.362Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_research",
+      "level": "INFO",
+      "message": "Research Agent completed in 32.88 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_3a2965890a074bfabe9c5624258c265d",
+    "seq": 38,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.queued",
+    "timestamp": "2026-12-05T16:32:13.362Z",
+    "node_id": "agent_writing",
+    "agent_id": "writing",
+    "status": "queued",
+    "data": {
+     "name": "Writing Agent",
+     "node": {
+      "id": "agent_writing",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Writing Agent",
+      "type": "agent",
+      "description": "Writes the response from the query and upstream results.",
+      "status": "queued",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "writing",
+      "depends_on": [
+       "agent_research",
+       "agent_analysis"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_2543f2ee4c264923b8e6e9528449c9f6",
+    "seq": 39,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.started",
+    "timestamp": "2026-12-05T16:32:13.363Z",
+    "node_id": "agent_writing",
+    "agent_id": "writing",
+    "status": "running",
+    "data": {
+     "name": "Writing Agent",
+     "node": {
+      "id": "agent_writing",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Writing Agent",
+      "type": "agent",
+      "description": "Writes the response from the query and upstream results.",
+      "status": "running",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [
+        "search",
+        "research",
+        "analysis"
+       ],
+       "upstream_chars": 159,
+       "revision_requested": false
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.363Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "writing",
+      "depends_on": [
+       "agent_research",
+       "agent_analysis"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": "agent_writing",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_375e3384b0bc435bb80db59a06b03aeb",
+    "seq": 40,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.363Z",
+    "node_id": "agent_writing",
+    "agent_id": "writing",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 20,
+      "timestamp": "2026-12-05T16:32:13.363Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_writing",
+      "level": "INFO",
+      "message": "Writing Agent started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_6c66593c083b4832981bc166733e2a75",
+    "seq": 41,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.363Z",
+    "node_id": "agent_writing",
+    "agent_id": "writing",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 21,
+      "timestamp": "2026-12-05T16:32:13.363Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_writing",
+      "level": "INFO",
+      "message": "Calling gemini/test-model"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_520f88cf076b4f389859f702fb82e849",
+    "seq": 42,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.364Z",
+    "node_id": "agent_writing",
+    "agent_id": "writing",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 22,
+      "timestamp": "2026-12-05T16:32:13.364Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_writing",
+      "level": "INFO",
+      "message": "gemini/test-model replied"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_767521feccde4c3facb657432303b41b",
+    "seq": 43,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.completed",
+    "timestamp": "2026-12-05T16:32:13.389Z",
+    "node_id": "agent_writing",
+    "agent_id": "writing",
+    "status": "completed",
+    "data": {
+     "name": "Writing Agent",
+     "node": {
+      "id": "agent_writing",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Writing Agent",
+      "type": "agent",
+      "description": "Writes the response from the query and upstream results.",
+      "status": "completed",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [
+        "search",
+        "research",
+        "analysis"
+       ],
+       "upstream_chars": 159,
+       "revision_requested": false
+      },
+      "output": {
+       "result": "Draft one [1]",
+       "structured_data": {
+        "characters": 13,
+        "response_privacy": {
+         "status": "clean",
+         "policy": "policy",
+         "findings_count": 0,
+         "categories": {},
+         "redacted": false,
+         "redacted_spans": 0
+        }
+       },
+       "source_references": [
+        {
+         "id": 1,
+         "title": "Source title 1",
+         "url": "https://example1.org/article-1",
+         "domain": "example1.org",
+         "snippet": "Evidence sentence number 1 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        },
+        {
+         "id": 2,
+         "title": "Source title 2",
+         "url": "https://example2.org/article-2",
+         "domain": "example2.org",
+         "snippet": "Evidence sentence number 2 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        }
+       ],
+       "models": [
+        "gemini/test-model"
+       ],
+       "calls_without_usage": 0
+      },
+      "started_at": "2026-12-05T16:32:13.363Z",
+      "completed_at": "2026-12-05T16:32:13.389Z",
+      "duration_ms": 26.21,
+      "error": null,
+      "usage": {
+       "input_tokens": 10,
+       "output_tokens": 5,
+       "total_tokens": 15,
+       "source": "provider"
+      },
+      "agent_id": "writing",
+      "depends_on": [
+       "agent_research",
+       "agent_analysis"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_4e0194b9e29c4faab58fdd23a9c2af8e",
+    "seq": 44,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.389Z",
+    "node_id": "agent_writing",
+    "agent_id": "writing",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 23,
+      "timestamp": "2026-12-05T16:32:13.389Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_writing",
+      "level": "INFO",
+      "message": "Writing Agent completed in 26.21 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_870a91f91ca74d8181c8c653cad4715c",
+    "seq": 45,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.queued",
+    "timestamp": "2026-12-05T16:32:13.389Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": "queued",
+    "data": {
+     "name": "Quality Agent",
+     "node": {
+      "id": "agent_quality",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Quality Agent",
+      "type": "agent",
+      "description": "Reviews the draft for relevance, support, citations and gaps.",
+      "status": "queued",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "quality",
+      "depends_on": [
+       "agent_writing"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_f6d45470ede84671af733f5e99dbff33",
+    "seq": 46,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.started",
+    "timestamp": "2026-12-05T16:32:13.390Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": "running",
+    "data": {
+     "name": "Quality Agent",
+     "node": {
+      "id": "agent_quality",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Quality Agent",
+      "type": "agent",
+      "description": "Reviews the draft for relevance, support, citations and gaps.",
+      "status": "running",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing"
+       ],
+       "upstream_chars": 172,
+       "revision_requested": false
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.390Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "quality",
+      "depends_on": [
+       "agent_writing"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": "agent_quality",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_297c49b795e8411d8c8854d363179a06",
+    "seq": 47,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.390Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 24,
+      "timestamp": "2026-12-05T16:32:13.390Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_quality",
+      "level": "INFO",
+      "message": "Quality Agent started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_fb85af129db34ebb90018c4cfc4aaf4c",
+    "seq": 48,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "quality.review_started",
+    "timestamp": "2026-12-05T16:32:13.390Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": null,
+    "data": {}
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_f888f45664034ecfb0f83be863333b79",
+    "seq": 49,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.390Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 25,
+      "timestamp": "2026-12-05T16:32:13.390Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_quality",
+      "level": "INFO",
+      "message": "Calling gemini/test-model"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_afa2e6b905c34c72a0cd4009e50566f6",
+    "seq": 50,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.391Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 26,
+      "timestamp": "2026-12-05T16:32:13.391Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_quality",
+      "level": "INFO",
+      "message": "gemini/test-model replied"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_c7af5434fe14498fa8a804703a5ab8ec",
+    "seq": 51,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "quality.review_completed",
+    "timestamp": "2026-12-05T16:32:13.439Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "approved": false
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_769cd165ab764ce8b15eae8201d5b64e",
+    "seq": 52,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.completed",
+    "timestamp": "2026-12-05T16:32:13.439Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": "completed",
+    "data": {
+     "name": "Quality Agent",
+     "node": {
+      "id": "agent_quality",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Quality Agent",
+      "type": "agent",
+      "description": "Reviews the draft for relevance, support, citations and gaps.",
+      "status": "completed",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing"
+       ],
+       "upstream_chars": 172,
+       "revision_requested": false
+      },
+      "output": {
+       "result": "Rejected. Too thin.\nRecommended corrections:\n- Say more.",
+       "structured_data": {
+        "approved": false,
+        "addresses_request": false,
+        "unsupported_claims": [],
+        "citation_issues": [],
+        "missing_information": [],
+        "corrections": [
+         "Say more."
+        ],
+        "summary": "Too thin."
+       },
+       "source_references": [
+        {
+         "id": 1,
+         "title": "Source title 1",
+         "url": "https://example1.org/article-1",
+         "domain": "example1.org",
+         "snippet": "Evidence sentence number 1 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        },
+        {
+         "id": 2,
+         "title": "Source title 2",
+         "url": "https://example2.org/article-2",
+         "domain": "example2.org",
+         "snippet": "Evidence sentence number 2 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        }
+       ],
+       "models": [
+        "gemini/test-model"
+       ],
+       "calls_without_usage": 0
+      },
+      "started_at": "2026-12-05T16:32:13.390Z",
+      "completed_at": "2026-12-05T16:32:13.439Z",
+      "duration_ms": 49.23,
+      "error": null,
+      "usage": {
+       "input_tokens": 10,
+       "output_tokens": 5,
+       "total_tokens": 15,
+       "source": "provider"
+      },
+      "agent_id": "quality",
+      "depends_on": [
+       "agent_writing"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_94ddc3d9d1f64669ae7245c31fe36cdb",
+    "seq": 53,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.439Z",
+    "node_id": "agent_quality",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 27,
+      "timestamp": "2026-12-05T16:32:13.439Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_quality",
+      "level": "INFO",
+      "message": "Quality Agent completed in 49.23 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_e5842421bef54bf2812911c56e6f5c18",
+    "seq": 54,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "orchestration.plan_created",
+    "timestamp": "2026-12-05T16:32:13.440Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "nodes": [
+      {
+       "id": "query_input",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Query Input",
+       "type": "input",
+       "description": "Validates the request.",
+       "status": "completed",
+       "input": {
+        "query_chars": 22,
+        "prompt_source": null
+       },
+       "output": {
+        "valid": true
+       },
+       "started_at": "2026-12-05T16:32:13.011Z",
+       "completed_at": "2026-12-05T16:32:13.011Z",
+       "duration_ms": 0.31,
+       "error": null,
+       "usage": null,
+       "agent_id": null,
+       "depends_on": [],
+       "attempts": 0
+      },
+      {
+       "id": "input_privacy",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Input Privacy Check",
+       "type": "privacy",
+       "description": "Scans the query locally before anything leaves the backend.",
+       "status": "completed",
+       "input": {
+        "user_messages": 1
+       },
+       "output": {
+        "decision": "allow",
+        "categories": {},
+        "approved_query": "Compare HTTP and HTTPS"
+       },
+       "started_at": "2026-12-05T16:32:13.011Z",
+       "completed_at": "2026-12-05T16:32:13.128Z",
+       "duration_ms": 116.72,
+       "error": null,
+       "usage": null,
+       "agent_id": null,
+       "depends_on": [],
+       "attempts": 0
+      },
+      {
+       "id": "agent_routing",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Query Routing",
+       "type": "routing",
+       "description": "Decides which specialist agents this query needs and how they depend on each other.",
+       "status": "completed",
+       "input": {
+        "query_chars": 22
+       },
+       "output": {
+        "selected_agents": [
+         "search",
+         "research",
+         "analysis",
+         "writing",
+         "quality"
+        ],
+        "needs_web_search": true,
+        "needs_deep_research": true,
+        "needs_analysis": true,
+        "analysis_uses_retrieved_information": false,
+        "reasoning": "Scripted decision.",
+        "task_category": "general",
+        "source": "model",
+        "fallback_reason": null
+       },
+       "started_at": "2026-12-05T16:32:13.128Z",
+       "completed_at": "2026-12-05T16:32:13.211Z",
+       "duration_ms": 83.06,
+       "error": null,
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 15,
+        "source": "provider"
+       },
+       "agent_id": null,
+       "depends_on": [],
+       "attempts": 0
+      },
+      {
+       "id": "agent_search",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Search Agent",
+       "type": "agent",
+       "description": "Searches the web and returns validated, de-duplicated sources.",
+       "status": "completed",
+       "input": {
+        "query": "Compare HTTP and HTTPS",
+        "upstream_agents": [],
+        "upstream_chars": 0,
+        "revision_requested": false
+       },
+       "output": {
+        "result": "[1] Source title 1 (example1.org)\n[2] Source title 2 (example2.org)",
+        "structured_data": {
+         "results_returned": 2,
+         "sources_used": 2,
+         "search_depth": "basic",
+         "search_latency_ms": 42
+        },
+        "source_references": [
+         {
+          "id": 1,
+          "title": "Source title 1",
+          "url": "https://example1.org/article-1",
+          "domain": "example1.org",
+          "snippet": "Evidence sentence number 1 about the topic.",
+          "published_date": null,
+          "retrieved_at": "2026-10-12T12:00:00+00:00",
+          "flags": []
+         },
+         {
+          "id": 2,
+          "title": "Source title 2",
+          "url": "https://example2.org/article-2",
+          "domain": "example2.org",
+          "snippet": "Evidence sentence number 2 about the topic.",
+          "published_date": null,
+          "retrieved_at": "2026-10-12T12:00:00+00:00",
+          "flags": []
+         }
+        ],
+        "provider": "tavily",
+        "models": [],
+        "calls_without_usage": 0
+       },
+       "started_at": "2026-12-05T16:32:13.213Z",
+       "completed_at": "2026-12-05T16:32:13.328Z",
+       "duration_ms": 114.77,
+       "error": null,
+       "usage": null,
+       "agent_id": "search",
+       "depends_on": [
+        "agent_routing"
+       ],
+       "attempts": 1
+      },
+      {
+       "id": "agent_research",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Research Agent",
+       "type": "agent",
+       "description": "Analyses the retrieved sources into cited findings, conflicts and gaps.",
+       "status": "completed",
+       "input": {
+        "query": "Compare HTTP and HTTPS",
+        "upstream_agents": [
+         "search"
+        ],
+        "upstream_chars": 67,
+        "revision_requested": false
+       },
+       "output": {
+        "result": "RESEARCH-SUMMARY\nFindings:\n- RESEARCH-FINDING [1]",
+        "structured_data": {
+         "summary": "RESEARCH-SUMMARY",
+         "findings": [
+          {
+           "source_ids": [
+            1
+           ],
+           "statement": "RESEARCH-FINDING"
+          }
+         ],
+         "conflicts": [],
+         "gaps": []
+        },
+        "source_references": [
+         {
+          "id": 1,
+          "title": "Source title 1",
+          "url": "https://example1.org/article-1",
+          "domain": "example1.org",
+          "snippet": "Evidence sentence number 1 about the topic.",
+          "published_date": null,
+          "retrieved_at": "2026-10-12T12:00:00+00:00",
+          "flags": []
+         },
+         {
+          "id": 2,
+          "title": "Source title 2",
+          "url": "https://example2.org/article-2",
+          "domain": "example2.org",
+          "snippet": "Evidence sentence number 2 about the topic.",
+          "published_date": null,
+          "retrieved_at": "2026-10-12T12:00:00+00:00",
+          "flags": []
+         }
+        ],
+        "invalid_source_ids_removed": 1,
+        "models": [
+         "gemini/test-model"
+        ],
+        "calls_without_usage": 0
+       },
+       "started_at": "2026-12-05T16:32:13.329Z",
+       "completed_at": "2026-12-05T16:32:13.361Z",
+       "duration_ms": 32.88,
+       "error": null,
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 15,
+        "source": "provider"
+       },
+       "agent_id": "research",
+       "depends_on": [
+        "agent_search"
+       ],
+       "attempts": 1
+      },
+      {
+       "id": "agent_analysis",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Analysis Agent",
+       "type": "agent",
+       "description": "Analyses requirements, compares alternatives and reasons about them.",
+       "status": "completed",
+       "input": {
+        "query": "Compare HTTP and HTTPS",
+        "upstream_agents": [],
+        "upstream_chars": 0,
+        "revision_requested": false
+       },
+       "output": {
+        "result": "ANALYSIS-SUMMARY\nAnalysis:\n- ANALYSIS-POINT",
+        "structured_data": {
+         "summary": "ANALYSIS-SUMMARY",
+         "requirements": [],
+         "points": [
+          "ANALYSIS-POINT"
+         ],
+         "recommendation": null,
+         "limitations": []
+        },
+        "source_references": [],
+        "models": [
+         "gemini/test-model"
+        ],
+        "calls_without_usage": 0
+       },
+       "started_at": "2026-12-05T16:32:13.214Z",
+       "completed_at": "2026-12-05T16:32:13.298Z",
+       "duration_ms": 84.46,
+       "error": null,
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 15,
+        "source": "provider"
+       },
+       "agent_id": "analysis",
+       "depends_on": [
+        "agent_routing"
+       ],
+       "attempts": 1
+      },
+      {
+       "id": "agent_writing",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Writing Agent",
+       "type": "agent",
+       "description": "Writes the response from the query and upstream results.",
+       "status": "completed",
+       "input": {
+        "query": "Compare HTTP and HTTPS",
+        "upstream_agents": [
+         "search",
+         "research",
+         "analysis"
+        ],
+        "upstream_chars": 159,
+        "revision_requested": false
+       },
+       "output": {
+        "result": "Draft one [1]",
+        "structured_data": {
+         "characters": 13,
+         "response_privacy": {
+          "status": "clean",
+          "policy": "policy",
+          "findings_count": 0,
+          "categories": {},
+          "redacted": false,
+          "redacted_spans": 0
+         }
+        },
+        "source_references": [
+         {
+          "id": 1,
+          "title": "Source title 1",
+          "url": "https://example1.org/article-1",
+          "domain": "example1.org",
+          "snippet": "Evidence sentence number 1 about the topic.",
+          "published_date": null,
+          "retrieved_at": "2026-10-12T12:00:00+00:00",
+          "flags": []
+         },
+         {
+          "id": 2,
+          "title": "Source title 2",
+          "url": "https://example2.org/article-2",
+          "domain": "example2.org",
+          "snippet": "Evidence sentence number 2 about the topic.",
+          "published_date": null,
+          "retrieved_at": "2026-10-12T12:00:00+00:00",
+          "flags": []
+         }
+        ],
+        "models": [
+         "gemini/test-model"
+        ],
+        "calls_without_usage": 0
+       },
+       "started_at": "2026-12-05T16:32:13.363Z",
+       "completed_at": "2026-12-05T16:32:13.389Z",
+       "duration_ms": 26.21,
+       "error": null,
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 15,
+        "source": "provider"
+       },
+       "agent_id": "writing",
+       "depends_on": [
+        "agent_research",
+        "agent_analysis"
+       ],
+       "attempts": 1
+      },
+      {
+       "id": "agent_quality",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Quality Agent",
+       "type": "agent",
+       "description": "Reviews the draft for relevance, support, citations and gaps.",
+       "status": "completed",
+       "input": {
+        "query": "Compare HTTP and HTTPS",
+        "upstream_agents": [
+         "search",
+         "research",
+         "analysis",
+         "writing"
+        ],
+        "upstream_chars": 172,
+        "revision_requested": false
+       },
+       "output": {
+        "result": "Rejected. Too thin.\nRecommended corrections:\n- Say more.",
+        "structured_data": {
+         "approved": false,
+         "addresses_request": false,
+         "unsupported_claims": [],
+         "citation_issues": [],
+         "missing_information": [],
+         "corrections": [
+          "Say more."
+         ],
+         "summary": "Too thin."
+        },
+        "source_references": [
+         {
+          "id": 1,
+          "title": "Source title 1",
+          "url": "https://example1.org/article-1",
+          "domain": "example1.org",
+          "snippet": "Evidence sentence number 1 about the topic.",
+          "published_date": null,
+          "retrieved_at": "2026-10-12T12:00:00+00:00",
+          "flags": []
+         },
+         {
+          "id": 2,
+          "title": "Source title 2",
+          "url": "https://example2.org/article-2",
+          "domain": "example2.org",
+          "snippet": "Evidence sentence number 2 about the topic.",
+          "published_date": null,
+          "retrieved_at": "2026-10-12T12:00:00+00:00",
+          "flags": []
+         }
+        ],
+        "models": [
+         "gemini/test-model"
+        ],
+        "calls_without_usage": 0
+       },
+       "started_at": "2026-12-05T16:32:13.390Z",
+       "completed_at": "2026-12-05T16:32:13.439Z",
+       "duration_ms": 49.23,
+       "error": null,
+       "usage": {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 15,
+        "source": "provider"
+       },
+       "agent_id": "quality",
+       "depends_on": [
+        "agent_writing"
+       ],
+       "attempts": 1
+      },
+      {
+       "id": "agent_writing_rev1",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Writing Agent (revision 1)",
+       "type": "agent",
+       "description": "Writes the response from the query and upstream results.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "writing",
+       "depends_on": [
+        "agent_quality"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "agent_quality_rev1",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Quality Agent (revision 1)",
+       "type": "agent",
+       "description": "Reviews the draft for relevance, support, citations and gaps.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": "quality",
+       "depends_on": [
+        "agent_writing_rev1"
+       ],
+       "attempts": 0
+      },
+      {
+       "id": "final_response",
+       "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+       "name": "Final Response",
+       "type": "validation",
+       "description": "Assembles the response and removes citations that match no source.",
+       "status": "pending",
+       "input": null,
+       "output": null,
+       "started_at": null,
+       "completed_at": null,
+       "duration_ms": null,
+       "error": null,
+       "usage": null,
+       "agent_id": null,
+       "depends_on": [
+        "agent_quality_rev1"
+       ],
+       "attempts": 0
+      }
+     ],
+     "edges": [
+      {
+       "id": "query_input->input_privacy",
+       "source": "query_input",
+       "target": "input_privacy",
+       "status": "completed"
+      },
+      {
+       "id": "input_privacy->agent_routing",
+       "source": "input_privacy",
+       "target": "agent_routing",
+       "status": "completed"
+      },
+      {
+       "id": "agent_routing->agent_search",
+       "source": "agent_routing",
+       "target": "agent_search",
+       "status": "completed"
+      },
+      {
+       "id": "agent_search->agent_research",
+       "source": "agent_search",
+       "target": "agent_research",
+       "status": "completed"
+      },
+      {
+       "id": "agent_routing->agent_analysis",
+       "source": "agent_routing",
+       "target": "agent_analysis",
+       "status": "completed"
+      },
+      {
+       "id": "agent_research->agent_writing",
+       "source": "agent_research",
+       "target": "agent_writing",
+       "status": "completed"
+      },
+      {
+       "id": "agent_analysis->agent_writing",
+       "source": "agent_analysis",
+       "target": "agent_writing",
+       "status": "completed"
+      },
+      {
+       "id": "agent_writing->agent_quality",
+       "source": "agent_writing",
+       "target": "agent_quality",
+       "status": "completed"
+      },
+      {
+       "id": "agent_quality->agent_writing_rev1",
+       "source": "agent_quality",
+       "target": "agent_writing_rev1",
+       "status": "pending"
+      },
+      {
+       "id": "agent_writing_rev1->agent_quality_rev1",
+       "source": "agent_writing_rev1",
+       "target": "agent_quality_rev1",
+       "status": "pending"
+      },
+      {
+       "id": "agent_quality_rev1->final_response",
+       "source": "agent_quality_rev1",
+       "target": "final_response",
+       "status": "pending"
+      }
+     ],
+     "orchestration": {
+      "routing": {
+       "selected_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing",
+        "quality"
+       ],
+       "needs_web_search": true,
+       "needs_deep_research": true,
+       "needs_analysis": true,
+       "analysis_uses_retrieved_information": false,
+       "reasoning": "Scripted decision.",
+       "task_category": "general",
+       "source": "model",
+       "fallback_reason": null
+      },
+      "selected_agents": [
+       "search",
+       "research",
+       "analysis",
+       "writing",
+       "quality"
+      ],
+      "plan": [
+       {
+        "node_id": "agent_search",
+        "agent_id": "search",
+        "depends_on": [],
+        "optional_depends_on": []
+       },
+       {
+        "node_id": "agent_research",
+        "agent_id": "research",
+        "depends_on": [
+         "agent_search"
+        ],
+        "optional_depends_on": []
+       },
+       {
+        "node_id": "agent_analysis",
+        "agent_id": "analysis",
+        "depends_on": [],
+        "optional_depends_on": []
+       },
+       {
+        "node_id": "agent_writing",
+        "agent_id": "writing",
+        "depends_on": [
+         "agent_research"
+        ],
+        "optional_depends_on": [
+         "agent_analysis"
+        ]
+       },
+       {
+        "node_id": "agent_quality",
+        "agent_id": "quality",
+        "depends_on": [
+         "agent_writing"
+        ],
+        "optional_depends_on": []
+       },
+       {
+        "node_id": "agent_writing_rev1",
+        "agent_id": "writing",
+        "depends_on": [
+         "agent_research",
+         "agent_quality"
+        ],
+        "optional_depends_on": [
+         "agent_analysis"
+        ]
+       },
+       {
+        "node_id": "agent_quality_rev1",
+        "agent_id": "quality",
+        "depends_on": [
+         "agent_writing_rev1"
+        ],
+        "optional_depends_on": []
+       }
+      ],
+      "max_concurrency": 3,
+      "max_revisions": 1,
+      "revisions": 1
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_53dd6a5a45d248a78c9c7dda68233368",
+    "seq": 55,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "node.log",
+    "timestamp": "2026-12-05T16:32:13.441Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 28,
+      "timestamp": "2026-12-05T16:32:13.441Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": null,
+      "level": "WARNING",
+      "message": "Quality rejected the draft; starting revision 1"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_e7241767510e49dea0a3b8ce3695eda2",
+    "seq": 56,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.queued",
+    "timestamp": "2026-12-05T16:32:13.441Z",
+    "node_id": "agent_writing_rev1",
+    "agent_id": "writing",
+    "status": "queued",
+    "data": {
+     "name": "Writing Agent (revision 1)",
+     "node": {
+      "id": "agent_writing_rev1",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Writing Agent (revision 1)",
+      "type": "agent",
+      "description": "Writes the response from the query and upstream results.",
+      "status": "queued",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "writing",
+      "depends_on": [
+       "agent_quality"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_1843a6d1aa1d4536b517e33af2d1d3e6",
+    "seq": 57,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.started",
+    "timestamp": "2026-12-05T16:32:13.441Z",
+    "node_id": "agent_writing_rev1",
+    "agent_id": "writing",
+    "status": "running",
+    "data": {
+     "name": "Writing Agent (revision 1)",
+     "node": {
+      "id": "agent_writing_rev1",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Writing Agent (revision 1)",
+      "type": "agent",
+      "description": "Writes the response from the query and upstream results.",
+      "status": "running",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing",
+        "quality"
+       ],
+       "upstream_chars": 228,
+       "revision_requested": true
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.441Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "writing",
+      "depends_on": [
+       "agent_quality"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": "agent_writing_rev1",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_31131aa602594dc49f938c7257f923ca",
+    "seq": 58,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.441Z",
+    "node_id": "agent_writing_rev1",
+    "agent_id": "writing",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 29,
+      "timestamp": "2026-12-05T16:32:13.441Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_writing_rev1",
+      "level": "INFO",
+      "message": "Writing Agent (revision 1) started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_2d541db07f7c4c008be66080b310933c",
+    "seq": 59,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.442Z",
+    "node_id": "agent_writing_rev1",
+    "agent_id": "writing",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 30,
+      "timestamp": "2026-12-05T16:32:13.442Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_writing_rev1",
+      "level": "INFO",
+      "message": "Calling gemini/test-model"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_c677c33f3a434de398d429da82e67b39",
+    "seq": 60,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.442Z",
+    "node_id": "agent_writing_rev1",
+    "agent_id": "writing",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 31,
+      "timestamp": "2026-12-05T16:32:13.442Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_writing_rev1",
+      "level": "INFO",
+      "message": "gemini/test-model replied"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_9fab17f4858d421089cd43444fa7074e",
+    "seq": 61,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.completed",
+    "timestamp": "2026-12-05T16:32:13.472Z",
+    "node_id": "agent_writing_rev1",
+    "agent_id": "writing",
+    "status": "completed",
+    "data": {
+     "name": "Writing Agent (revision 1)",
+     "node": {
+      "id": "agent_writing_rev1",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Writing Agent (revision 1)",
+      "type": "agent",
+      "description": "Writes the response from the query and upstream results.",
+      "status": "completed",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing",
+        "quality"
+       ],
+       "upstream_chars": 228,
+       "revision_requested": true
+      },
+      "output": {
+       "result": "Draft two [1]",
+       "structured_data": {
+        "characters": 13,
+        "response_privacy": {
+         "status": "clean",
+         "policy": "policy",
+         "findings_count": 0,
+         "categories": {},
+         "redacted": false,
+         "redacted_spans": 0
+        }
+       },
+       "source_references": [
+        {
+         "id": 1,
+         "title": "Source title 1",
+         "url": "https://example1.org/article-1",
+         "domain": "example1.org",
+         "snippet": "Evidence sentence number 1 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        },
+        {
+         "id": 2,
+         "title": "Source title 2",
+         "url": "https://example2.org/article-2",
+         "domain": "example2.org",
+         "snippet": "Evidence sentence number 2 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        }
+       ],
+       "models": [
+        "gemini/test-model"
+       ],
+       "calls_without_usage": 0
+      },
+      "started_at": "2026-12-05T16:32:13.441Z",
+      "completed_at": "2026-12-05T16:32:13.472Z",
+      "duration_ms": 30.45,
+      "error": null,
+      "usage": {
+       "input_tokens": 10,
+       "output_tokens": 5,
+       "total_tokens": 15,
+       "source": "provider"
+      },
+      "agent_id": "writing",
+      "depends_on": [
+       "agent_quality"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_a72628a77af6450f85d44a310e30fc68",
+    "seq": 62,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.472Z",
+    "node_id": "agent_writing_rev1",
+    "agent_id": "writing",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 32,
+      "timestamp": "2026-12-05T16:32:13.472Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_writing_rev1",
+      "level": "INFO",
+      "message": "Writing Agent (revision 1) completed in 30.45 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_3e29853fcf8b4403965aec4d81b2a005",
+    "seq": 63,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.queued",
+    "timestamp": "2026-12-05T16:32:13.472Z",
+    "node_id": "agent_quality_rev1",
+    "agent_id": "quality",
+    "status": "queued",
+    "data": {
+     "name": "Quality Agent (revision 1)",
+     "node": {
+      "id": "agent_quality_rev1",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Quality Agent (revision 1)",
+      "type": "agent",
+      "description": "Reviews the draft for relevance, support, citations and gaps.",
+      "status": "queued",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "quality",
+      "depends_on": [
+       "agent_writing_rev1"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_34b7a52d1e4c48d39e4883c1502aeaa5",
+    "seq": 64,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.started",
+    "timestamp": "2026-12-05T16:32:13.473Z",
+    "node_id": "agent_quality_rev1",
+    "agent_id": "quality",
+    "status": "running",
+    "data": {
+     "name": "Quality Agent (revision 1)",
+     "node": {
+      "id": "agent_quality_rev1",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Quality Agent (revision 1)",
+      "type": "agent",
+      "description": "Reviews the draft for relevance, support, citations and gaps.",
+      "status": "running",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing",
+        "quality"
+       ],
+       "upstream_chars": 228,
+       "revision_requested": false
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.473Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": "quality",
+      "depends_on": [
+       "agent_writing_rev1"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": "agent_quality_rev1",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_7cdd0c62fce7476cb2600b8968be5a7e",
+    "seq": 65,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.473Z",
+    "node_id": "agent_quality_rev1",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 33,
+      "timestamp": "2026-12-05T16:32:13.473Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_quality_rev1",
+      "level": "INFO",
+      "message": "Quality Agent (revision 1) started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_dd430599799b469bbc0d8ab0921bbbc7",
+    "seq": 66,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "quality.review_started",
+    "timestamp": "2026-12-05T16:32:13.473Z",
+    "node_id": "agent_quality_rev1",
+    "agent_id": "quality",
+    "status": null,
+    "data": {}
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_8239780919ab4db98837a0713ee57a76",
+    "seq": 67,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.473Z",
+    "node_id": "agent_quality_rev1",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 34,
+      "timestamp": "2026-12-05T16:32:13.473Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_quality_rev1",
+      "level": "INFO",
+      "message": "Calling gemini/test-model"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_4902e1bc3ede4c9ebc03c21378222062",
+    "seq": 68,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.475Z",
+    "node_id": "agent_quality_rev1",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 35,
+      "timestamp": "2026-12-05T16:32:13.475Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_quality_rev1",
+      "level": "INFO",
+      "message": "gemini/test-model replied"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_b7838b5ea79d43229cd93de8fb590372",
+    "seq": 69,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "quality.review_completed",
+    "timestamp": "2026-12-05T16:32:13.509Z",
+    "node_id": "agent_quality_rev1",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "approved": true
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_ae716ad5891d4c52a00f3d84ea9ce567",
+    "seq": 70,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.completed",
+    "timestamp": "2026-12-05T16:32:13.510Z",
+    "node_id": "agent_quality_rev1",
+    "agent_id": "quality",
+    "status": "completed",
+    "data": {
+     "name": "Quality Agent (revision 1)",
+     "node": {
+      "id": "agent_quality_rev1",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Quality Agent (revision 1)",
+      "type": "agent",
+      "description": "Reviews the draft for relevance, support, citations and gaps.",
+      "status": "completed",
+      "input": {
+       "query": "Compare HTTP and HTTPS",
+       "upstream_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing",
+        "quality"
+       ],
+       "upstream_chars": 228,
+       "revision_requested": false
+      },
+      "output": {
+       "result": "Approved. Fine.",
+       "structured_data": {
+        "approved": true,
+        "addresses_request": true,
+        "unsupported_claims": [],
+        "citation_issues": [],
+        "missing_information": [],
+        "corrections": [],
+        "summary": "Fine."
+       },
+       "source_references": [
+        {
+         "id": 1,
+         "title": "Source title 1",
+         "url": "https://example1.org/article-1",
+         "domain": "example1.org",
+         "snippet": "Evidence sentence number 1 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        },
+        {
+         "id": 2,
+         "title": "Source title 2",
+         "url": "https://example2.org/article-2",
+         "domain": "example2.org",
+         "snippet": "Evidence sentence number 2 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": []
+        }
+       ],
+       "models": [
+        "gemini/test-model"
+       ],
+       "calls_without_usage": 0
+      },
+      "started_at": "2026-12-05T16:32:13.473Z",
+      "completed_at": "2026-12-05T16:32:13.509Z",
+      "duration_ms": 36.76,
+      "error": null,
+      "usage": {
+       "input_tokens": 10,
+       "output_tokens": 5,
+       "total_tokens": 15,
+       "source": "provider"
+      },
+      "agent_id": "quality",
+      "depends_on": [
+       "agent_writing_rev1"
+      ],
+      "attempts": 1
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_867995eae2494273bbdeb350b65ad768",
+    "seq": 71,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "agent.log",
+    "timestamp": "2026-12-05T16:32:13.510Z",
+    "node_id": "agent_quality_rev1",
+    "agent_id": "quality",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 36,
+      "timestamp": "2026-12-05T16:32:13.510Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "agent_quality_rev1",
+      "level": "INFO",
+      "message": "Quality Agent (revision 1) completed in 36.76 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_69149a975ca949b8b7ad6ce0268dfcf4",
+    "seq": 72,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "node.started",
+    "timestamp": "2026-12-05T16:32:13.510Z",
+    "node_id": "final_response",
+    "agent_id": null,
+    "status": "running",
+    "data": {
+     "name": "Final Response",
+     "node": {
+      "id": "final_response",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Final Response",
+      "type": "validation",
+      "description": "Assembles the response and removes citations that match no source.",
+      "status": "running",
+      "input": {
+       "draft_chars": 13,
+       "source_count": 2
+      },
+      "output": null,
+      "started_at": "2026-12-05T16:32:13.510Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [
+       "agent_quality_rev1"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": "final_response",
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_dee874cd435e4bfe92cc241bced3c240",
+    "seq": 73,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "node.log",
+    "timestamp": "2026-12-05T16:32:13.510Z",
+    "node_id": "final_response",
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 37,
+      "timestamp": "2026-12-05T16:32:13.510Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "final_response",
+      "level": "INFO",
+      "message": "Final Response started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_7f40f867acae47b69c1a4ccd249ddf0c",
+    "seq": 74,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "node.completed",
+    "timestamp": "2026-12-05T16:32:13.511Z",
+    "node_id": "final_response",
+    "agent_id": null,
+    "status": "completed",
+    "data": {
+     "name": "Final Response",
+     "node": {
+      "id": "final_response",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "name": "Final Response",
+      "type": "validation",
+      "description": "Assembles the response and removes citations that match no source.",
+      "status": "completed",
+      "input": {
+       "draft_chars": 13,
+       "source_count": 2
+      },
+      "output": {
+       "reply": "Draft two [1]",
+       "quality_status": "approved",
+       "citations": {
+        "cited_source_ids": [
+         1
+        ],
+        "invalid_citations_removed": 0,
+        "unverified_links_removed": 0,
+        "evidence_status": "cited"
+       }
+      },
+      "started_at": "2026-12-05T16:32:13.510Z",
+      "completed_at": "2026-12-05T16:32:13.511Z",
+      "duration_ms": 0.4,
+      "error": null,
+      "usage": null,
+      "agent_id": null,
+      "depends_on": [
+       "agent_quality_rev1"
+      ],
+      "attempts": 0
+     },
+     "current_node_id": null,
+     "query": "Compare HTTP and HTTPS"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_57f68221009b466b88bc42c41931f25d",
+    "seq": 75,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "node.log",
+    "timestamp": "2026-12-05T16:32:13.511Z",
+    "node_id": "final_response",
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 38,
+      "timestamp": "2026-12-05T16:32:13.511Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": "final_response",
+      "level": "INFO",
+      "message": "Final Response completed in 0.4 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_f06c2cfc9e4e4837b40855da679b89b4",
+    "seq": 76,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "node.log",
+    "timestamp": "2026-12-05T16:32:13.511Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 39,
+      "timestamp": "2026-12-05T16:32:13.511Z",
+      "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+      "node_id": null,
+      "level": "INFO",
+      "message": "Execution completed"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_d0797d983d4c43238de178d098da493b",
+    "seq": 77,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "orchestration.completed",
+    "timestamp": "2026-12-05T16:32:13.511Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": null,
+    "data": {
+     "status": "completed"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_291be6ba55ed4051a4ccb142eef5b84c",
+    "seq": 78,
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "event_type": "execution.completed",
+    "timestamp": "2026-12-05T16:32:13.511Z",
+    "node_id": null,
+    "agent_id": null,
+    "status": "completed",
+    "data": {
+     "execution": {
+      "query": "Compare HTTP and HTTPS",
+      "status": "completed",
+      "started_at": "2026-12-05T16:32:13.007Z",
+      "completed_at": "2026-12-05T16:32:13.511Z",
+      "duration_ms": 504.55,
+      "current_node_id": null,
+      "error": null,
+      "usage": {
+       "input_tokens": 70,
+       "output_tokens": 35,
+       "total_tokens": 105,
+       "source": "provider"
+      },
+      "result": {
+       "response": "Draft two [1]",
+       "selected_agents": [
+        "search",
+        "research",
+        "analysis",
+        "writing",
+        "quality"
+       ],
+       "routing": {
+        "selected_agents": [
+         "search",
+         "research",
+         "analysis",
+         "writing",
+         "quality"
+        ],
+        "needs_web_search": true,
+        "needs_deep_research": true,
+        "needs_analysis": true,
+        "analysis_uses_retrieved_information": false,
+        "reasoning": "Scripted decision.",
+        "task_category": "general",
+        "source": "model",
+        "fallback_reason": null
+       },
+       "quality": {
+        "status": "approved",
+        "approved": true,
+        "revisions": 1,
+        "review": {
+         "approved": true,
+         "addresses_request": true,
+         "unsupported_claims": [],
+         "citation_issues": [],
+         "missing_information": [],
+         "corrections": [],
+         "summary": "Fine."
+        }
+       },
+       "sources": [
+        {
+         "id": 1,
+         "title": "Source title 1",
+         "url": "https://example1.org/article-1",
+         "domain": "example1.org",
+         "snippet": "Evidence sentence number 1 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": [],
+         "cited": true
+        },
+        {
+         "id": 2,
+         "title": "Source title 2",
+         "url": "https://example2.org/article-2",
+         "domain": "example2.org",
+         "snippet": "Evidence sentence number 2 about the topic.",
+         "published_date": null,
+         "retrieved_at": "2026-10-12T12:00:00+00:00",
+         "flags": [],
+         "cited": false
+        }
+       ],
+       "citations": {
+        "cited_source_ids": [
+         1
+        ],
+        "invalid_citations_removed": 0,
+        "unverified_links_removed": 0,
+        "evidence_status": "cited"
+       },
+       "degraded": false,
+       "failed_agents": [],
+       "usage": {
+        "input_tokens": 70,
+        "output_tokens": 35,
+        "total_tokens": 105,
+        "source": "provider"
+       },
+       "calls_without_usage": 0,
+       "models": [
+        "gemini/test-model"
+       ],
+       "privacy": {
+        "checked": true,
+        "decision": "allow",
+        "categories": {}
+       },
+       "response_privacy": {
+        "status": "clean",
+        "policy": "policy",
+        "findings_count": 0,
+        "categories": {},
+        "redacted": false,
+        "redacted_spans": 0
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "final": {
+  "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+  "workflow": "agents",
+  "query": "Compare HTTP and HTTPS",
+  "status": "completed",
+  "created_at": "2026-12-05T16:32:13.006Z",
+  "started_at": "2026-12-05T16:32:13.007Z",
+  "completed_at": "2026-12-05T16:32:13.511Z",
+  "duration_ms": 504.55,
+  "nodes": [
+   {
+    "id": "query_input",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Query Input",
+    "type": "input",
+    "description": "Validates the request.",
+    "status": "completed",
+    "input": {
+     "query_chars": 22,
+     "prompt_source": null
+    },
+    "output": {
+     "valid": true
+    },
+    "started_at": "2026-12-05T16:32:13.011Z",
+    "completed_at": "2026-12-05T16:32:13.011Z",
+    "duration_ms": 0.31,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   },
+   {
+    "id": "input_privacy",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Input Privacy Check",
+    "type": "privacy",
+    "description": "Scans the query locally before anything leaves the backend.",
+    "status": "completed",
+    "input": {
+     "user_messages": 1
+    },
+    "output": {
+     "decision": "allow",
+     "categories": {},
+     "approved_query": "Compare HTTP and HTTPS"
+    },
+    "started_at": "2026-12-05T16:32:13.011Z",
+    "completed_at": "2026-12-05T16:32:13.128Z",
+    "duration_ms": 116.72,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   },
+   {
+    "id": "agent_routing",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Query Routing",
+    "type": "routing",
+    "description": "Decides which specialist agents this query needs and how they depend on each other.",
+    "status": "completed",
+    "input": {
+     "query_chars": 22
+    },
+    "output": {
+     "selected_agents": [
+      "search",
+      "research",
+      "analysis",
+      "writing",
+      "quality"
+     ],
+     "needs_web_search": true,
+     "needs_deep_research": true,
+     "needs_analysis": true,
+     "analysis_uses_retrieved_information": false,
+     "reasoning": "Scripted decision.",
+     "task_category": "general",
+     "source": "model",
+     "fallback_reason": null
+    },
+    "started_at": "2026-12-05T16:32:13.128Z",
+    "completed_at": "2026-12-05T16:32:13.211Z",
+    "duration_ms": 83.06,
+    "error": null,
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 5,
+     "total_tokens": 15,
+     "source": "provider"
+    },
+    "agent_id": null,
+    "depends_on": [],
+    "attempts": 0
+   },
+   {
+    "id": "agent_search",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Search Agent",
+    "type": "agent",
+    "description": "Searches the web and returns validated, de-duplicated sources.",
+    "status": "completed",
+    "input": {
+     "query": "Compare HTTP and HTTPS",
+     "upstream_agents": [],
+     "upstream_chars": 0,
+     "revision_requested": false
+    },
+    "output": {
+     "result": "[1] Source title 1 (example1.org)\n[2] Source title 2 (example2.org)",
+     "structured_data": {
+      "results_returned": 2,
+      "sources_used": 2,
+      "search_depth": "basic",
+      "search_latency_ms": 42
+     },
+     "source_references": [
+      {
+       "id": 1,
+       "title": "Source title 1",
+       "url": "https://example1.org/article-1",
+       "domain": "example1.org",
+       "snippet": "Evidence sentence number 1 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      },
+      {
+       "id": 2,
+       "title": "Source title 2",
+       "url": "https://example2.org/article-2",
+       "domain": "example2.org",
+       "snippet": "Evidence sentence number 2 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      }
+     ],
+     "provider": "tavily",
+     "models": [],
+     "calls_without_usage": 0
+    },
+    "started_at": "2026-12-05T16:32:13.213Z",
+    "completed_at": "2026-12-05T16:32:13.328Z",
+    "duration_ms": 114.77,
+    "error": null,
+    "usage": null,
+    "agent_id": "search",
+    "depends_on": [
+     "agent_routing"
+    ],
+    "attempts": 1
+   },
+   {
+    "id": "agent_research",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Research Agent",
+    "type": "agent",
+    "description": "Analyses the retrieved sources into cited findings, conflicts and gaps.",
+    "status": "completed",
+    "input": {
+     "query": "Compare HTTP and HTTPS",
+     "upstream_agents": [
+      "search"
+     ],
+     "upstream_chars": 67,
+     "revision_requested": false
+    },
+    "output": {
+     "result": "RESEARCH-SUMMARY\nFindings:\n- RESEARCH-FINDING [1]",
+     "structured_data": {
+      "summary": "RESEARCH-SUMMARY",
+      "findings": [
+       {
+        "source_ids": [
+         1
+        ],
+        "statement": "RESEARCH-FINDING"
+       }
+      ],
+      "conflicts": [],
+      "gaps": []
+     },
+     "source_references": [
+      {
+       "id": 1,
+       "title": "Source title 1",
+       "url": "https://example1.org/article-1",
+       "domain": "example1.org",
+       "snippet": "Evidence sentence number 1 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      },
+      {
+       "id": 2,
+       "title": "Source title 2",
+       "url": "https://example2.org/article-2",
+       "domain": "example2.org",
+       "snippet": "Evidence sentence number 2 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      }
+     ],
+     "invalid_source_ids_removed": 1,
+     "models": [
+      "gemini/test-model"
+     ],
+     "calls_without_usage": 0
+    },
+    "started_at": "2026-12-05T16:32:13.329Z",
+    "completed_at": "2026-12-05T16:32:13.361Z",
+    "duration_ms": 32.88,
+    "error": null,
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 5,
+     "total_tokens": 15,
+     "source": "provider"
+    },
+    "agent_id": "research",
+    "depends_on": [
+     "agent_search"
+    ],
+    "attempts": 1
+   },
+   {
+    "id": "agent_analysis",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Analysis Agent",
+    "type": "agent",
+    "description": "Analyses requirements, compares alternatives and reasons about them.",
+    "status": "completed",
+    "input": {
+     "query": "Compare HTTP and HTTPS",
+     "upstream_agents": [],
+     "upstream_chars": 0,
+     "revision_requested": false
+    },
+    "output": {
+     "result": "ANALYSIS-SUMMARY\nAnalysis:\n- ANALYSIS-POINT",
+     "structured_data": {
+      "summary": "ANALYSIS-SUMMARY",
+      "requirements": [],
+      "points": [
+       "ANALYSIS-POINT"
+      ],
+      "recommendation": null,
+      "limitations": []
+     },
+     "source_references": [],
+     "models": [
+      "gemini/test-model"
+     ],
+     "calls_without_usage": 0
+    },
+    "started_at": "2026-12-05T16:32:13.214Z",
+    "completed_at": "2026-12-05T16:32:13.298Z",
+    "duration_ms": 84.46,
+    "error": null,
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 5,
+     "total_tokens": 15,
+     "source": "provider"
+    },
+    "agent_id": "analysis",
+    "depends_on": [
+     "agent_routing"
+    ],
+    "attempts": 1
+   },
+   {
+    "id": "agent_writing",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Writing Agent",
+    "type": "agent",
+    "description": "Writes the response from the query and upstream results.",
+    "status": "completed",
+    "input": {
+     "query": "Compare HTTP and HTTPS",
+     "upstream_agents": [
+      "search",
+      "research",
+      "analysis"
+     ],
+     "upstream_chars": 159,
+     "revision_requested": false
+    },
+    "output": {
+     "result": "Draft one [1]",
+     "structured_data": {
+      "characters": 13,
+      "response_privacy": {
+       "status": "clean",
+       "policy": "policy",
+       "findings_count": 0,
+       "categories": {},
+       "redacted": false,
+       "redacted_spans": 0
+      }
+     },
+     "source_references": [
+      {
+       "id": 1,
+       "title": "Source title 1",
+       "url": "https://example1.org/article-1",
+       "domain": "example1.org",
+       "snippet": "Evidence sentence number 1 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      },
+      {
+       "id": 2,
+       "title": "Source title 2",
+       "url": "https://example2.org/article-2",
+       "domain": "example2.org",
+       "snippet": "Evidence sentence number 2 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      }
+     ],
+     "models": [
+      "gemini/test-model"
+     ],
+     "calls_without_usage": 0
+    },
+    "started_at": "2026-12-05T16:32:13.363Z",
+    "completed_at": "2026-12-05T16:32:13.389Z",
+    "duration_ms": 26.21,
+    "error": null,
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 5,
+     "total_tokens": 15,
+     "source": "provider"
+    },
+    "agent_id": "writing",
+    "depends_on": [
+     "agent_research",
+     "agent_analysis"
+    ],
+    "attempts": 1
+   },
+   {
+    "id": "agent_quality",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Quality Agent",
+    "type": "agent",
+    "description": "Reviews the draft for relevance, support, citations and gaps.",
+    "status": "completed",
+    "input": {
+     "query": "Compare HTTP and HTTPS",
+     "upstream_agents": [
+      "search",
+      "research",
+      "analysis",
+      "writing"
+     ],
+     "upstream_chars": 172,
+     "revision_requested": false
+    },
+    "output": {
+     "result": "Rejected. Too thin.\nRecommended corrections:\n- Say more.",
+     "structured_data": {
+      "approved": false,
+      "addresses_request": false,
+      "unsupported_claims": [],
+      "citation_issues": [],
+      "missing_information": [],
+      "corrections": [
+       "Say more."
+      ],
+      "summary": "Too thin."
+     },
+     "source_references": [
+      {
+       "id": 1,
+       "title": "Source title 1",
+       "url": "https://example1.org/article-1",
+       "domain": "example1.org",
+       "snippet": "Evidence sentence number 1 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      },
+      {
+       "id": 2,
+       "title": "Source title 2",
+       "url": "https://example2.org/article-2",
+       "domain": "example2.org",
+       "snippet": "Evidence sentence number 2 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      }
+     ],
+     "models": [
+      "gemini/test-model"
+     ],
+     "calls_without_usage": 0
+    },
+    "started_at": "2026-12-05T16:32:13.390Z",
+    "completed_at": "2026-12-05T16:32:13.439Z",
+    "duration_ms": 49.23,
+    "error": null,
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 5,
+     "total_tokens": 15,
+     "source": "provider"
+    },
+    "agent_id": "quality",
+    "depends_on": [
+     "agent_writing"
+    ],
+    "attempts": 1
+   },
+   {
+    "id": "agent_writing_rev1",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Writing Agent (revision 1)",
+    "type": "agent",
+    "description": "Writes the response from the query and upstream results.",
+    "status": "completed",
+    "input": {
+     "query": "Compare HTTP and HTTPS",
+     "upstream_agents": [
+      "search",
+      "research",
+      "analysis",
+      "writing",
+      "quality"
+     ],
+     "upstream_chars": 228,
+     "revision_requested": true
+    },
+    "output": {
+     "result": "Draft two [1]",
+     "structured_data": {
+      "characters": 13,
+      "response_privacy": {
+       "status": "clean",
+       "policy": "policy",
+       "findings_count": 0,
+       "categories": {},
+       "redacted": false,
+       "redacted_spans": 0
+      }
+     },
+     "source_references": [
+      {
+       "id": 1,
+       "title": "Source title 1",
+       "url": "https://example1.org/article-1",
+       "domain": "example1.org",
+       "snippet": "Evidence sentence number 1 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      },
+      {
+       "id": 2,
+       "title": "Source title 2",
+       "url": "https://example2.org/article-2",
+       "domain": "example2.org",
+       "snippet": "Evidence sentence number 2 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      }
+     ],
+     "models": [
+      "gemini/test-model"
+     ],
+     "calls_without_usage": 0
+    },
+    "started_at": "2026-12-05T16:32:13.441Z",
+    "completed_at": "2026-12-05T16:32:13.472Z",
+    "duration_ms": 30.45,
+    "error": null,
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 5,
+     "total_tokens": 15,
+     "source": "provider"
+    },
+    "agent_id": "writing",
+    "depends_on": [
+     "agent_quality"
+    ],
+    "attempts": 1
+   },
+   {
+    "id": "agent_quality_rev1",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Quality Agent (revision 1)",
+    "type": "agent",
+    "description": "Reviews the draft for relevance, support, citations and gaps.",
+    "status": "completed",
+    "input": {
+     "query": "Compare HTTP and HTTPS",
+     "upstream_agents": [
+      "search",
+      "research",
+      "analysis",
+      "writing",
+      "quality"
+     ],
+     "upstream_chars": 228,
+     "revision_requested": false
+    },
+    "output": {
+     "result": "Approved. Fine.",
+     "structured_data": {
+      "approved": true,
+      "addresses_request": true,
+      "unsupported_claims": [],
+      "citation_issues": [],
+      "missing_information": [],
+      "corrections": [],
+      "summary": "Fine."
+     },
+     "source_references": [
+      {
+       "id": 1,
+       "title": "Source title 1",
+       "url": "https://example1.org/article-1",
+       "domain": "example1.org",
+       "snippet": "Evidence sentence number 1 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      },
+      {
+       "id": 2,
+       "title": "Source title 2",
+       "url": "https://example2.org/article-2",
+       "domain": "example2.org",
+       "snippet": "Evidence sentence number 2 about the topic.",
+       "published_date": null,
+       "retrieved_at": "2026-10-12T12:00:00+00:00",
+       "flags": []
+      }
+     ],
+     "models": [
+      "gemini/test-model"
+     ],
+     "calls_without_usage": 0
+    },
+    "started_at": "2026-12-05T16:32:13.473Z",
+    "completed_at": "2026-12-05T16:32:13.509Z",
+    "duration_ms": 36.76,
+    "error": null,
+    "usage": {
+     "input_tokens": 10,
+     "output_tokens": 5,
+     "total_tokens": 15,
+     "source": "provider"
+    },
+    "agent_id": "quality",
+    "depends_on": [
+     "agent_writing_rev1"
+    ],
+    "attempts": 1
+   },
+   {
+    "id": "final_response",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "name": "Final Response",
+    "type": "validation",
+    "description": "Assembles the response and removes citations that match no source.",
+    "status": "completed",
+    "input": {
+     "draft_chars": 13,
+     "source_count": 2
+    },
+    "output": {
+     "reply": "Draft two [1]",
+     "quality_status": "approved",
+     "citations": {
+      "cited_source_ids": [
+       1
+      ],
+      "invalid_citations_removed": 0,
+      "unverified_links_removed": 0,
+      "evidence_status": "cited"
+     }
+    },
+    "started_at": "2026-12-05T16:32:13.510Z",
+    "completed_at": "2026-12-05T16:32:13.511Z",
+    "duration_ms": 0.4,
+    "error": null,
+    "usage": null,
+    "agent_id": null,
+    "depends_on": [
+     "agent_quality_rev1"
+    ],
+    "attempts": 0
+   }
+  ],
+  "edges": [
+   {
+    "id": "query_input->input_privacy",
+    "source": "query_input",
+    "target": "input_privacy",
+    "status": "completed"
+   },
+   {
+    "id": "input_privacy->agent_routing",
+    "source": "input_privacy",
+    "target": "agent_routing",
+    "status": "completed"
+   },
+   {
+    "id": "agent_routing->agent_search",
+    "source": "agent_routing",
+    "target": "agent_search",
+    "status": "completed"
+   },
+   {
+    "id": "agent_search->agent_research",
+    "source": "agent_search",
+    "target": "agent_research",
+    "status": "completed"
+   },
+   {
+    "id": "agent_routing->agent_analysis",
+    "source": "agent_routing",
+    "target": "agent_analysis",
+    "status": "completed"
+   },
+   {
+    "id": "agent_research->agent_writing",
+    "source": "agent_research",
+    "target": "agent_writing",
+    "status": "completed"
+   },
+   {
+    "id": "agent_analysis->agent_writing",
+    "source": "agent_analysis",
+    "target": "agent_writing",
+    "status": "completed"
+   },
+   {
+    "id": "agent_writing->agent_quality",
+    "source": "agent_writing",
+    "target": "agent_quality",
+    "status": "completed"
+   },
+   {
+    "id": "agent_quality->agent_writing_rev1",
+    "source": "agent_quality",
+    "target": "agent_writing_rev1",
+    "status": "completed"
+   },
+   {
+    "id": "agent_writing_rev1->agent_quality_rev1",
+    "source": "agent_writing_rev1",
+    "target": "agent_quality_rev1",
+    "status": "completed"
+   },
+   {
+    "id": "agent_quality_rev1->final_response",
+    "source": "agent_quality_rev1",
+    "target": "final_response",
+    "status": "completed"
+   }
+  ],
+  "current_node_id": null,
+  "error": null,
+  "usage": {
+   "input_tokens": 70,
+   "output_tokens": 35,
+   "total_tokens": 105,
+   "source": "provider"
+  },
+  "result": {
+   "response": "Draft two [1]",
+   "selected_agents": [
+    "search",
+    "research",
+    "analysis",
+    "writing",
+    "quality"
+   ],
+   "routing": {
+    "selected_agents": [
+     "search",
+     "research",
+     "analysis",
+     "writing",
+     "quality"
+    ],
+    "needs_web_search": true,
+    "needs_deep_research": true,
+    "needs_analysis": true,
+    "analysis_uses_retrieved_information": false,
+    "reasoning": "Scripted decision.",
+    "task_category": "general",
+    "source": "model",
+    "fallback_reason": null
+   },
+   "quality": {
+    "status": "approved",
+    "approved": true,
+    "revisions": 1,
+    "review": {
+     "approved": true,
+     "addresses_request": true,
+     "unsupported_claims": [],
+     "citation_issues": [],
+     "missing_information": [],
+     "corrections": [],
+     "summary": "Fine."
+    }
+   },
+   "sources": [
+    {
+     "id": 1,
+     "title": "Source title 1",
+     "url": "https://example1.org/article-1",
+     "domain": "example1.org",
+     "snippet": "Evidence sentence number 1 about the topic.",
+     "published_date": null,
+     "retrieved_at": "2026-10-12T12:00:00+00:00",
+     "flags": [],
+     "cited": true
+    },
+    {
+     "id": 2,
+     "title": "Source title 2",
+     "url": "https://example2.org/article-2",
+     "domain": "example2.org",
+     "snippet": "Evidence sentence number 2 about the topic.",
+     "published_date": null,
+     "retrieved_at": "2026-10-12T12:00:00+00:00",
+     "flags": [],
+     "cited": false
+    }
+   ],
+   "citations": {
+    "cited_source_ids": [
+     1
+    ],
+    "invalid_citations_removed": 0,
+    "unverified_links_removed": 0,
+    "evidence_status": "cited"
+   },
+   "degraded": false,
+   "failed_agents": [],
+   "usage": {
+    "input_tokens": 70,
+    "output_tokens": 35,
+    "total_tokens": 105,
+    "source": "provider"
+   },
+   "calls_without_usage": 0,
+   "models": [
+    "gemini/test-model"
+   ],
+   "privacy": {
+    "checked": true,
+    "decision": "allow",
+    "categories": {}
+   },
+   "response_privacy": {
+    "status": "clean",
+    "policy": "policy",
+    "findings_count": 0,
+    "categories": {},
+    "redacted": false,
+    "redacted_spans": 0
+   }
+  },
+  "logs": [
+   {
+    "id": 1,
+    "timestamp": "2026-12-05T16:32:13.007Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": null,
+    "level": "INFO",
+    "message": "Execution started"
+   },
+   {
+    "id": 2,
+    "timestamp": "2026-12-05T16:32:13.011Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "query_input",
+    "level": "INFO",
+    "message": "Query Input started"
+   },
+   {
+    "id": 3,
+    "timestamp": "2026-12-05T16:32:13.011Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "query_input",
+    "level": "INFO",
+    "message": "Query Input completed in 0.31 ms"
+   },
+   {
+    "id": 4,
+    "timestamp": "2026-12-05T16:32:13.011Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "input_privacy",
+    "level": "INFO",
+    "message": "Input Privacy Check started"
+   },
+   {
+    "id": 5,
+    "timestamp": "2026-12-05T16:32:13.128Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "input_privacy",
+    "level": "INFO",
+    "message": "Input Privacy Check completed in 116.72 ms"
+   },
+   {
+    "id": 6,
+    "timestamp": "2026-12-05T16:32:13.128Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_routing",
+    "level": "INFO",
+    "message": "Query Routing started"
+   },
+   {
+    "id": 7,
+    "timestamp": "2026-12-05T16:32:13.129Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_routing",
+    "level": "INFO",
+    "message": "Calling gemini/test-model"
+   },
+   {
+    "id": 8,
+    "timestamp": "2026-12-05T16:32:13.160Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_routing",
+    "level": "INFO",
+    "message": "gemini/test-model replied"
+   },
+   {
+    "id": 9,
+    "timestamp": "2026-12-05T16:32:13.212Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_routing",
+    "level": "INFO",
+    "message": "Query Routing completed in 83.06 ms"
+   },
+   {
+    "id": 10,
+    "timestamp": "2026-12-05T16:32:13.213Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_search",
+    "level": "INFO",
+    "message": "Search Agent started"
+   },
+   {
+    "id": 11,
+    "timestamp": "2026-12-05T16:32:13.214Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_analysis",
+    "level": "INFO",
+    "message": "Analysis Agent started"
+   },
+   {
+    "id": 12,
+    "timestamp": "2026-12-05T16:32:13.216Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_analysis",
+    "level": "INFO",
+    "message": "Calling gemini/test-model"
+   },
+   {
+    "id": 13,
+    "timestamp": "2026-12-05T16:32:13.219Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_analysis",
+    "level": "INFO",
+    "message": "gemini/test-model replied"
+   },
+   {
+    "id": 14,
+    "timestamp": "2026-12-05T16:32:13.299Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_analysis",
+    "level": "INFO",
+    "message": "Analysis Agent completed in 84.46 ms"
+   },
+   {
+    "id": 15,
+    "timestamp": "2026-12-05T16:32:13.328Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_search",
+    "level": "INFO",
+    "message": "Search Agent completed in 114.77 ms"
+   },
+   {
+    "id": 16,
+    "timestamp": "2026-12-05T16:32:13.329Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_research",
+    "level": "INFO",
+    "message": "Research Agent started"
+   },
+   {
+    "id": 17,
+    "timestamp": "2026-12-05T16:32:13.329Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_research",
+    "level": "INFO",
+    "message": "Calling gemini/test-model"
+   },
+   {
+    "id": 18,
+    "timestamp": "2026-12-05T16:32:13.330Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_research",
+    "level": "INFO",
+    "message": "gemini/test-model replied"
+   },
+   {
+    "id": 19,
+    "timestamp": "2026-12-05T16:32:13.362Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_research",
+    "level": "INFO",
+    "message": "Research Agent completed in 32.88 ms"
+   },
+   {
+    "id": 20,
+    "timestamp": "2026-12-05T16:32:13.363Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_writing",
+    "level": "INFO",
+    "message": "Writing Agent started"
+   },
+   {
+    "id": 21,
+    "timestamp": "2026-12-05T16:32:13.363Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_writing",
+    "level": "INFO",
+    "message": "Calling gemini/test-model"
+   },
+   {
+    "id": 22,
+    "timestamp": "2026-12-05T16:32:13.364Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_writing",
+    "level": "INFO",
+    "message": "gemini/test-model replied"
+   },
+   {
+    "id": 23,
+    "timestamp": "2026-12-05T16:32:13.389Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_writing",
+    "level": "INFO",
+    "message": "Writing Agent completed in 26.21 ms"
+   },
+   {
+    "id": 24,
+    "timestamp": "2026-12-05T16:32:13.390Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_quality",
+    "level": "INFO",
+    "message": "Quality Agent started"
+   },
+   {
+    "id": 25,
+    "timestamp": "2026-12-05T16:32:13.390Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_quality",
+    "level": "INFO",
+    "message": "Calling gemini/test-model"
+   },
+   {
+    "id": 26,
+    "timestamp": "2026-12-05T16:32:13.391Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_quality",
+    "level": "INFO",
+    "message": "gemini/test-model replied"
+   },
+   {
+    "id": 27,
+    "timestamp": "2026-12-05T16:32:13.439Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_quality",
+    "level": "INFO",
+    "message": "Quality Agent completed in 49.23 ms"
+   },
+   {
+    "id": 28,
+    "timestamp": "2026-12-05T16:32:13.441Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": null,
+    "level": "WARNING",
+    "message": "Quality rejected the draft; starting revision 1"
+   },
+   {
+    "id": 29,
+    "timestamp": "2026-12-05T16:32:13.441Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_writing_rev1",
+    "level": "INFO",
+    "message": "Writing Agent (revision 1) started"
+   },
+   {
+    "id": 30,
+    "timestamp": "2026-12-05T16:32:13.442Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_writing_rev1",
+    "level": "INFO",
+    "message": "Calling gemini/test-model"
+   },
+   {
+    "id": 31,
+    "timestamp": "2026-12-05T16:32:13.442Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_writing_rev1",
+    "level": "INFO",
+    "message": "gemini/test-model replied"
+   },
+   {
+    "id": 32,
+    "timestamp": "2026-12-05T16:32:13.472Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_writing_rev1",
+    "level": "INFO",
+    "message": "Writing Agent (revision 1) completed in 30.45 ms"
+   },
+   {
+    "id": 33,
+    "timestamp": "2026-12-05T16:32:13.473Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_quality_rev1",
+    "level": "INFO",
+    "message": "Quality Agent (revision 1) started"
+   },
+   {
+    "id": 34,
+    "timestamp": "2026-12-05T16:32:13.473Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_quality_rev1",
+    "level": "INFO",
+    "message": "Calling gemini/test-model"
+   },
+   {
+    "id": 35,
+    "timestamp": "2026-12-05T16:32:13.475Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_quality_rev1",
+    "level": "INFO",
+    "message": "gemini/test-model replied"
+   },
+   {
+    "id": 36,
+    "timestamp": "2026-12-05T16:32:13.510Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "agent_quality_rev1",
+    "level": "INFO",
+    "message": "Quality Agent (revision 1) completed in 36.76 ms"
+   },
+   {
+    "id": 37,
+    "timestamp": "2026-12-05T16:32:13.510Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "final_response",
+    "level": "INFO",
+    "message": "Final Response started"
+   },
+   {
+    "id": 38,
+    "timestamp": "2026-12-05T16:32:13.511Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": "final_response",
+    "level": "INFO",
+    "message": "Final Response completed in 0.4 ms"
+   },
+   {
+    "id": 39,
+    "timestamp": "2026-12-05T16:32:13.511Z",
+    "execution_id": "exec_3b6d8ce62e1d42058cf9af4e62f1ff7e",
+    "node_id": null,
+    "level": "INFO",
+    "message": "Execution completed"
+   }
+  ],
+  "unavailable_stages": [],
+  "orchestration": {
+   "routing": {
+    "selected_agents": [
+     "search",
+     "research",
+     "analysis",
+     "writing",
+     "quality"
+    ],
+    "needs_web_search": true,
+    "needs_deep_research": true,
+    "needs_analysis": true,
+    "analysis_uses_retrieved_information": false,
+    "reasoning": "Scripted decision.",
+    "task_category": "general",
+    "source": "model",
+    "fallback_reason": null
+   },
+   "selected_agents": [
+    "search",
+    "research",
+    "analysis",
+    "writing",
+    "quality"
+   ],
+   "plan": [
+    {
+     "node_id": "agent_search",
+     "agent_id": "search",
+     "depends_on": [],
+     "optional_depends_on": []
+    },
+    {
+     "node_id": "agent_research",
+     "agent_id": "research",
+     "depends_on": [
+      "agent_search"
+     ],
+     "optional_depends_on": []
+    },
+    {
+     "node_id": "agent_analysis",
+     "agent_id": "analysis",
+     "depends_on": [],
+     "optional_depends_on": []
+    },
+    {
+     "node_id": "agent_writing",
+     "agent_id": "writing",
+     "depends_on": [
+      "agent_research"
+     ],
+     "optional_depends_on": [
+      "agent_analysis"
+     ]
+    },
+    {
+     "node_id": "agent_quality",
+     "agent_id": "quality",
+     "depends_on": [
+      "agent_writing"
+     ],
+     "optional_depends_on": []
+    },
+    {
+     "node_id": "agent_writing_rev1",
+     "agent_id": "writing",
+     "depends_on": [
+      "agent_research",
+      "agent_quality"
+     ],
+     "optional_depends_on": [
+      "agent_analysis"
+     ]
+    },
+    {
+     "node_id": "agent_quality_rev1",
+     "agent_id": "quality",
+     "depends_on": [
+      "agent_writing_rev1"
+     ],
+     "optional_depends_on": []
+    }
+   ],
+   "max_concurrency": 3,
+   "max_revisions": 1,
+   "revisions": 1
+  },
+  "last_seq": 78
+ }
+}

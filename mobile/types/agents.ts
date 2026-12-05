@@ -1,0 +1,71 @@
+// Multi-agent requests and results. AgentsRequest mirrors backend/app/schemas/agents.py; AgentRunResult is the
+// `result` of a completed execution with workflow 'agents' (see backend/app/agents/orchestrator.py).
+import type { PromptSource, ResponsePrivacy, RoutingPolicy, Usage } from '@/types/chat';
+
+export type AgentId = 'search' | 'research' | 'analysis' | 'writing' | 'quality';
+
+export interface AgentsRequest {
+  query: string;
+  history?: { role: 'user' | 'assistant'; content: string }[];
+  conversation_id?: string;
+  privacy_ack: boolean;
+  prompt_source?: PromptSource;
+  routing_policy?: RoutingPolicy;
+  model?: string;
+  search_depth?: 'basic' | 'advanced';
+  max_sources?: number;
+  time_range?: 'day' | 'week' | 'month' | 'year';
+}
+
+export interface RoutingDecision {
+  selected_agents: AgentId[];
+  reasoning: string;
+  task_category?: string;
+  source: 'model' | 'fallback';
+  fallback_reason: string | null;
+}
+
+export interface Orchestration {
+  routing: RoutingDecision;
+  selected_agents: AgentId[];
+  max_concurrency: number;
+  max_revisions: number;
+  revisions: number;
+}
+
+export interface QualityReview {
+  approved: boolean;
+  addresses_request: boolean;
+  unsupported_claims: string[];
+  citation_issues: string[];
+  missing_information: string[];
+  corrections: string[];
+  summary: string;
+}
+
+export interface AgentSource {
+  id: number;
+  title: string;
+  url: string;
+  domain: string;
+  snippet: string | null;
+  published_date: string | null;
+  retrieved_at: string;
+  flags: string[];
+  cited?: boolean;
+}
+
+export interface AgentRunResult {
+  response: string;
+  selected_agents: AgentId[];
+  routing: RoutingDecision;
+  /** 'unverified' = no review exists for the returned draft. */
+  quality: { status: 'approved' | 'rejected' | 'unverified'; approved: boolean; revisions: number; review: QualityReview | null };
+  sources: AgentSource[];
+  degraded: boolean;
+  failed_agents: AgentId[];
+  usage: Usage;
+  calls_without_usage?: number;
+  models: string[];
+  response_privacy: ResponsePrivacy;
+}

@@ -1,7 +1,8 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { AgentRunSummary } from '@/components/execution/AgentRunSummary';
 import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/Button';
 import { ErrorBanner } from '@/components/ErrorBanner';
@@ -11,6 +12,7 @@ import { NodeInspector } from '@/components/execution/NodeInspector';
 import { Screen } from '@/components/Screen';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { useExecution } from '@/hooks/useExecution';
+import { cancelExecution } from '@/services/api';
 import type { Connection } from '@/services/executionFollower';
 import { formatDuration, formatTime, isFinished, progressOf, summaryOf } from '@/services/executionState';
 
@@ -22,10 +24,14 @@ const CONNECTION_TEXT: Record<Connection, string> = {
   closed: '',
 };
 
+const WORKFLOW_TITLE = { chat: 'Chat', research: 'Research', agents: 'Multi-agent' } as const;
+
 export default function ExecutionScreen() {
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { snapshot, connection, error, reload } = useExecution(id);
   const [selected, setSelected] = useState<string | null>(null);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const node = snapshot?.nodes.find((n) => n.id === selected) ?? null;
   const progress = snapshot ? progressOf(snapshot) : null;
   const stale = !!snapshot && !isFinished(snapshot) && (connection === 'offline' || !!error);
@@ -34,7 +40,7 @@ export default function ExecutionScreen() {
     <Screen>
       <AppHeader
         title="Execution graph"
-        subtitle={snapshot ? `${snapshot.workflow === 'chat' ? 'Chat' : 'Research'} workflow` : undefined}
+        subtitle={snapshot ? `${WORKFLOW_TITLE[snapshot.workflow]} workflow` : undefined}
       />
       <ScrollView contentContainerStyle={styles.body}>
         {error ? (
@@ -93,9 +99,31 @@ export default function ExecutionScreen() {
             </View>
 
             {snapshot.error ? <ErrorBanner message={snapshot.error.message} /> : null}
+            {cancelError ? <ErrorBanner message={cancelError} /> : null}
+            {snapshot.workflow === 'agents' && !isFinished(snapshot) ? (
+              <Button
+                label="Cancel execution"
+                variant="danger"
+                onPress={() => {
+                  setCancelError(null);
+                  // The live updates (or the next poll) deliver the cancelled state.
+                  cancelExecution(id).catch((e) => setCancelError(e instanceof Error ? e.message : 'Could not cancel.'));
+                }}
+              />
+            ) : null}
 
-            <ExecutionGraph snapshot={snapshot} onSelect={setSelected} />
+            <ExecutionGraph
+              snapshot={snapshot}
+              onSelect={(nodeId) => {
+                // Agents get a full screen; the other steps keep the sheet.
+                if (snapshot.nodes.find((n) => n.id === nodeId)?.agent_id) {
+                  router.push({ pathname: '/agent-detail', params: { id, nodeId } });
+                } else setSelected(nodeId);
+              }}
+            />
             <Text style={[font.small, styles.hint]}>Tap a step to see its details.</Text>
+
+            {snapshot.workflow === 'agents' ? <AgentRunSummary snapshot={snapshot} /> : null}
 
             {snapshot.unavailable_stages.length ? (
               <View style={styles.card}>

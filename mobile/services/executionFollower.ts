@@ -32,6 +32,7 @@ export const TIMING = {
   silentSocketMs: 40_000, // the server sends a heartbeat every 15 s
   offlineAfterMs: 8000, // no successful contact for this long = tell the user
   maxWaitMs: 180_000, // the server's own limit is EXECUTION_TIMEOUT_SECONDS (150)
+  agentsMaxWaitMs: 330_000, // multi-agent: ORCHESTRATION_TIMEOUT_SECONDS (300)
   reconnectMs: [1000, 2000, 4000, 8000, 10_000],
 };
 
@@ -192,7 +193,7 @@ export function followExecution(
 
   const deadline = setTimeout(
     () => end(new ApiError('The server has not finished this request yet. Open the graph again to check on it.', 'timeout')),
-    TIMING.maxWaitMs,
+    initial?.workflow === 'agents' ? TIMING.agentsMaxWaitMs : TIMING.maxWaitMs,
   );
 
   if (initial && isFinished(initial)) {

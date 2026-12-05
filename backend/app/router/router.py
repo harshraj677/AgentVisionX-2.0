@@ -4,6 +4,7 @@ Everything is deterministic and local. The router never calls a model to make it
 doesn't have (unknown price/latency means "unknown", with a documented fallback to the default model), and only
 ever routes to providers/models that are configured, implemented, allowed for this data, and currently healthy.
 """
+import asyncio
 import logging
 import time
 from dataclasses import dataclass, field
@@ -108,6 +109,8 @@ class ModelRouter:
         self._registry = registry
         self.tracker = tracker or AvailabilityTracker(settings.router_failure_threshold, settings.router_cooldown_seconds)
         self.stats = stats or LatencyStats()
+        # recorder(provider, model, usage or None, outcome): told once about every real provider call.
+        self.recorder: Callable[..., None] = lambda *_: None
 
     # ---- eligibility ---------------------------------------------------------------------------
 
@@ -343,7 +346,11 @@ class ModelRouter:
             t0 = time.perf_counter()
             try:
                 result = await provider.generate(messages, current.model, **extra)
+            except asyncio.CancelledError:  # sent, but no usage will ever arrive for it
+                self.recorder(current.provider, current.model, None, "cancelled")
+                raise
             except ProviderError as exc:
+                self.recorder(current.provider, current.model, None, exc.code)
                 self.tracker.record_failure(current.key, exc.code)
                 notify(current.provider, current.model, exc.code)
                 attempts.append(RoutingAttempt(provider=current.provider, model=current.model, outcome=exc.code))
@@ -359,6 +366,7 @@ class ModelRouter:
                 remaining.remove(nxt)
                 current = nxt
                 continue
+            self.recorder(current.provider, result.model, result.usage, "success")
             notify(current.provider, current.model, "success")
             self.tracker.record_success(current.key)
             self.stats.record(current.key, (time.perf_counter() - t0) * 1000)

@@ -35,6 +35,18 @@ class Principal:
 
 _DEV = Principal(mode="dev_header", owner=None)
 
+# Browsers cannot set headers on a WebSocket. They offer these subprotocols instead: WS_PROTOCOL (which the server
+# echoes back) and "bearer.<token>" (never echoed). A handshake header is not part of the URL, so not in access logs.
+WS_PROTOCOL = "agentvision.v1"
+_WS_BEARER = "bearer."
+
+
+def _websocket_bearer(connection: HTTPConnection) -> str | None:
+    offered = connection.scope.get("subprotocols") if connection.scope["type"] == "websocket" else None
+    if not offered or WS_PROTOCOL not in offered:
+        return None
+    return next((f"Bearer {p[len(_WS_BEARER):]}" for p in offered if p.startswith(_WS_BEARER)), None)
+
 
 def _reject(request: HTTPConnection, code: str) -> AppError:
     # Reason code and request ID only: never the token, the Authorization header or any claim.
@@ -49,7 +61,7 @@ async def authenticate(connection: HTTPConnection) -> Principal:
     """Identity from the Authorization header, for both HTTP requests and WebSocket handshakes."""
     if connection.app.state.settings.auth_mode != "oidc":
         return _DEV
-    header = connection.headers.get("authorization")
+    header = connection.headers.get("authorization") or _websocket_bearer(connection)
     if not header or not header.strip():
         raise _reject(connection, "auth_required")
     scheme, _, token = header.strip().partition(" ")

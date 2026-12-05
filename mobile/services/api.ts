@@ -13,6 +13,7 @@ import type {
 import type { AskDocumentsRequest, AskDocumentsResponse, DocumentInfo } from '@/types/documents';
 import type { ResearchRequest, ResearchResponse } from '@/types/research';
 import type { ExecutionRequest, ExecutionSnapshot } from '@/types/execution';
+import type { AgentRegistryOut, AgentUsageList, UsageBucketSize, UsageExecutions, UsageHistory, UsageSummary } from '@/types/usage';
 
 import { AuthClientError, expireSession, getAccessToken, isAuthEnabled } from './auth';
 import { getApiUrl, isTrustedApiUrl } from './config';
@@ -210,6 +211,29 @@ export function startExecution(body: ExecutionRequest, signal?: AbortSignal): Pr
 export function getExecution(id: string): Promise<ExecutionSnapshot> {
   return request<ExecutionSnapshot>(`/api/executions/${encodeURIComponent(id)}`, { method: 'GET' }, 8000, undefined, validateExecution);
 }
+
+/** Asks the server to stop the work. The returned snapshot is the authority on what had already happened. */
+export function cancelExecution(id: string): Promise<ExecutionSnapshot> {
+  return request<ExecutionSnapshot>(`/api/executions/${encodeURIComponent(id)}/cancel`, { method: 'POST' }, 10000, undefined, validateExecution);
+}
+
+// ---- usage dashboard ----
+
+/** GET with a check that the lists the screen reads are really there. */
+function getUsage<T>(path: string, lists: string[]): Promise<T> {
+  return request<T>(path, { method: 'GET' }, 15000, undefined, (body) => {
+    const b = expectObject(body);
+    if (!lists.every((key) => Array.isArray(b[key]))) throw new TypeError('bad usage response');
+  });
+}
+
+export const getUsageSummary = () => getUsage<UsageSummary>('/api/usage/summary', ['models', 'quota']);
+export const getUsageAgents = () => getUsage<AgentUsageList>('/api/usage/agents', ['agents']);
+export const getAgentRegistry = () => getUsage<AgentRegistryOut>('/api/agents', ['agents']);
+export const getUsageHistory = (bucket: UsageBucketSize, tzOffsetMinutes: number) =>
+  getUsage<UsageHistory>(`/api/usage/history?bucket=${bucket}&tz_offset_minutes=${tzOffsetMinutes}`, ['buckets']);
+export const getUsageExecutions = (limit: number, offset: number) =>
+  getUsage<UsageExecutions>(`/api/usage/executions?limit=${limit}&offset=${offset}`, ['executions']);
 
 export function executionSocketUrl(id: string): string {
   return `${getApiUrl().replace(/^http/i, 'ws')}/api/executions/${encodeURIComponent(id)}/ws`;

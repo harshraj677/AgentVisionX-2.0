@@ -158,6 +158,14 @@ export default function SettingsScreen() {
             <RoutingSettings online={health.status === 'online'} />
           </Card>
 
+          <Text style={styles.section}>AI USAGE &amp; AGENT MANAGEMENT</Text>
+          <Card>
+            <Text style={[font.small, { marginBottom: spacing.md }]}>
+              Token consumption, executions, provider quota information and the five agents.
+            </Text>
+            <Button label="Open usage dashboard" variant="secondary" onPress={() => router.push('/usage')} />
+          </Card>
+
           <Text style={styles.section}>PROMPT OPTIMIZER</Text>
           <Card>
             <View style={styles.switchRow}>

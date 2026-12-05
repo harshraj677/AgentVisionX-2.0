@@ -99,7 +99,18 @@ class Settings(BaseSettings):
     execution_max_stored: int = Field(default=200, ge=1, le=5000)
     execution_max_active: int = Field(default=20, ge=1, le=500)
 
-    cors_origins: str = "http://localhost:8081,http://localhost:19006"
+    # Multi-agent orchestration (Phase 2). The whole run has its own, longer limit than Chat/Research.
+    orchestration_timeout_seconds: float = Field(default=300, gt=0, le=600)
+    agent_timeout_seconds: float = Field(default=90, gt=0, le=300)
+    agent_max_retries: int = Field(default=1, ge=0, le=3)
+    agent_retry_delay_seconds: float = Field(default=1, ge=0, le=10)
+    agent_max_concurrency: int = Field(default=3, ge=1, le=5)
+    agent_max_revisions: int = Field(default=1, ge=0, le=3)
+
+    # Usage dashboard: a local SQLite file holding token counts and statuses (no text). ":memory:" keeps nothing.
+    usage_db_path: str = "data/usage.db"
+
+    cors_origins: str = "http://localhost:8081,http://localhost:19006,http://localhost:3000"
     # Hostnames the API answers to (comma-separated). Empty = any (development). Production must set it (the public hostname).
     allowed_hosts: str = ""
     # In-process fixed-window rate limits per minute. IP limits apply to every route (health probes exempt); the user limit

@@ -3,6 +3,7 @@
 import { ApiError, executionSocketUrl, getExecution, startExecution, tokenForApi } from '@/services/api';
 import { isAuthEnabled, onSignOut } from '@/services/auth';
 import { authedSocket } from '@/services/authSocket';
+import { isFinished } from '@/services/executionState';
 import { followExecution, type FollowState, type Follower, type FollowerDeps, type SocketLike } from '@/services/executionFollower';
 import type { ExecutionRequest, ExecutionSnapshot } from '@/types/execution';
 
@@ -73,7 +74,7 @@ export function trackExecution(id: string, initial?: ExecutionSnapshot): Promise
   const existing = entries.get(id);
   if (existing?.follower) return existing.follower.done;
   const cached = existing?.state.snapshot ?? null;
-  if (cached && !existing?.state.error && (cached.status === 'completed' || cached.status === 'failed')) {
+  if (cached && !existing?.state.error && isFinished(cached)) {
     return Promise.resolve(cached);
   }
   const entry: Entry = { state: { ...IDLE, snapshot: initial ?? cached }, follower: null };
@@ -120,7 +121,7 @@ export async function runExecution<T>(
   } finally {
     options.signal?.removeEventListener('abort', onAbort);
   }
-  if (snapshot.status === 'failed') {
+  if (snapshot.status === 'failed' || snapshot.status === 'cancelled') {
     const e = snapshot.error;
     throw new ApiError(e?.message ?? 'The request failed.', e?.code ?? 'internal_error', e?.status_code, undefined, e?.details);
   }

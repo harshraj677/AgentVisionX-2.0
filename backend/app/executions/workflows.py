@@ -61,4 +61,14 @@ WORKFLOWS: dict[WorkflowName, WorkflowSpec] = {
         ),
         unavailable=(_REASONING,),
     ),
+    # Multi-agent: only these three stages are fixed. Agent nodes and the final step are added once routing decides.
+    "agents": WorkflowSpec(
+        nodes=(
+            NodeSpec("query_input", "Query Input", "input", "Validates the request."),
+            NodeSpec("input_privacy", "Input Privacy Check", "privacy",
+                     "Scans the query locally before anything leaves the backend."),
+            NodeSpec("agent_routing", "Query Routing", "routing",
+                     "Decides which specialist agents this query needs and how they depend on each other."),
+        ),
+    ),
 }
