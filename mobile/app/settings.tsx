@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -21,13 +21,15 @@ import { StatusPill } from '@/components/StatusPill';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { useConversations } from '@/hooks/ConversationsContext';
 import { useHealth } from '@/hooks/useHealth';
-import { DEFAULT_API_URL, getApiUrl, setApiUrl } from '@/services/config';
+import { getAuthState, logout, subscribeAuth } from '@/services/auth';
+import { DEFAULT_API_URL, getApiUrl, isTrustedApiUrl, setApiUrl } from '@/services/config';
 import { connectionFailureTitle, describeDatabase, normalizeApiUrl } from '@/services/validate';
 import { getOptimizerEnabled, setOptimizerEnabled } from '@/services/preferences';
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { health, refresh } = useHealth();
+  const auth = useSyncExternalStore(subscribeAuth, getAuthState, getAuthState);
   const { clearAll, conversations } = useConversations();
   const [url, setUrl] = useState(getApiUrl());
   const [optimizer, setOptimizer] = useState(true);
@@ -135,6 +137,21 @@ export default function SettingsScreen() {
             </View>
             <Button label="Check connection" variant="secondary" onPress={() => void refresh()} loading={health.status === 'checking'} />
           </Card>
+
+          {auth.status === 'signed_in' ? (
+            <>
+              <Text style={styles.section}>ACCOUNT</Text>
+              <Card>
+                <Text style={[font.body, { marginBottom: spacing.sm }]}>Signed in{auth.user?.name ? ` as ${auth.user.name}` : ''}</Text>
+                {!isTrustedApiUrl() ? (
+                  <Text style={[styles.error, { marginTop: 0, marginBottom: spacing.sm }]}>
+                    Your sign-in is only sent to this app's own server. Reset the Backend URL to use it.
+                  </Text>
+                ) : null}
+                <Button label="Sign out" variant="secondary" onPress={() => void logout()} loading={auth.busy} />
+              </Card>
+            </>
+          ) : null}
 
           <Text style={styles.section}>MODEL ROUTING</Text>
           <Card>

@@ -17,6 +17,7 @@ A privacy-aware AI gateway (MVP): a React Native / Expo app talks to a FastAPI b
 - Reliability: the Settings screen separates "backend unreachable" from "backend up but documents database unavailable", validates and normalises the Backend URL, and documents whose indexing job crashed are recovered automatically (see "Stale indexing recovery").
 - Token counts come from Gemini's `usage_metadata`. If missing, the app shows "Unavailable". Nothing is estimated.
 - Voice is clearly marked **Coming soon**. The OpenAI adapter only returns a "not configured / not implemented" error.
+- Execution graph: Chat and Research show a live graph of the real backend steps, with step details and logs. See [docs/EXECUTION_GRAPH.md](docs/EXECUTION_GRAPH.md).
 
 ## Layout
 

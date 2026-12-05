@@ -6,8 +6,10 @@
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.0.21",
+    "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.14",
     "expo-crypto": "~58.0.7",
+    "expo-dev-client": "~58.0.22",
     "expo-document-picker": "~58.0.4",
     "expo-font": "~58.0.11",
     "expo-linking": "~58.0.15",
@@ -16,6 +18,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-auth0": "^6.2.1",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-safe-area-context": "~5.10.1",
     "react-native-screens": "~4.30.0"

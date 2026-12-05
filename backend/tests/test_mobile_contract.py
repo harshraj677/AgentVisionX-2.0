@@ -60,7 +60,7 @@ def enum_of(prop: dict, schemas: dict) -> set[str] | None:
     return None
 
 
-TYPES = ts_interfaces("types/chat.ts", "types/documents.ts", "types/research.ts")
+TYPES = ts_interfaces("types/chat.ts", "types/documents.ts", "types/research.ts", "types/execution.ts")
 
 # mobile interface -> backend schema(s). Metadata is one mobile type for chat/documents/research answers.
 RESPONSES = {
@@ -73,6 +73,12 @@ RESPONSES = {
     "ResearchSource": ["ResearchSource"],
     "ResponseMetadata": ["ChatMetadata", "AskMetadata", "ResearchMetadata"],
     "HealthResponse": ["HealthResponse"],
+    "ExecutionSnapshot": ["ExecutionSnapshot"],
+    "ExecutionNode": ["ExecutionNode"],
+    "ExecutionEdge": ["ExecutionEdge"],
+    "ExecutionLog": ["ExecutionLog"],
+    "ExecutionError": ["ExecutionError"],
+    "UnavailableStage": ["UnavailableStage"],
 }
 REQUESTS = {"AskDocumentsRequest": "AskRequest", "ResearchRequest": "ResearchRequest"}
 
@@ -122,6 +128,23 @@ def test_requests_only_send_known_fields_and_include_every_required_one(schemas,
     assert not unknown, f"{ts_name} sends fields the backend does not define: {sorted(unknown)}"
     missing = set(backend.get("required", [])) - set(TYPES[ts_name])
     assert not missing, f"{ts_name} cannot express required backend fields: {sorted(missing)}"
+
+
+def test_the_recorded_graphs_the_app_is_tested_with_still_match_the_backend():
+    """mobile/tests/fixtures are recordings of real backend traffic; this fails if the pipeline or model has since changed."""
+    import json
+
+    from app.executions.workflows import WORKFLOWS
+    from app.schemas.execution import ExecutionEvent, ExecutionSnapshot
+
+    for name in ("success", "failure"):
+        data = json.loads((MOBILE / f"tests/fixtures/execution-{name}.json").read_text(encoding="utf-8"))
+        final = ExecutionSnapshot.model_validate(data["final"])
+        assert set(data["final"]) == set(ExecutionSnapshot.model_fields)
+        assert [(n.id, n.name, n.description) for n in final.nodes] == [
+            (n.id, n.name, n.description) for n in WORKFLOWS["chat"].nodes]
+        events = [ExecutionEvent.model_validate(m["event"]) for m in data["messages"] if m["type"] == "event"]
+        assert events and events[-1].seq == final.last_seq
 
 
 def test_the_app_never_sends_more_documents_than_the_backend_accepts(schemas):

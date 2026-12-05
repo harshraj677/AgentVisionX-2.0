@@ -15,7 +15,8 @@ test('chat replies that are null, HTML text, arrays or wrongly shaped are reject
   }
 });
 
-test('health requires status ok and a providers object', () => {
+test('health requires status ok and either providers or a version (production replies)', () => {
+  assert.doesNotThrow(() => validateHealth({ status: 'ok', version: '0.7.0' }));
   assert.doesNotThrow(() => validateHealth({ status: 'ok', providers: { gemini: true } }));
   for (const bad of [null, { status: 'ok' }, { status: 'down', providers: {} }, 'ok']) assert.throws(() => validateHealth(bad), TypeError);
 });

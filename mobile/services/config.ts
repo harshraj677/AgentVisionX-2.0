@@ -12,6 +12,13 @@ export const DEFAULT_API_URL = (process.env.EXPO_PUBLIC_API_URL || FALLBACK_URL)
 
 let currentUrl = DEFAULT_API_URL;
 
+/** The access token goes ONLY to the backend this build was made for, over HTTPS (plain HTTP only in development), so
+ *  a mistyped or malicious URL saved in Settings can never receive it. */
+export function isTrustedApiUrl(url: string = currentUrl): boolean {
+  const dev = typeof __DEV__ !== 'undefined' && __DEV__;
+  return url === DEFAULT_API_URL && (url.startsWith('https://') || dev);
+}
+
 export function getApiUrl(): string {
   return currentUrl;
 }

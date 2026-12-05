@@ -16,14 +16,17 @@ import {
 import { AppHeader } from '@/components/AppHeader';
 import { Button } from '@/components/Button';
 import { ErrorBanner } from '@/components/ErrorBanner';
+import { ExecutionProgressCard } from '@/components/execution/ExecutionProgressCard';
 import { ResponsePrivacyNotice } from '@/components/MessageBubble';
 import { Screen } from '@/components/Screen';
 import { UsageDetailsModal } from '@/components/UsageDetailsModal';
 import { categoryList } from '@/constants/privacy';
 import { colors, font, radius, spacing } from '@/constants/theme';
 import { usePromptReview } from '@/hooks/usePromptReview';
-import { ApiError, runResearch } from '@/services/api';
+import { ApiError } from '@/services/api';
+import { runExecution } from '@/services/executionStore';
 import { getRoutingPreference } from '@/services/preferences';
+import { validateResearch } from '@/services/validate';
 import type { PromptSource, ResponseMetadata } from '@/types/chat';
 import type { ResearchResponse, ResearchSource } from '@/types/research';
 
@@ -67,6 +70,7 @@ export default function ResearchScreen() {
   const [result, setResult] = useState<ResearchResponse | null>(null);
   const [failure, setFailure] = useState<{ title: string; message: string } | null>(null);
   const [details, setDetails] = useState<ResponseMetadata | null>(null);
+  const [executionId, setExecutionId] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
@@ -74,12 +78,13 @@ export default function ResearchScreen() {
     setLoading(true);
     setFailure(null);
     setResult(null);
+    setExecutionId(null);
     const controller = new AbortController();
     abort.current = controller;
     try {
       const routing = await getRoutingPreference();
-      const res = await runResearch(
-        {
+      const res = await runExecution<ResearchResponse>(
+        { workflow: 'research', research: {
           question: text,
           search_depth: depth,
           max_sources: count,
@@ -87,8 +92,8 @@ export default function ResearchScreen() {
           prompt_source: source,
           routing_policy: routing.policy,
           model: routing.policy === 'manual' ? routing.model : undefined,
-        },
-        controller.signal,
+        } },
+        { validate: validateResearch, onStarted: setExecutionId, signal: controller.signal },
       );
       setResult(res);
     } catch (e) {
@@ -159,6 +164,8 @@ export default function ResearchScreen() {
               <Text style={font.small}>Searching the web and writing a cited answer… This can take up to a minute.</Text>
             </View>
           ) : null}
+
+          {executionId ? <ExecutionProgressCard key={executionId} executionId={executionId} /> : null}
 
           {failure ? (
             <View style={styles.failure} accessibilityRole="alert">

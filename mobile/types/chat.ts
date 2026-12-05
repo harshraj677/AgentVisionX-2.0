@@ -154,6 +154,8 @@ export interface Message {
   /** Which version of the prompt the user chose to send (user messages only). */
   promptSource?: PromptSource;
   metadata?: ResponseMetadata;
+  /** The execution graph for this message's request. The server keeps it for a limited time only. */
+  executionId?: string;
 }
 
 export interface Conversation {

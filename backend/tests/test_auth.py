@@ -84,6 +84,10 @@ PRIVATE_CALLS = [
     ("POST", "/api/documents/some-id/privacy-decision", {"json": {"decision": "redact"}}),
     ("POST", "/api/documents/some-id/reindex", {}),
     ("DELETE", "/api/documents/some-id", {}),
+    ("POST", "/api/executions", {"json": {"workflow": "chat", "chat": {"messages": [{"role": "user", "content": "hi"}]}}}),
+    ("GET", "/api/executions/{execution_id}", {}),
+    ("GET", "/api/executions/{execution_id}/graph", {}),
+    ("GET", "/api/executions/{execution_id}/logs", {}),
 ]
 
 

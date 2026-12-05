@@ -1,6 +1,6 @@
 #!/bin/sh
 # Encrypted logical backup of the agentvision database with rotation (7 daily + 4 weekly). Run from deploy/ via cron:
-#   17 3 * * *  cd /opt/agentvision/deploy && BACKUP_PASSPHRASE_FILE=/opt/agentvision/.backup-pass ./scripts/backup.sh
+#   17 3 * * *  cd /opt/agentvision/deploy && BACKUP_PASSPHRASE_FILE=/opt/agentvision/.backup-pass sh scripts/backup.sh
 # Dumps hold document text and embeddings: they are encrypted (AES-256, openssl) before touching disk.
 set -eu
 DIR="${BACKUP_DIR:-/opt/agentvision/backups}"
@@ -9,9 +9,12 @@ COMPOSE="${COMPOSE:-docker compose --env-file .env.production}"
 mkdir -p "$DIR/daily" "$DIR/weekly"; umask 077
 stamp=$(date -u +%Y%m%d-%H%M%S)
 out="$DIR/daily/agentvision-$stamp.dump.enc"
-$COMPOSE exec -T db pg_dump -U postgres -d agentvision -Fc --no-password \
+# A pipeline reports only the status of openssl, so a failed or cut-off pg_dump leaves a marker file instead.
+{ $COMPOSE exec -T db pg_dump -U postgres -d agentvision -Fc --no-password || : > "$out.failed"; } \
   | openssl enc -aes-256-cbc -pbkdf2 -salt -pass "file:$PASS" -out "$out.partial"
-[ -s "$out.partial" ] || { echo "backup failed: empty output" >&2; rm -f "$out.partial"; exit 1; }
+if [ -e "$out.failed" ] || [ ! -s "$out.partial" ]; then
+  echo "backup failed: pg_dump error or empty output" >&2; rm -f "$out.partial" "$out.failed"; exit 1
+fi
 mv "$out.partial" "$out"
 # Verify: decrypt and check the custom-format magic header.
 [ "$(openssl enc -d -aes-256-cbc -pbkdf2 -pass "file:$PASS" -in "$out" | head -c 5)" = "PGDMP" ] || { echo "backup verification failed" >&2; exit 1; }

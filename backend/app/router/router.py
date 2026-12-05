@@ -7,7 +7,7 @@ ever routes to providers/models that are configured, implemented, allowed for th
 import logging
 import time
 from dataclasses import dataclass, field
-from typing import Sequence
+from typing import Callable, Sequence
 
 from app.core.config import Settings
 from app.providers.base import LLMProvider, ProviderError, ProviderResult
@@ -323,8 +323,12 @@ class ModelRouter:
         return None
 
     async def execute(
-        self, plan: RoutePlan, messages: list[ChatMessage], request_id: str, system: str | None = None
+        self, plan: RoutePlan, messages: list[ChatMessage], request_id: str, system: str | None = None,
+        observer: Callable[[str, str, str], None] | None = None,
     ) -> RouteOutcome:
+        """`observer(provider, model, outcome)` is told "started" before each real provider call, then "success" or
+        the failure code. It only observes."""
+        notify = observer or (lambda *_: None)
         started = time.monotonic()
         remaining = list(plan.ordered)
         current = remaining.pop(0)
@@ -335,11 +339,13 @@ class ModelRouter:
         while True:
             provider = self._registry.get(current.provider)
             assert provider is not None
+            notify(current.provider, current.model, "started")
             t0 = time.perf_counter()
             try:
                 result = await provider.generate(messages, current.model, **extra)
             except ProviderError as exc:
                 self.tracker.record_failure(current.key, exc.code)
+                notify(current.provider, current.model, exc.code)
                 attempts.append(RoutingAttempt(provider=current.provider, model=current.model, outcome=exc.code))
                 nxt = self._next_fallback(plan, current, exc, remaining, used, started)
                 logger.info(
@@ -353,6 +359,7 @@ class ModelRouter:
                 remaining.remove(nxt)
                 current = nxt
                 continue
+            notify(current.provider, current.model, "success")
             self.tracker.record_success(current.key)
             self.stats.record(current.key, (time.perf_counter() - t0) * 1000)
             attempts.append(RoutingAttempt(provider=current.provider, model=current.model, outcome="success"))

@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.executions import ws_router
 from app.api.routes import VERSION, public_router, router
 from app.auth.oidc import OidcVerifier
 from app.core.config import Settings, get_settings
@@ -25,6 +26,7 @@ from app.research.tavily import TavilyClient
 from app.documents.embeddings import GeminiEmbeddingProvider
 from app.documents.store import PostgresDocumentStore
 from app.services.document_service import DocumentService
+from app.services.execution_service import ExecutionService
 from app.services.research_service import ResearchService
 
 
@@ -57,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.documents.embedder.is_configured(), database,
         )
         yield
+        await app.state.executions.shutdown()  # running executions end as "failed", never silently
         close = getattr(app.state.documents.store, "close", None)
         if close is not None:  # release pooled database connections on shutdown
             await asyncio.to_thread(close)
@@ -84,6 +87,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.research = ResearchService(
         settings, privacy, app.state.router, app.state.response_privacy, TavilyClient(settings)
     )
+    app.state.executions = ExecutionService(settings, app.state.chat_service, app.state.research)
 
     if settings.allowed_host_list:
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_host_list)
@@ -149,6 +153,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_error_handlers(app)
     app.include_router(public_router)
     app.include_router(router)
+    app.include_router(ws_router)
     return app
 
 

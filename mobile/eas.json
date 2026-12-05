@@ -1,0 +1,32 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_AUTH0_DOMAIN": "dev-oaztdl8o35nhn7kb.us.auth0.com",
+        "EXPO_PUBLIC_AUTH0_CLIENT_ID": "iL7dBPyXsQ8LVlLcDWcGAvWBgslUd85I",
+        "EXPO_PUBLIC_AUTH0_AUDIENCE": "https://api.agentvisionx.com"
+      }
+    },
+    "preview": {
+      "environment": "preview",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "environment": "production",
+      "autoIncrement": true
+    }
+  }
+}

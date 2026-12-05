@@ -3,6 +3,8 @@
 .env.*
 !.env.example
 
+.backup-pass
+
 # Database dumps contain document text and embeddings - never commit
 *.dump
 backups/

@@ -3,6 +3,11 @@
 # Only Caddy publishes ports (80/443). The database and API are reachable inside the compose network only.
 name: agentvision
 
+# Bounded local logs (the api service ships to CloudWatch instead), so a small disk cannot fill up.
+x-logging: &local-logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
 services:
   db:
     image: pgvector/pgvector:pg17
@@ -21,6 +26,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    logging: *local-logging
     networks: [internal]
 
   # One-shot: applies pending migrations as the schema OWNER role (not the app role, not a superuser).
@@ -31,6 +37,9 @@ services:
       db: {condition: service_healthy}
     environment:
       DATABASE_URL: postgresql://agentvision_owner:${OWNER_DB_PASSWORD}@db:5432/agentvision
+      # Must match what the api uses: the first migration fixes the vector column size.
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
+    logging: *local-logging
     command: ["python", "-m", "app.db.migrate"]
     networks: [internal]
 
@@ -46,6 +55,10 @@ services:
       ENVIRONMENT: production
       AUTH_MODE: oidc
       ALLOWED_HOSTS: ${API_HOST}
+      # env_file also carries the database admin/owner passwords; the API must not hold them.
+      POSTGRES_PASSWORD: ""
+      OWNER_DB_PASSWORD: ""
+      APP_DB_PASSWORD: ""
     logging:
       driver: awslogs
       options:
@@ -57,7 +70,8 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
-    depends_on: [api]
+    depends_on:
+      api: {condition: service_healthy}
     ports: ["80:80", "443:443"]
     environment:
       API_HOST: ${API_HOST:?set API_HOST}
@@ -65,6 +79,12 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *local-logging
     networks: [internal]
 
 volumes:

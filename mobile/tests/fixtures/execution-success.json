@@ -1,0 +1,1048 @@
+{
+ "started": {
+  "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+  "workflow": "chat",
+  "query": null,
+  "status": "running",
+  "created_at": "2026-11-29T05:50:45.700Z",
+  "started_at": "2026-11-29T05:50:45.700Z",
+  "completed_at": null,
+  "duration_ms": null,
+  "nodes": [
+   {
+    "id": "query_input",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "name": "Query Input",
+    "type": "input",
+    "description": "Validates the request and its conversation limits.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null
+   },
+   {
+    "id": "input_privacy",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "name": "Input Privacy Check",
+    "type": "privacy",
+    "description": "Scans user messages and earlier assistant replies locally before anything leaves the backend.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null
+   },
+   {
+    "id": "context_analysis",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "name": "Context Analysis",
+    "type": "routing",
+    "description": "Classifies the task locally and plans which configured model should answer.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null
+   },
+   {
+    "id": "response_generation",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "name": "Response Generation",
+    "type": "generation",
+    "description": "Calls the planned AI model, with a bounded fallback if it fails.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null
+   },
+   {
+    "id": "response_check",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "name": "Response Safety Check",
+    "type": "validation",
+    "description": "Scans the reply locally and applies the response privacy policy. It does not judge answer quality.",
+    "status": "pending",
+    "input": null,
+    "output": null,
+    "started_at": null,
+    "completed_at": null,
+    "duration_ms": null,
+    "error": null,
+    "usage": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "query_input->input_privacy",
+    "source": "query_input",
+    "target": "input_privacy",
+    "status": "pending"
+   },
+   {
+    "id": "input_privacy->context_analysis",
+    "source": "input_privacy",
+    "target": "context_analysis",
+    "status": "pending"
+   },
+   {
+    "id": "context_analysis->response_generation",
+    "source": "context_analysis",
+    "target": "response_generation",
+    "status": "pending"
+   },
+   {
+    "id": "response_generation->response_check",
+    "source": "response_generation",
+    "target": "response_check",
+    "status": "pending"
+   }
+  ],
+  "current_node_id": null,
+  "error": null,
+  "usage": null,
+  "result": null,
+  "logs": [
+   {
+    "id": 1,
+    "timestamp": "2026-11-29T05:50:45.700Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": null,
+    "level": "INFO",
+    "message": "Execution started"
+   }
+  ],
+  "unavailable_stages": [
+   {
+    "name": "Retrieval",
+    "reason": "Chat sends no retrieved data to the model. The Research workflow has a real retrieval step."
+   },
+   {
+    "name": "Reasoning",
+    "reason": "There is no separate reasoning operation. Any model reasoning happens inside the single provider call (Response Generation) and cannot be observed."
+   }
+  ],
+  "last_seq": 2
+ },
+ "messages": [
+  {
+   "type": "snapshot",
+   "snapshot": {
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "workflow": "chat",
+    "query": "What is HTTPS?",
+    "status": "running",
+    "created_at": "2026-11-29T05:50:45.700Z",
+    "started_at": "2026-11-29T05:50:45.700Z",
+    "completed_at": null,
+    "duration_ms": null,
+    "nodes": [
+     {
+      "id": "query_input",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "name": "Query Input",
+      "type": "input",
+      "description": "Validates the request and its conversation limits.",
+      "status": "completed",
+      "input": {
+       "message_count": 1,
+       "latest_message_chars": 14,
+       "routing_policy": null,
+       "prompt_source": null
+      },
+      "output": {
+       "valid": true
+      },
+      "started_at": "2026-11-29T05:50:45.703Z",
+      "completed_at": "2026-11-29T05:50:45.704Z",
+      "duration_ms": 0.99,
+      "error": null,
+      "usage": null
+     },
+     {
+      "id": "input_privacy",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "name": "Input Privacy Check",
+      "type": "privacy",
+      "description": "Scans user messages and earlier assistant replies locally before anything leaves the backend.",
+      "status": "completed",
+      "input": {
+       "user_messages": 1,
+       "assistant_messages": 0
+      },
+      "output": {
+       "decision": "allow",
+       "categories": {},
+       "approved_query": "What is HTTPS?"
+      },
+      "started_at": "2026-11-29T05:50:45.704Z",
+      "completed_at": "2026-11-29T05:50:46.037Z",
+      "duration_ms": 333.4,
+      "error": null,
+      "usage": null
+     },
+     {
+      "id": "context_analysis",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "name": "Context Analysis",
+      "type": "routing",
+      "description": "Classifies the task locally and plans which configured model should answer.",
+      "status": "completed",
+      "input": {
+       "requested_policy": null,
+       "requested_model": null
+      },
+      "output": {
+       "task_type": "unknown",
+       "task_confidence": "low",
+       "signals": [],
+       "routing_policy": "balanced",
+       "routing_reason": "balanced: only one eligible model (test-model)",
+       "planned_model": "gemini/test-model"
+      },
+      "started_at": "2026-11-29T05:50:46.039Z",
+      "completed_at": "2026-11-29T05:50:46.039Z",
+      "duration_ms": 0.34,
+      "error": null,
+      "usage": null
+     },
+     {
+      "id": "response_generation",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "name": "Response Generation",
+      "type": "generation",
+      "description": "Calls the planned AI model, with a bounded fallback if it fails.",
+      "status": "running",
+      "input": {
+       "message_count": 1,
+       "total_chars": 14,
+       "planned_model": "gemini/test-model"
+      },
+      "output": null,
+      "started_at": "2026-11-29T05:50:46.040Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null
+     },
+     {
+      "id": "response_check",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "name": "Response Safety Check",
+      "type": "validation",
+      "description": "Scans the reply locally and applies the response privacy policy. It does not judge answer quality.",
+      "status": "pending",
+      "input": null,
+      "output": null,
+      "started_at": null,
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null
+     }
+    ],
+    "edges": [
+     {
+      "id": "query_input->input_privacy",
+      "source": "query_input",
+      "target": "input_privacy",
+      "status": "completed"
+     },
+     {
+      "id": "input_privacy->context_analysis",
+      "source": "input_privacy",
+      "target": "context_analysis",
+      "status": "completed"
+     },
+     {
+      "id": "context_analysis->response_generation",
+      "source": "context_analysis",
+      "target": "response_generation",
+      "status": "active"
+     },
+     {
+      "id": "response_generation->response_check",
+      "source": "response_generation",
+      "target": "response_check",
+      "status": "pending"
+     }
+    ],
+    "current_node_id": "response_generation",
+    "error": null,
+    "usage": null,
+    "result": null,
+    "logs": [
+     {
+      "id": 1,
+      "timestamp": "2026-11-29T05:50:45.700Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": null,
+      "level": "INFO",
+      "message": "Execution started"
+     },
+     {
+      "id": 2,
+      "timestamp": "2026-11-29T05:50:45.704Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "query_input",
+      "level": "INFO",
+      "message": "Query Input started"
+     },
+     {
+      "id": 3,
+      "timestamp": "2026-11-29T05:50:45.704Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "query_input",
+      "level": "INFO",
+      "message": "Query Input completed in 0.99 ms"
+     },
+     {
+      "id": 4,
+      "timestamp": "2026-11-29T05:50:45.704Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "input_privacy",
+      "level": "INFO",
+      "message": "Input Privacy Check started"
+     },
+     {
+      "id": 5,
+      "timestamp": "2026-11-29T05:50:46.039Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "input_privacy",
+      "level": "INFO",
+      "message": "Input Privacy Check completed in 333.4 ms"
+     },
+     {
+      "id": 6,
+      "timestamp": "2026-11-29T05:50:46.039Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "context_analysis",
+      "level": "INFO",
+      "message": "Context Analysis started"
+     },
+     {
+      "id": 7,
+      "timestamp": "2026-11-29T05:50:46.040Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "context_analysis",
+      "level": "INFO",
+      "message": "Context Analysis completed in 0.34 ms"
+     },
+     {
+      "id": 8,
+      "timestamp": "2026-11-29T05:50:46.040Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "response_generation",
+      "level": "INFO",
+      "message": "Response Generation started"
+     },
+     {
+      "id": 9,
+      "timestamp": "2026-11-29T05:50:46.040Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "response_generation",
+      "level": "INFO",
+      "message": "Calling gemini/test-model"
+     }
+    ],
+    "unavailable_stages": [
+     {
+      "name": "Retrieval",
+      "reason": "Chat sends no retrieved data to the model. The Research workflow has a real retrieval step."
+     },
+     {
+      "name": "Reasoning",
+      "reason": "There is no separate reasoning operation. Any model reasoning happens inside the single provider call (Response Generation) and cannot be observed."
+     }
+    ],
+    "last_seq": 17
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_09d351f9fb7248b8a3a17a9ac4ac17eb",
+    "seq": 18,
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "event_type": "node.log",
+    "timestamp": "2026-11-29T05:50:46.089Z",
+    "node_id": "response_generation",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 10,
+      "timestamp": "2026-11-29T05:50:46.089Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "response_generation",
+      "level": "INFO",
+      "message": "gemini/test-model replied"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_2a761a189daf4766bfe5f0a5196ece0d",
+    "seq": 19,
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "event_type": "node.completed",
+    "timestamp": "2026-11-29T05:50:46.091Z",
+    "node_id": "response_generation",
+    "status": "completed",
+    "data": {
+     "name": "Response Generation",
+     "node": {
+      "id": "response_generation",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "name": "Response Generation",
+      "type": "generation",
+      "description": "Calls the planned AI model, with a bounded fallback if it fails.",
+      "status": "completed",
+      "input": {
+       "message_count": 1,
+       "total_chars": 14,
+       "planned_model": "gemini/test-model"
+      },
+      "output": {
+       "provider": "gemini",
+       "model": "test-model",
+       "latency_ms": 48,
+       "reply_chars": 6,
+       "fallback_used": false,
+       "fallback_reason": null,
+       "attempts": [
+        {
+         "provider": "gemini",
+         "model": "test-model",
+         "outcome": "success"
+        }
+       ]
+      },
+      "started_at": "2026-11-29T05:50:46.040Z",
+      "completed_at": "2026-11-29T05:50:46.089Z",
+      "duration_ms": 49.16,
+      "error": null,
+      "usage": {
+       "input_tokens": 3,
+       "output_tokens": 2,
+       "total_tokens": 5,
+       "source": "provider"
+      }
+     },
+     "current_node_id": null,
+     "query": "What is HTTPS?"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_8bb00c45fafe4077b2ef5d6e5cd99bf1",
+    "seq": 20,
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "event_type": "node.log",
+    "timestamp": "2026-11-29T05:50:46.092Z",
+    "node_id": "response_generation",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 11,
+      "timestamp": "2026-11-29T05:50:46.092Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "response_generation",
+      "level": "INFO",
+      "message": "Response Generation completed in 49.16 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_1b3304a713e94001ba474ef305b97333",
+    "seq": 21,
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "event_type": "node.started",
+    "timestamp": "2026-11-29T05:50:46.092Z",
+    "node_id": "response_check",
+    "status": "running",
+    "data": {
+     "name": "Response Safety Check",
+     "node": {
+      "id": "response_check",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "name": "Response Safety Check",
+      "type": "validation",
+      "description": "Scans the reply locally and applies the response privacy policy. It does not judge answer quality.",
+      "status": "running",
+      "input": {
+       "reply_chars": 6
+      },
+      "output": null,
+      "started_at": "2026-11-29T05:50:46.092Z",
+      "completed_at": null,
+      "duration_ms": null,
+      "error": null,
+      "usage": null
+     },
+     "current_node_id": "response_check",
+     "query": "What is HTTPS?"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_f1a35faabf7c4483840e7d5c14b37576",
+    "seq": 22,
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "event_type": "node.log",
+    "timestamp": "2026-11-29T05:50:46.092Z",
+    "node_id": "response_check",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 12,
+      "timestamp": "2026-11-29T05:50:46.092Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "response_check",
+      "level": "INFO",
+      "message": "Response Safety Check started"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_fbf2d60bb34b40a2bb8bf94d76621fab",
+    "seq": 23,
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "event_type": "node.completed",
+    "timestamp": "2026-11-29T05:50:46.173Z",
+    "node_id": "response_check",
+    "status": "completed",
+    "data": {
+     "name": "Response Safety Check",
+     "node": {
+      "id": "response_check",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "name": "Response Safety Check",
+      "type": "validation",
+      "description": "Scans the reply locally and applies the response privacy policy. It does not judge answer quality.",
+      "status": "completed",
+      "input": {
+       "reply_chars": 6
+      },
+      "output": {
+       "status": "clean",
+       "policy": "policy",
+       "findings_count": 0,
+       "categories": {},
+       "redacted": false,
+       "redacted_spans": 0,
+       "reply": "Hello!"
+      },
+      "started_at": "2026-11-29T05:50:46.092Z",
+      "completed_at": "2026-11-29T05:50:46.173Z",
+      "duration_ms": 81.04,
+      "error": null,
+      "usage": null
+     },
+     "current_node_id": null,
+     "query": "What is HTTPS?"
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_df520df5b470447e84945f91b3eb2102",
+    "seq": 24,
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "event_type": "node.log",
+    "timestamp": "2026-11-29T05:50:46.173Z",
+    "node_id": "response_check",
+    "status": null,
+    "data": {
+     "log": {
+      "id": 13,
+      "timestamp": "2026-11-29T05:50:46.173Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": "response_check",
+      "level": "INFO",
+      "message": "Response Safety Check completed in 81.04 ms"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_85d29eefb66644f7a6783de7a348e567",
+    "seq": 25,
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "event_type": "node.log",
+    "timestamp": "2026-11-29T05:50:46.174Z",
+    "node_id": null,
+    "status": null,
+    "data": {
+     "log": {
+      "id": 14,
+      "timestamp": "2026-11-29T05:50:46.174Z",
+      "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+      "node_id": null,
+      "level": "INFO",
+      "message": "Execution completed"
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "event_id": "evt_dea28ab991994e4382555397b94d051b",
+    "seq": 26,
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "event_type": "execution.completed",
+    "timestamp": "2026-11-29T05:50:46.174Z",
+    "node_id": null,
+    "status": "completed",
+    "data": {
+     "execution": {
+      "query": "What is HTTPS?",
+      "status": "completed",
+      "started_at": "2026-11-29T05:50:45.700Z",
+      "completed_at": "2026-11-29T05:50:46.174Z",
+      "duration_ms": 474.36,
+      "current_node_id": null,
+      "error": null,
+      "usage": {
+       "input_tokens": 3,
+       "output_tokens": 2,
+       "total_tokens": 5,
+       "source": "provider"
+      },
+      "result": {
+       "message": {
+        "role": "assistant",
+        "content": "Hello!"
+       },
+       "metadata": {
+        "request_id": "f23d34172614",
+        "provider": "gemini",
+        "model": "test-model",
+        "latency_ms": 48,
+        "status": "success",
+        "usage": {
+         "input_tokens": 3,
+         "output_tokens": 2,
+         "total_tokens": 5,
+         "source": "provider"
+        },
+        "privacy": {
+         "checked": true,
+         "decision": "allow",
+         "categories": {}
+        },
+        "prompt_source": null,
+        "routing": {
+         "task_type": "unknown",
+         "task_confidence": "low",
+         "routing_policy": "balanced",
+         "selected_provider": "gemini",
+         "selected_model": "test-model",
+         "routing_reason": "balanced: only one eligible model (test-model)",
+         "fallback_used": false,
+         "fallback_reason": null,
+         "attempts": [
+          {
+           "provider": "gemini",
+           "model": "test-model",
+           "outcome": "success"
+          }
+         ]
+        },
+        "response_privacy": {
+         "status": "clean",
+         "policy": "policy",
+         "findings_count": 0,
+         "categories": {},
+         "redacted": false,
+         "redacted_spans": 0
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "final": {
+  "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+  "workflow": "chat",
+  "query": "What is HTTPS?",
+  "status": "completed",
+  "created_at": "2026-11-29T05:50:45.700Z",
+  "started_at": "2026-11-29T05:50:45.700Z",
+  "completed_at": "2026-11-29T05:50:46.174Z",
+  "duration_ms": 474.36,
+  "nodes": [
+   {
+    "id": "query_input",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "name": "Query Input",
+    "type": "input",
+    "description": "Validates the request and its conversation limits.",
+    "status": "completed",
+    "input": {
+     "message_count": 1,
+     "latest_message_chars": 14,
+     "routing_policy": null,
+     "prompt_source": null
+    },
+    "output": {
+     "valid": true
+    },
+    "started_at": "2026-11-29T05:50:45.703Z",
+    "completed_at": "2026-11-29T05:50:45.704Z",
+    "duration_ms": 0.99,
+    "error": null,
+    "usage": null
+   },
+   {
+    "id": "input_privacy",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "name": "Input Privacy Check",
+    "type": "privacy",
+    "description": "Scans user messages and earlier assistant replies locally before anything leaves the backend.",
+    "status": "completed",
+    "input": {
+     "user_messages": 1,
+     "assistant_messages": 0
+    },
+    "output": {
+     "decision": "allow",
+     "categories": {},
+     "approved_query": "What is HTTPS?"
+    },
+    "started_at": "2026-11-29T05:50:45.704Z",
+    "completed_at": "2026-11-29T05:50:46.037Z",
+    "duration_ms": 333.4,
+    "error": null,
+    "usage": null
+   },
+   {
+    "id": "context_analysis",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "name": "Context Analysis",
+    "type": "routing",
+    "description": "Classifies the task locally and plans which configured model should answer.",
+    "status": "completed",
+    "input": {
+     "requested_policy": null,
+     "requested_model": null
+    },
+    "output": {
+     "task_type": "unknown",
+     "task_confidence": "low",
+     "signals": [],
+     "routing_policy": "balanced",
+     "routing_reason": "balanced: only one eligible model (test-model)",
+     "planned_model": "gemini/test-model"
+    },
+    "started_at": "2026-11-29T05:50:46.039Z",
+    "completed_at": "2026-11-29T05:50:46.039Z",
+    "duration_ms": 0.34,
+    "error": null,
+    "usage": null
+   },
+   {
+    "id": "response_generation",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "name": "Response Generation",
+    "type": "generation",
+    "description": "Calls the planned AI model, with a bounded fallback if it fails.",
+    "status": "completed",
+    "input": {
+     "message_count": 1,
+     "total_chars": 14,
+     "planned_model": "gemini/test-model"
+    },
+    "output": {
+     "provider": "gemini",
+     "model": "test-model",
+     "latency_ms": 48,
+     "reply_chars": 6,
+     "fallback_used": false,
+     "fallback_reason": null,
+     "attempts": [
+      {
+       "provider": "gemini",
+       "model": "test-model",
+       "outcome": "success"
+      }
+     ]
+    },
+    "started_at": "2026-11-29T05:50:46.040Z",
+    "completed_at": "2026-11-29T05:50:46.089Z",
+    "duration_ms": 49.16,
+    "error": null,
+    "usage": {
+     "input_tokens": 3,
+     "output_tokens": 2,
+     "total_tokens": 5,
+     "source": "provider"
+    }
+   },
+   {
+    "id": "response_check",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "name": "Response Safety Check",
+    "type": "validation",
+    "description": "Scans the reply locally and applies the response privacy policy. It does not judge answer quality.",
+    "status": "completed",
+    "input": {
+     "reply_chars": 6
+    },
+    "output": {
+     "status": "clean",
+     "policy": "policy",
+     "findings_count": 0,
+     "categories": {},
+     "redacted": false,
+     "redacted_spans": 0,
+     "reply": "Hello!"
+    },
+    "started_at": "2026-11-29T05:50:46.092Z",
+    "completed_at": "2026-11-29T05:50:46.173Z",
+    "duration_ms": 81.04,
+    "error": null,
+    "usage": null
+   }
+  ],
+  "edges": [
+   {
+    "id": "query_input->input_privacy",
+    "source": "query_input",
+    "target": "input_privacy",
+    "status": "completed"
+   },
+   {
+    "id": "input_privacy->context_analysis",
+    "source": "input_privacy",
+    "target": "context_analysis",
+    "status": "completed"
+   },
+   {
+    "id": "context_analysis->response_generation",
+    "source": "context_analysis",
+    "target": "response_generation",
+    "status": "completed"
+   },
+   {
+    "id": "response_generation->response_check",
+    "source": "response_generation",
+    "target": "response_check",
+    "status": "completed"
+   }
+  ],
+  "current_node_id": null,
+  "error": null,
+  "usage": {
+   "input_tokens": 3,
+   "output_tokens": 2,
+   "total_tokens": 5,
+   "source": "provider"
+  },
+  "result": {
+   "message": {
+    "role": "assistant",
+    "content": "Hello!"
+   },
+   "metadata": {
+    "request_id": "f23d34172614",
+    "provider": "gemini",
+    "model": "test-model",
+    "latency_ms": 48,
+    "status": "success",
+    "usage": {
+     "input_tokens": 3,
+     "output_tokens": 2,
+     "total_tokens": 5,
+     "source": "provider"
+    },
+    "privacy": {
+     "checked": true,
+     "decision": "allow",
+     "categories": {}
+    },
+    "prompt_source": null,
+    "routing": {
+     "task_type": "unknown",
+     "task_confidence": "low",
+     "routing_policy": "balanced",
+     "selected_provider": "gemini",
+     "selected_model": "test-model",
+     "routing_reason": "balanced: only one eligible model (test-model)",
+     "fallback_used": false,
+     "fallback_reason": null,
+     "attempts": [
+      {
+       "provider": "gemini",
+       "model": "test-model",
+       "outcome": "success"
+      }
+     ]
+    },
+    "response_privacy": {
+     "status": "clean",
+     "policy": "policy",
+     "findings_count": 0,
+     "categories": {},
+     "redacted": false,
+     "redacted_spans": 0
+    }
+   }
+  },
+  "logs": [
+   {
+    "id": 1,
+    "timestamp": "2026-11-29T05:50:45.700Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": null,
+    "level": "INFO",
+    "message": "Execution started"
+   },
+   {
+    "id": 2,
+    "timestamp": "2026-11-29T05:50:45.704Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "query_input",
+    "level": "INFO",
+    "message": "Query Input started"
+   },
+   {
+    "id": 3,
+    "timestamp": "2026-11-29T05:50:45.704Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "query_input",
+    "level": "INFO",
+    "message": "Query Input completed in 0.99 ms"
+   },
+   {
+    "id": 4,
+    "timestamp": "2026-11-29T05:50:45.704Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "input_privacy",
+    "level": "INFO",
+    "message": "Input Privacy Check started"
+   },
+   {
+    "id": 5,
+    "timestamp": "2026-11-29T05:50:46.039Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "input_privacy",
+    "level": "INFO",
+    "message": "Input Privacy Check completed in 333.4 ms"
+   },
+   {
+    "id": 6,
+    "timestamp": "2026-11-29T05:50:46.039Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "context_analysis",
+    "level": "INFO",
+    "message": "Context Analysis started"
+   },
+   {
+    "id": 7,
+    "timestamp": "2026-11-29T05:50:46.040Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "context_analysis",
+    "level": "INFO",
+    "message": "Context Analysis completed in 0.34 ms"
+   },
+   {
+    "id": 8,
+    "timestamp": "2026-11-29T05:50:46.040Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "response_generation",
+    "level": "INFO",
+    "message": "Response Generation started"
+   },
+   {
+    "id": 9,
+    "timestamp": "2026-11-29T05:50:46.040Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "response_generation",
+    "level": "INFO",
+    "message": "Calling gemini/test-model"
+   },
+   {
+    "id": 10,
+    "timestamp": "2026-11-29T05:50:46.089Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "response_generation",
+    "level": "INFO",
+    "message": "gemini/test-model replied"
+   },
+   {
+    "id": 11,
+    "timestamp": "2026-11-29T05:50:46.092Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "response_generation",
+    "level": "INFO",
+    "message": "Response Generation completed in 49.16 ms"
+   },
+   {
+    "id": 12,
+    "timestamp": "2026-11-29T05:50:46.092Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "response_check",
+    "level": "INFO",
+    "message": "Response Safety Check started"
+   },
+   {
+    "id": 13,
+    "timestamp": "2026-11-29T05:50:46.173Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": "response_check",
+    "level": "INFO",
+    "message": "Response Safety Check completed in 81.04 ms"
+   },
+   {
+    "id": 14,
+    "timestamp": "2026-11-29T05:50:46.174Z",
+    "execution_id": "exec_f1853e1d25fb469089b7caceba3ca3c3",
+    "node_id": null,
+    "level": "INFO",
+    "message": "Execution completed"
+   }
+  ],
+  "unavailable_stages": [
+   {
+    "name": "Retrieval",
+    "reason": "Chat sends no retrieved data to the model. The Research workflow has a real retrieval step."
+   },
+   {
+    "name": "Reasoning",
+    "reason": "There is no separate reasoning operation. Any model reasoning happens inside the single provider call (Response Generation) and cannot be observed."
+   }
+  ],
+  "last_seq": 26
+ }
+}

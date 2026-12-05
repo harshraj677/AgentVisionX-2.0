@@ -93,6 +93,12 @@ class Settings(BaseSettings):
     router_min_latency_samples: int = Field(default=3, ge=1)
     router_total_timeout_seconds: float = Field(default=80, gt=0)
 
+    # Execution graph (in-memory, one process). Finished executions expire after the TTL.
+    execution_timeout_seconds: float = Field(default=150, gt=0, le=600)
+    execution_ttl_seconds: int = Field(default=3600, ge=60, le=86_400)
+    execution_max_stored: int = Field(default=200, ge=1, le=5000)
+    execution_max_active: int = Field(default=20, ge=1, le=500)
+
     cors_origins: str = "http://localhost:8081,http://localhost:19006"
     # Hostnames the API answers to (comma-separated). Empty = any (development). Production must set it (the public hostname).
     allowed_hosts: str = ""

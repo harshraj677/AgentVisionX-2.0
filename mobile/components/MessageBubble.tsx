@@ -8,9 +8,10 @@ import type { Message } from '@/types/chat';
 interface Props {
   message: Message;
   onShowDetails?: (message: Message) => void;
+  onShowGraph?: (executionId: string) => void;
 }
 
-export function MessageBubble({ message, onShowDetails }: Props) {
+export function MessageBubble({ message, onShowDetails, onShowGraph }: Props) {
   const isUser = message.role === 'user';
   return (
     <View style={[styles.row, isUser ? styles.rowUser : styles.rowAssistant]}>
@@ -34,6 +35,17 @@ export function MessageBubble({ message, onShowDetails }: Props) {
               : ''}
             {(message.metadata.latency_ms / 1000).toFixed(1)}s · Details
           </Text>
+        </Pressable>
+      ) : null}
+      {!isUser && message.executionId && onShowGraph ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Show execution graph"
+          hitSlop={8}
+          style={styles.details}
+          onPress={() => onShowGraph(message.executionId as string)}>
+          <Ionicons name="git-network-outline" size={14} color={colors.textMuted} />
+          <Text style={styles.detailsText}>Execution graph</Text>
         </Pressable>
       ) : null}
     </View>

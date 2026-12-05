@@ -40,7 +40,7 @@ jobs:
         run: |
           ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" \
             'set -e; cd /opt/agentvision && git fetch origin main && git reset --hard origin/main && cd deploy &&
-             BACKUP_PASSPHRASE_FILE=/opt/agentvision/.backup-pass ./scripts/backup.sh &&
+             BACKUP_PASSPHRASE_FILE=/opt/agentvision/.backup-pass sh scripts/backup.sh &&
              docker compose --env-file .env.production up -d --build --remove-orphans'
       - name: Smoke test
         env:

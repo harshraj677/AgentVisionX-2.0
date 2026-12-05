@@ -2,15 +2,19 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react';
 
 import { categoryList } from '@/constants/privacy';
-import { ApiError, sendChat } from '@/services/api';
+import { ApiError, chatRequestBody } from '@/services/api';
+import { runExecution } from '@/services/executionStore';
 import { getRoutingPreference } from '@/services/preferences';
 import { loadConversations, saveConversations } from '@/services/storage';
-import type { Conversation, Message, PromptSource } from '@/types/chat';
+import { validateChat } from '@/services/validate';
+import type { ChatResponse, Conversation, Message, PromptSource } from '@/types/chat';
 
 export interface RequestStatus {
   state: 'idle' | 'loading' | 'error';
   error?: string;
   code?: string;
+  /** The execution graph of the current or last failed request. */
+  executionId?: string;
 }
 
 interface ConversationsValue {
@@ -67,18 +71,37 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
       const conv = latest.current.find((c) => c.id === id);
       if (!conv) return;
       setStatus(id, { state: 'loading' });
+      let executionId: string | undefined;
       try {
         const payload = conv.messages
           .slice(-MAX_CONTEXT_MESSAGES)
           .map((m) => ({ role: m.role, content: m.content }));
         const lastUser = [...conv.messages].reverse().find((m) => m.role === 'user');
-        const res = await sendChat(payload, lastUser?.promptSource, await getRoutingPreference());
+        const res = await runExecution<ChatResponse>(
+          { workflow: 'chat', chat: chatRequestBody(payload, lastUser?.promptSource, await getRoutingPreference()) },
+          {
+            validate: validateChat,
+            onStarted: (started) => {
+              executionId = started;
+              // Saved with the user message so the graph can still be opened if the app restarts mid-request.
+              update((prev) =>
+                prev.map((c) =>
+                  c.id === id
+                    ? { ...c, messages: c.messages.map((m) => (m.id === lastUser?.id ? { ...m, executionId: started } : m)) }
+                    : c,
+                ),
+              );
+              setStatus(id, { state: 'loading', executionId: started });
+            },
+          },
+        );
         const reply: Message = {
           id: makeId(),
           role: 'assistant',
           content: res.message.content,
           createdAt: Date.now(),
           metadata: res.metadata,
+          executionId,
         };
         update((prev) =>
           prev.map((c) =>
@@ -96,7 +119,7 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
             e.code === 'response_privacy_blocked'
               ? `The AI's reply was withheld by the response privacy policy${detail}. Nothing was saved. You can retry or rephrase.`
               : e.message;
-          setStatus(id, { state: 'error', error: message, code: e.code });
+          setStatus(id, { state: 'error', error: message, code: e.code, executionId });
           return;
         }
         if (e instanceof ApiError && e.code.startsWith('privacy_')) {
@@ -105,10 +128,10 @@ export function ConversationsProvider({ children }: { children: ReactNode }) {
           update((prev) =>
             prev.map((c) => (c.id === id ? { ...c, messages: c.messages.slice(0, -1) } : c)),
           );
-          setStatus(id, { state: 'error', error: e.message, code: e.code });
+          setStatus(id, { state: 'error', error: e.message, code: e.code, executionId });
           return;
         }
-        setStatus(id, { state: 'error', error: e instanceof Error ? e.message : 'Something went wrong.' });
+        setStatus(id, { state: 'error', error: e instanceof Error ? e.message : 'Something went wrong.', executionId });
       }
     },
     [setStatus, update],

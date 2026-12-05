@@ -11,11 +11,19 @@
 	}
 	reverse_proxy api:8000 {
 		transport http {
-			response_header_timeout 100s
+			# Document upload/indexing can be slow; the app waits up to 180 s.
+			response_header_timeout 180s
 		}
 	}
 	log {
 		output stdout
-		format console
+		# No request headers (they include the app's X-Document-Scope key) and no record IDs in access logs.
+		format filter {
+			wrap console
+			fields {
+				request>headers delete
+				request>uri regexp /api/(executions|documents)/[0-9a-fA-F-]{16,} /api/${1}/REDACTED
+			}
+		}
 	}
 }

@@ -12,9 +12,12 @@ import type {
 } from '@/types/chat';
 import type { AskDocumentsRequest, AskDocumentsResponse, DocumentInfo } from '@/types/documents';
 import type { ResearchRequest, ResearchResponse } from '@/types/research';
+import type { ExecutionRequest, ExecutionSnapshot } from '@/types/execution';
 
-import { getApiUrl } from './config';
+import { AuthClientError, expireSession, getAccessToken, isAuthEnabled } from './auth';
+import { getApiUrl, isTrustedApiUrl } from './config';
 import { getDocumentScope } from './documentScope';
+import { validateExecution } from './executionState';
 import { INVALID_RESPONSE_MESSAGE, UPLOAD_NOT_COMPLETED_MESSAGE, expectObject, networkErrorMessage, timeoutMessage, validateChat, validateDocumentList, validateHealth, validateReady } from './validate';
 
 export class ApiError extends Error {
@@ -41,7 +44,55 @@ function describeThrown(e: unknown): string {
   return raw.replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, '<url>').slice(0, 160);
 }
 
+const PUBLIC_PATHS = new Set(['/health', '/api/ready']);
+const TOKEN_REFUSED = new Set(['auth_required', 'auth_invalid', 'auth_expired']);
+
+/** The token to send to our backend, or null (sign-in off, signed out, or an untrusted URL). */
+export async function tokenForApi(forceRefresh = false): Promise<string | null> {
+  if (!isTrustedApiUrl()) return null;
+  try {
+    return await getAccessToken(forceRefresh);
+  } catch (e) {
+    if (e instanceof AuthClientError && e.kind === 'signed_out') {
+      throw new ApiError('Your sign-in session has expired. Sign in again.', 'auth_expired', 401);
+    }
+    throw new ApiError('Could not renew your sign-in. Check the connection and try again.', 'network_error');
+  }
+}
+
+const withToken = (init: RequestInit, token: string): RequestInit => ({
+  ...init,
+  headers: { ...(init.headers as Record<string, string> | undefined), Authorization: `Bearer ${token}` },
+});
+
+/** Adds the access token. A refused token is renewed and the request sent once more: the server rejects it before doing
+ *  any work, so repeating a POST is safe. A refused renewed token ends the session. */
 async function request<T>(
+  path: string,
+  init: RequestInit,
+  timeoutMs: number,
+  external?: AbortSignal,
+  validate: (body: unknown) => void = expectObject,
+): Promise<T> {
+  const token = PUBLIC_PATHS.has(path) ? null : await tokenForApi();
+  if (!token) return send<T>(path, init, timeoutMs, external, validate);
+  const refused = (e: unknown) => e instanceof ApiError && e.status === 401 && TOKEN_REFUSED.has(e.code);
+  try {
+    return await send<T>(path, withToken(init, token), timeoutMs, external, validate);
+  } catch (e) {
+    if (!refused(e)) throw e;
+    const renewed = await tokenForApi(true);
+    if (!renewed) throw e;
+    try {
+      return await send<T>(path, withToken(init, renewed), timeoutMs, external, validate);
+    } catch (again) {
+      if (refused(again)) await expireSession();
+      throw again;
+    }
+  }
+}
+
+async function send<T>(
   path: string,
   init: RequestInit,
   timeoutMs: number,
@@ -109,6 +160,22 @@ export function checkReady(): Promise<ReadyResponse> {
   return request<ReadyResponse>('/api/ready', { method: 'GET' }, 8000, undefined, validateReady);
 }
 
+export function chatRequestBody(
+  messages: { role: Role; content: string }[],
+  promptSource?: PromptSource,
+  routing?: RoutingPreference,
+) {
+  return {
+    messages,
+    // privacy_ack: the user has already been through the privacy review for this conversation.
+    privacy_ack: true,
+    prompt_source: promptSource,
+    // Omitted = the server's default policy. The server picks the provider; keys never leave it.
+    routing_policy: routing?.policy,
+    model: routing?.policy === 'manual' ? routing.model : undefined,
+  };
+}
+
 export function sendChat(
   messages: { role: Role; content: string }[],
   promptSource?: PromptSource,
@@ -119,15 +186,7 @@ export function sendChat(
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      // privacy_ack: the user has already been through the privacy review for this conversation.
-      body: JSON.stringify({
-        messages,
-        privacy_ack: true,
-        prompt_source: promptSource,
-        // Omitted = the server's default policy. The server picks the provider; keys never leave it.
-        routing_policy: routing?.policy,
-        model: routing?.policy === 'manual' ? routing.model : undefined,
-      }),
+      body: JSON.stringify(chatRequestBody(messages, promptSource, routing)),
     },
     100000, // the server may try one fallback model (see ROUTER_TOTAL_TIMEOUT_SECONDS)
     undefined,
@@ -140,6 +199,21 @@ const jsonPost = (body: unknown): RequestInit => ({
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
 });
+
+// ---- execution graph ----
+
+/** Starts a workflow. The server answers at once; progress and the result arrive in the execution snapshot. */
+export function startExecution(body: ExecutionRequest, signal?: AbortSignal): Promise<ExecutionSnapshot> {
+  return request<ExecutionSnapshot>('/api/executions', jsonPost(body), 20000, signal, validateExecution);
+}
+
+export function getExecution(id: string): Promise<ExecutionSnapshot> {
+  return request<ExecutionSnapshot>(`/api/executions/${encodeURIComponent(id)}`, { method: 'GET' }, 8000, undefined, validateExecution);
+}
+
+export function executionSocketUrl(id: string): string {
+  return `${getApiUrl().replace(/^http/i, 'ws')}/api/executions/${encodeURIComponent(id)}/ws`;
+}
 
 /** Local check on the backend. The text is not sent to any AI provider. */
 export function scanPrompt(text: string): Promise<PrivacyScan> {
@@ -167,6 +241,7 @@ export function runResearch(body: ResearchRequest, signal?: AbortSignal): Promis
 // ---- documents: every call carries this device's document scope (see services/documentScope.ts) ----
 
 async function scoped(init: RequestInit = {}): Promise<RequestInit> {
+  if (isAuthEnabled()) return init; // the verified token identifies the owner; the server ignores the device key
   return { ...init, headers: { ...(init.headers as Record<string, string> | undefined), 'X-Document-Scope': await getDocumentScope() } };
 }
 

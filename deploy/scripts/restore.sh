@@ -1,6 +1,6 @@
 #!/bin/sh
 # Restore an encrypted backup into a NEW scratch database (default avx_restore_check). It never touches the live database.
-#   ./scripts/restore.sh /opt/agentvision/backups/daily/agentvision-XXXX.dump.enc [scratch_db]
+#   sh scripts/restore.sh /opt/agentvision/backups/daily/agentvision-XXXX.dump.enc [scratch_db]
 # To really recover production: restore into the scratch db, inspect it, then switch databases deliberately by hand.
 set -eu
 FILE="${1:?usage: restore.sh <backup.dump.enc> [scratch_db]}"

@@ -16,4 +16,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3   CMD pyt
 
 # One worker: the rate limiter and the model-availability tracker are in-process. --proxy-headers makes the client IP the
 # one Caddy saw; only the compose network (Caddy) can reach this port, so trusting forwarded headers from it is safe.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-server-header"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-server-header", "--ws-max-size", "4096"]

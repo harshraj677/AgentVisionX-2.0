@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
 from fastapi.responses import JSONResponse
 
-from app.auth.deps import document_owner, require_user
+from app.auth.deps import Principal, document_owner, require_user
 from app.core.errors import AppError
 
 from app.schemas.chat import ChatRequest, ChatResponse, DocumentsHealth, HealthResponse, ReadyResponse
+from app.schemas.execution import ExecutionGraph, ExecutionLogs, ExecutionRequest, ExecutionSnapshot, GraphNodeStatus
 from app.schemas.documents import AskRequest, AskResponse, DocumentList, DocumentOut, PrivacyDecisionRequest
 from app.schemas.research import ResearchRequest, ResearchResponse, ResearchStatus
 from app.schemas.routing import RouterModelsResponse
@@ -114,6 +115,49 @@ async def router_models(request: Request) -> RouterModelsResponse:
 async def research(req: ResearchRequest, request: Request) -> ResearchResponse:
     """Privacy-checked question -> one Tavily search -> bounded, cited synthesis -> response privacy scan."""
     return await request.app.state.research.research(req, request.state.request_id)
+
+
+# ---- execution graph. The live stream for these is the WebSocket in app/api/executions.py. In AUTH_MODE=oidc an
+# execution is visible only to the user who started it; in dev_header mode its unguessable ID is the only protection. ----
+
+def _execution(request: Request, execution_id: str, principal: Principal) -> ExecutionSnapshot:
+    return request.app.state.executions.store.get(execution_id, principal.owner).recorder.snapshot()
+
+
+@router.post("/api/executions", response_model=ExecutionSnapshot, status_code=202)
+async def start_execution(
+    req: ExecutionRequest, request: Request, principal: Principal = Depends(require_user)
+) -> ExecutionSnapshot:
+    """Starts the chat or research workflow in the background. Follow it over the WebSocket or by polling the snapshot.
+    Pipeline failures (privacy, routing, provider ...) are reported in the snapshot, not as an HTTP error here."""
+    return request.app.state.executions.start(req, principal.owner, request.state.request_id)
+
+
+@router.get("/api/executions/{execution_id}", response_model=ExecutionSnapshot)
+async def get_execution(
+    execution_id: str, request: Request, principal: Principal = Depends(require_user)
+) -> ExecutionSnapshot:
+    return _execution(request, execution_id, principal)
+
+
+@router.get("/api/executions/{execution_id}/graph", response_model=ExecutionGraph)
+async def get_execution_graph(
+    execution_id: str, request: Request, principal: Principal = Depends(require_user)
+) -> ExecutionGraph:
+    s = _execution(request, execution_id, principal)
+    return ExecutionGraph(
+        execution_id=s.execution_id, workflow=s.workflow, status=s.status, current_node_id=s.current_node_id,
+        nodes=[GraphNodeStatus(id=n.id, name=n.name, type=n.type, status=n.status) for n in s.nodes],
+        edges=s.edges, unavailable_stages=s.unavailable_stages, last_seq=s.last_seq,
+    )
+
+
+@router.get("/api/executions/{execution_id}/logs", response_model=ExecutionLogs)
+async def get_execution_logs(
+    execution_id: str, request: Request, principal: Principal = Depends(require_user)
+) -> ExecutionLogs:
+    s = _execution(request, execution_id, principal)
+    return ExecutionLogs(execution_id=s.execution_id, logs=s.logs)
 
 
 # ---- documents (Phase 7). Every route is scoped by `document_owner` (the verified user in AUTH_MODE=oidc, the

@@ -10,6 +10,7 @@ import logging
 from dataclasses import dataclass
 
 from fastapi import Depends, Request
+from starlette.requests import HTTPConnection
 
 from app.auth.oidc import AuthError
 from app.core.errors import AppError
@@ -35,7 +36,7 @@ class Principal:
 _DEV = Principal(mode="dev_header", owner=None)
 
 
-def _reject(request: Request, code: str) -> AppError:
+def _reject(request: HTTPConnection, code: str) -> AppError:
     # Reason code and request ID only: never the token, the Authorization header or any claim.
     logger.info("auth rejected request_id=%s code=%s", getattr(request.state, "request_id", None), code)
     status, message = _MESSAGES[code]
@@ -44,27 +45,35 @@ def _reject(request: Request, code: str) -> AppError:
     return AppError(status, code, message, headers=headers)
 
 
-async def require_user(request: Request) -> Principal:
-    if request.app.state.settings.auth_mode != "oidc":
+async def authenticate(connection: HTTPConnection) -> Principal:
+    """Identity from the Authorization header, for both HTTP requests and WebSocket handshakes."""
+    if connection.app.state.settings.auth_mode != "oidc":
         return _DEV
-    header = request.headers.get("authorization")
+    header = connection.headers.get("authorization")
     if not header or not header.strip():
-        raise _reject(request, "auth_required")
+        raise _reject(connection, "auth_required")
     scheme, _, token = header.strip().partition(" ")
     token = token.strip()
     if scheme.lower() != "bearer" or not token or " " in token:
-        raise _reject(request, "auth_invalid")
+        raise _reject(connection, "auth_invalid")
     try:
-        identity = await request.app.state.auth.verify(token)
+        identity = await connection.app.state.auth.verify(token)
     except AuthError as exc:
-        raise _reject(request, exc.code) from None
+        raise _reject(connection, exc.code) from None
+    return Principal(mode="oidc", owner=identity.owner)
+
+
+async def require_user(request: Request) -> Principal:
+    principal = await authenticate(request)
+    if principal.mode != "oidc":
+        return principal
     settings = request.app.state.settings
     if settings.rate_limit_enabled and is_expensive(request.url.path):
-        retry = request.app.state.limiter.hit(f"user:{identity.owner}", settings.rate_limit_user_expensive_per_minute)
+        retry = request.app.state.limiter.hit(f"user:{principal.owner}", settings.rate_limit_user_expensive_per_minute)
         if retry:
             logger.info("rate limited request_id=%s scope=user", getattr(request.state, "request_id", None))
             raise AppError(429, "rate_limited", "Too many requests. Slow down and try again shortly.", headers={"Retry-After": str(retry)})
-    return Principal(mode="oidc", owner=identity.owner)
+    return principal
 
 
 async def document_owner(request: Request, principal: Principal = Depends(require_user)) -> str:

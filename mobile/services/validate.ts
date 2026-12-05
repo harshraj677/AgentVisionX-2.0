@@ -19,9 +19,18 @@ export function validateChat(body: unknown): void {
   if (!isObject(b.metadata)) throw new TypeError('bad chat metadata');
 }
 
+export function validateResearch(body: unknown): void {
+  const b = expectObject(body);
+  if (typeof b.answer !== 'string' || !Array.isArray(b.sources) || !isObject(b.citations) || !isObject(b.metadata)) {
+    throw new TypeError('bad research answer');
+  }
+}
+
 export function validateHealth(body: unknown): void {
   const b = expectObject(body);
-  if (b.status !== 'ok' || !isObject(b.providers)) throw new TypeError('bad health');
+  // A production (signed-in) backend answers anonymous checks with status and version only.
+  const known = isObject(b.providers) || (b.providers === undefined && typeof b.version === 'string');
+  if (b.status !== 'ok' || !known) throw new TypeError('bad health');
 }
 
 export function validateDocumentList(body: unknown): void {

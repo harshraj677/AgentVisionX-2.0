@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Keyboard, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppHeader, HeaderIconButton } from '@/components/AppHeader';
 import { ChatInput } from '@/components/ChatInput';
 import { ErrorBanner } from '@/components/ErrorBanner';
+import { ExecutionProgressCard } from '@/components/execution/ExecutionProgressCard';
 import { Logo } from '@/components/Logo';
 import { MessageBubble } from '@/components/MessageBubble';
 import { Screen } from '@/components/Screen';
@@ -25,6 +26,7 @@ const SUGGESTIONS = [
 
 export default function ChatScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
+  const router = useRouter();
   const [convId, setConvId] = useState<string | undefined>(params.id);
   const { getConversation, statusOf, send, retry } = useConversations();
   const [details, setDetails] = useState<ResponseMetadata | null>(null);
@@ -39,6 +41,9 @@ export default function ChatScreen() {
   const loading = status.state === 'loading';
   const lastIsUser = messages.length > 0 && messages[messages.length - 1].role === 'user';
   const privacyRefusal = status.state === 'error' && status.code?.startsWith('privacy_') ? status.error : undefined;
+  // The request in progress or just failed; after an app restart, the unanswered last message still links its graph.
+  const activeExecutionId =
+    status.state !== 'idle' ? status.executionId : lastIsUser ? messages[messages.length - 1].executionId : undefined;
 
   useEffect(() => {
     const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKeyboardOpen(true));
@@ -93,7 +98,11 @@ export default function ChatScreen() {
             keyboardShouldPersistTaps="handled"
             onContentSizeChange={scrollToEnd}
             renderItem={({ item }) => (
-              <MessageBubble message={item} onShowDetails={(m) => setDetails(m.metadata ?? null)} />
+              <MessageBubble
+                message={item}
+                onShowDetails={(m) => setDetails(m.metadata ?? null)}
+                onShowGraph={(executionId) => router.push({ pathname: '/execution/[id]', params: { id: executionId } })}
+              />
             )}
             ListFooterComponent={
               <View>
@@ -108,6 +117,11 @@ export default function ChatScreen() {
             }
           />
         )}
+        {activeExecutionId ? (
+          <View style={styles.bannerWrap}>
+            <ExecutionProgressCard key={activeExecutionId} executionId={activeExecutionId} />
+          </View>
+        ) : null}
         {scanError || privacyRefusal ? (
           <View style={styles.bannerWrap}>
             <ErrorBanner message={(scanError ?? privacyRefusal) as string} />
