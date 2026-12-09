@@ -1,73 +1,116 @@
 'use client';
-import { Plus, Send, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Plus } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { LiveRun, Reply } from '~/components/run';
+import { ChatWorkflow, StepInspection } from '~/components/chat-workflow';
+import { Reply } from '~/components/run';
+import { ChatComposer } from '~/components/chat-composer';
+import { HistoryPopover } from '~/components/history-popover';
+import { useHeaderSlots } from '~/components/shell';
 import { Button, ErrorNote } from '~/components/ui';
 import { useChat } from '~/lib/chat';
+import { useLiveExecution } from '~/lib/live';
 
 export default function ChatPage() {
   const chat = useChat();
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [draft, setDraft] = useState('');
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [selectedStep, setSelectedStep] = useState<string | null>(null);
+  const slots = useHeaderSlots();
   const end = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const scrollTop = useRef(0);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const focusComposer = useRef(false);
   const conversation = chat.conversations.find((c) => c.id === activeId);
   const status = chat.statusOf(activeId);
   const sending = status?.state === 'sending';
+  const lastWithRun = [...(conversation?.messages ?? [])].reverse().find((m) => m.executionId);
+  // The workflow strip follows the newest execution of this conversation unless the user picked an older one.
+  const awaitingStart = conversation?.messages.at(-1)?.role === 'user' && !conversation.messages.at(-1)!.executionId && !status?.executionId;
+  const executionId = awaitingStart ? undefined : status?.executionId ?? (focusId && conversation?.messages.some((m) => m.executionId === focusId) ? focusId : lastWithRun?.executionId);
+  const savedRun = conversation?.messages.find((m) => m.executionId === executionId && m.run)?.run;
+  const live = useLiveExecution(executionId);
+  const inspected = live.snapshot?.nodes.find((n) => n.id === selectedStep) ?? null;
+  const inspecting = inspected !== null;
   const unanswered = conversation?.messages.at(-1)?.role === 'user' ? conversation.messages.at(-1) : undefined;
 
   useEffect(() => {
     end.current?.scrollIntoView?.({ block: 'end' });
   }, [conversation?.messages.length, status?.state, status?.executionId]);
 
-  const submit = (e?: FormEvent) => {
-    e?.preventDefault();
-    const text = draft.trim();
-    if (!text || sending) return;
-    setDraft('');
-    setActiveId(chat.send(activeId, text));
+  // Chat and step inspection are separate views. The conversation is unmounted while inspecting, so its scroll position
+  // is kept here and put back on return (the draft lives in state and survives too).
+  useLayoutEffect(() => {
+    if (!inspecting && scroller.current) scroller.current.scrollTop = scrollTop.current;
+    if (!inspecting && focusComposer.current) {
+      focusComposer.current = false;
+      composer.current?.focus();
+    }
+  }, [inspecting]);
+  const select = (id: string | null) => {
+    if (id && scroller.current) scrollTop.current = scroller.current.scrollTop;
+    setSelectedStep(id);
   };
 
-  return (
-    <div className="-m-4 flex h-[calc(100%+2rem)] lg:-m-6 lg:h-[calc(100%+3rem)]">
-      <aside aria-label="Conversations" className="hidden w-60 shrink-0 flex-col border-r border-line md:flex">
-        <div className="p-2">
-          <Button className="w-full" onClick={() => setActiveId(null)}>
-            <Plus className="size-4" /> New conversation
-          </Button>
-        </div>
-        <ul className="flex-1 overflow-y-auto px-2 pb-2">
-          {chat.conversations.map((c) => (
-            <li key={c.id} className={`group flex items-center rounded-md ${c.id === activeId ? 'bg-subtle' : 'hover:bg-subtle'}`}>
-              <button type="button" className="min-w-0 flex-1 truncate px-2 py-1.5 text-left" onClick={() => setActiveId(c.id)}>
-                {c.title}
-              </button>
-              <button
-                type="button"
-                aria-label={`Delete conversation ${c.title}`}
-                className="px-2 text-muted opacity-0 group-hover:opacity-100 focus:opacity-100"
-                onClick={() => {
-                  if (window.confirm('Delete this conversation from this browser?')) {
-                    chat.remove(c.id);
-                    if (c.id === activeId) setActiveId(null);
-                  }
-                }}>
-                <Trash2 className="size-3.5" />
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="border-t border-line p-2 text-xs text-muted">History is kept in this browser only.</p>
-      </aside>
+  useEffect(() => {
+    setFocusId(null);
+    setSelectedStep(null);
+  }, [activeId]);
+  useEffect(() => setSelectedStep(null), [executionId]);
 
-      <div className="flex min-w-0 flex-1 flex-col bg-panel">
-        <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-            <Button className="md:hidden" onClick={() => setActiveId(null)}>
-              <Plus className="size-4" /> New conversation
-            </Button>
+
+  const newConversation = (
+    <Button variant="secondary" onClick={() => setActiveId(null)}>
+      <Plus className="size-4" /> New conversation
+    </Button>
+  );
+  const history = (
+    <HistoryPopover
+      conversations={chat.conversations}
+      activeId={activeId}
+      onOpen={setActiveId}
+      onDelete={(c) => {
+        if (window.confirm('Delete this conversation from this browser?')) {
+          chat.remove(c.id);
+          if (c.id === activeId) setActiveId(null);
+        }
+      }}
+    />
+  );
+
+  return (
+    <div className="-m-4 flex h-[calc(100%+2rem)] flex-col overflow-hidden bg-panel lg:-m-6 lg:h-[calc(100%+3rem)]">
+      {slots.leading && slots.trailing ? (
+        <>
+          {createPortal(newConversation, slots.leading)}
+          {createPortal(history, slots.trailing)}
+        </>
+      ) : (
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-1.5 lg:px-8">
+          {newConversation}
+          {history}
+        </div>
+      )}
+
+      {executionId ? <ChatWorkflow live={live} saved={savedRun} selected={selectedStep} onSelect={select} /> : null}
+
+      {inspecting && live.snapshot ? (
+        <StepInspection
+          snapshot={live.snapshot}
+          node={inspected}
+          onBack={() => setSelectedStep(null)}
+          onContinue={() => {
+            focusComposer.current = true;
+            setSelectedStep(null);
+          }}
+        />
+      ) : (
+        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto" data-testid="conversation">
+          <div className="space-y-5 px-6 py-4 lg:px-8">
             {!conversation ? (
-              <div className="pt-16 text-center">
+              <div className="pt-10 text-center">
                 <h2 className="text-lg font-semibold">What would you like to work on?</h2>
                 <p className="mx-auto mt-1 max-w-md text-muted">
                   The server picks the agents for each question. Messages are checked for sensitive data first; a web search
@@ -75,19 +118,30 @@ export default function ChatPage() {
                 </p>
               </div>
             ) : null}
-            {conversation?.messages.map((m) =>
+            {conversation?.messages.map((m, i, all) =>
               m.role === 'user' ? (
                 <div key={m.id} className="flex justify-end">
-                  <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-lg bg-subtle px-3.5 py-2">{m.content}</p>
+                  <div className="max-w-[min(85%,110ch)]">
+                    {m.documents?.length ? <p className="mb-1 text-right text-xs text-muted">{m.documents.map((d) => d.filename).join(', ')}</p> : null}
+                    {m.agents?.length ? <p className="mb-1 text-right text-xs text-muted">{m.agents[0] === 'search' ? 'Web search' : 'Deep research'}</p> : null}
+                    <p className="whitespace-pre-wrap break-words rounded-lg bg-accent-soft px-3.5 py-2">{m.content}</p>
+                  </div>
                 </div>
               ) : (
-                <Reply key={m.id} message={m} />
+                <Reply
+                  key={m.id}
+                  message={m}
+                  focused={m.executionId === executionId}
+                  onShowWorkflow={setFocusId}
+                  onRegenerate={i === all.length - 1 && !m.note && !sending && activeId ? () => chat.regenerate(activeId) : undefined}
+                />
               ),
             )}
-            {unanswered && (status?.executionId ?? unanswered.executionId) && status?.state !== 'confirm' ? (
-              <LiveRun key={status?.executionId ?? unanswered.executionId} executionId={(status?.executionId ?? unanswered.executionId)!} />
+            {sending ? (
+              <p role="status" className="text-muted">
+                {status?.executionId ? 'Working… the workflow above shows progress.' : 'Sending…'}
+              </p>
             ) : null}
-            {sending && !status?.executionId ? <p role="status" className="text-muted">Sending…</p> : null}
             {activeId && status?.state === 'confirm' ? (
               <div role="alertdialog" aria-label="Privacy confirmation" className="rounded-md border border-warn/60 p-3">
                 <p className="mb-2">{status.message}</p>
@@ -104,28 +158,19 @@ export default function ChatPage() {
             <div ref={end} />
           </div>
         </div>
-        <form onSubmit={submit} className="border-t border-line p-3">
-          <div className="mx-auto flex max-w-3xl items-end gap-2">
-            <textarea
-              aria-label="Message"
-              rows={2}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  submit();
-                }
-              }}
-              placeholder="Ask a question. Enter to send, Shift+Enter for a new line."
-              className="max-h-40 min-h-11 flex-1 resize-y rounded-md border border-line bg-bg px-3 py-2"
-            />
-            <Button type="submit" variant="primary" disabled={!draft.trim() || sending}>
-              <Send className="size-4" /> Send
-            </Button>
-          </div>
-        </form>
-      </div>
+      )}
+
+      <ChatComposer
+        activeId={activeId}
+        setActiveId={setActiveId}
+        executionId={executionId}
+        visible={!inspecting}
+        inputRef={composer}
+        onSent={() => {
+          setFocusId(null);
+          setSelectedStep(null);
+        }}
+      />
     </div>
   );
 }

@@ -107,6 +107,7 @@ PRIVATE_CALLS = [
     ("GET", "/api/cost", {}),
     ("POST", "/api/cost/prices", {"json": {"provider": "gemini", "model": "m", "input_per_mtok": 1, "output_per_mtok": 1, "note": "n", "effective_from": "2026-01-01"}}),
     ("POST", "/api/cost/budgets", {"json": {"period": "day", "amount": 1}}),
+    ("POST", "/api/evaluations/executions/{execution_id}", {"json": {}}),
     ("GET", "/api/evaluations/datasets", {}),
     ("POST", "/api/evaluations/datasets", {"json": {"name": "n", "cases": [{"question": "q"}]}}),
     ("GET", "/api/evaluations/datasets/{dataset_id}/runs", {}),

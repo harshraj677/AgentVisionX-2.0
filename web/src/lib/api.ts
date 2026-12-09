@@ -27,14 +27,14 @@ export async function accessToken(): Promise<string | null> {
   }
 }
 
-export async function request<T>(path: string, init: RequestInit = {}, authed = true): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, authed = true, timeoutMs = 20_000): Promise<T> {
   const token = authed ? await accessToken() : null;
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...(init.headers as Record<string, string> | undefined) };
   if (init.body) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, { ...init, headers, signal: AbortSignal.timeout(20_000) });
+    response = await fetch(`${API_URL}${path}`, { ...init, headers, signal: AbortSignal.timeout(timeoutMs) });
   } catch {
     throw new ApiError(`Cannot reach the backend at ${API_URL}. Check that it is running and allows this web address.`, 'network_error');
   }
@@ -56,6 +56,7 @@ const snapshot = async (path: string, init?: RequestInit): Promise<ExecutionSnap
 
 export const api = {
   health: () => request<HealthResponse>('/health', {}, false),
+  ready: () => request<{ status: 'ok' | 'degraded'; database?: 'not_configured' | 'ok' | 'not_migrated' | 'unavailable' }>('/api/ready', {}, false),
   startExecution: (body: ExecutionRequest) => snapshot('/api/executions', { method: 'POST', body: JSON.stringify(body) }),
   execution: (executionId: string) => snapshot(`/api/executions/${id(executionId)}`),
   cancel: (executionId: string) => snapshot(`/api/executions/${id(executionId)}/cancel`, { method: 'POST' }),

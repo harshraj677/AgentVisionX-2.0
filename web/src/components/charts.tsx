@@ -1,5 +1,5 @@
 'use client';
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 import { Empty } from './ui';
 
@@ -44,6 +44,60 @@ export function Bars({
             <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} stackId={stacked ? 'a' : undefined} maxBarSize={36} isAnimationActive={false} />
           ))}
         </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** A line (or filled area) of real values. `tip` names each point in the tooltip, e.g. with an execution id. */
+export function Trend({
+  data,
+  x,
+  y,
+  label,
+  empty,
+  area = false,
+  format = String,
+  tip,
+}: {
+  data: Record<string, string | number>[];
+  x: string;
+  y: string;
+  label: string;
+  empty: string;
+  area?: boolean;
+  format?: (v: number) => string;
+  tip?: (row: Record<string, string | number>) => string;
+}) {
+  if (!data.length) return <Empty title="No data yet">{empty}</Empty>;
+  const axis = { stroke: 'var(--muted)', fontSize: 12, tickLine: false } as const;
+  const common = (
+    <>
+      <CartesianGrid vertical={false} stroke="var(--line)" />
+      <XAxis dataKey={x} {...axis} minTickGap={24} />
+      <YAxis {...axis} axisLine={false} width={56} tickFormatter={format} />
+      <Tooltip
+        cursor={{ stroke: 'var(--line)' }}
+        contentStyle={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 12 }}
+        labelFormatter={(l, items) => (tip && items?.[0] ? tip(items[0].payload) : String(l))}
+        formatter={(v) => [typeof v === 'number' ? format(v) : String(v), label]}
+      />
+    </>
+  );
+  return (
+    <div className="h-56 p-3" role="img" aria-label={`${area ? 'Area' : 'Line'} chart: ${label}`}>
+      <ResponsiveContainer width="100%" height="100%">
+        {area ? (
+          <AreaChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+            {common}
+            <Area type="linear" dataKey={y} name={label} stroke="var(--accent)" fill="var(--accent-soft)" strokeWidth={2} isAnimationActive={false} connectNulls={false} />
+          </AreaChart>
+        ) : (
+          <LineChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+            {common}
+            <Line type="linear" dataKey={y} name={label} stroke="var(--accent)" strokeWidth={2} dot={{ r: 2.5 }} isAnimationActive={false} />
+          </LineChart>
+        )}
       </ResponsiveContainer>
     </div>
   );

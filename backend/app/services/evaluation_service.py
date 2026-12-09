@@ -188,6 +188,15 @@ class EvaluationService:
             except AppError:
                 pass
 
+    async def evaluate_execution(self, snapshot: ExecutionSnapshot, model_assisted: bool, owner, request_id) -> EvalResult:
+        """Scores an execution that already ran (nothing is re-run): the deterministic checks, plus, when asked, one
+        model judgement of its answer. There is no reference answer, so the reference-overlap check is empty."""
+        case = EvalCaseIn(question=(snapshot.query or "(query not recorded)")[:4000])
+        outcome = check(0, case, snapshot.execution_id, snapshot)
+        if model_assisted and outcome.status == "completed" and outcome.response:
+            await self._judge(outcome, snapshot, EvalRunIn(label="execution", model_assisted=True), owner, request_id)
+        return outcome
+
     async def _judge(self, outcome: EvalResult, snapshot: ExecutionSnapshot, body: EvalRunIn, owner, request_id) -> None:
         sources = "\n".join(f"[{s['id']}] {s['title']} ({s['domain']})" for s in (snapshot.result or {}).get("sources") or [])
 

@@ -30,8 +30,10 @@ export function useAgentsData() {
   });
 }
 
-export const useHistory = (bucket: UsageBucketSize) =>
-  useQuery({ queryKey: ['history', bucket], queryFn: () => api.usageHistory(bucket), refetchInterval: 15_000 });
+export const useHistory = (bucket: UsageBucketSize, limit = 14) =>
+  useQuery({ queryKey: ['history', bucket, limit], queryFn: () => api.usageHistory(bucket, limit), refetchInterval: 15_000 });
+
+export const useReady = () => useQuery({ queryKey: ['ready'], queryFn: api.ready, refetchInterval: 30_000, retry: false });
 
 export const useSummary = () => useQuery({ queryKey: ['summary'], queryFn: api.usageSummary, refetchInterval: 15_000 });
 

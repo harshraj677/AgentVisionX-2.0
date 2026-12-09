@@ -26,7 +26,7 @@ export function Button({
 
 export function Panel({ title, action, children, className = '' }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-lg border border-line bg-panel ${className}`}>
+    <section className={`min-w-0 rounded-lg border border-line bg-panel ${className}`}>
       {title ? (
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
           <h2 className="text-sm font-semibold">{title}</h2>
@@ -56,8 +56,8 @@ export function Stats({ items }: { items: { label: string; value: ReactNode; not
 const STATUS_COLOR: Record<string, string> = {
   completed: 'bg-ok',
   failed: 'bg-bad',
-  running: 'bg-accent animate-pulse',
-  queued: 'bg-accent/50',
+  running: 'bg-running animate-pulse',
+  queued: 'bg-running/50',
   retrying: 'bg-warn',
   pending: 'bg-muted/50',
   skipped: 'bg-muted/50',

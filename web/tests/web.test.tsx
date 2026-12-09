@@ -15,6 +15,7 @@ import { layout, WorkflowGraph } from '~/components/graph';
 import { Markdown } from '~/components/markdown';
 import { SessionContext } from '~/components/providers';
 import { Shell } from '~/components/shell';
+import { ExecutionPanel } from '~/components/execution-panel';
 import { NodeDetail } from '~/components/trace';
 import { api, setTokenGetter } from '~/lib/api';
 import { ChatProvider } from '~/lib/chat';
@@ -107,7 +108,7 @@ describe('node detail panel', () => {
     detail(done, 'agent_research');
     expect(screen.getByText('gemini/test-model')).toBeTruthy();
     expect(screen.getByText('15')).toBeTruthy();
-    for (const heading of ['Input', 'Output', 'Sources', 'Logs']) expect(screen.getByRole('heading', { name: heading })).toBeTruthy();
+    for (const heading of ['Input', 'Output', 'Related sources', 'Logs']) expect(screen.getByRole('heading', { name: heading })).toBeTruthy();
   });
 
   test('shows the real error, and no token numbers for web search', () => {
@@ -121,6 +122,150 @@ describe('node detail panel', () => {
     copy.nodes.find((n) => n.id === 'agent_writing')!.usage = null;
     detail(copy, 'agent_writing');
     expect(screen.getAllByText('Unavailable')).toHaveLength(3);
+  });
+});
+
+describe('execution panel in chat', () => {
+  const answer = (snapshot: unknown) => (url: string): [number, unknown] => {
+    const p = new URL(url).pathname;
+    if (p.endsWith('/events')) return [200, { events: [{ event_id: 'e1', seq: 1, execution_id: 'x', event_type: 'node.started', timestamp: '2026-12-05T10:00:00+00:00', node_id: 'agent_search', agent_id: 'search', status: 'running', data: {} }], last_seq: 1 }];
+    if (p.endsWith('/usage/executions')) return [200, { executions: [{ execution_id: done.execution_id, model_calls: 7, calls_without_usage: 0 }], conversation_totals: null }];
+    return [200, snapshot];
+  };
+  const panel = (props: Partial<React.ComponentProps<typeof ExecutionPanel>> = {}) =>
+    render(withQueries(<ExecutionPanel executionId={done.execution_id} defaultOpen {...props} />));
+  // The execution-level tabs come first; the selected step has its own Details/Input/Output/Logs/Events/Sources/Tokens tabs.
+  const tab = (name: string) => fireEvent.click(screen.getAllByRole('tab', { name })[0]);
+
+  test('shows the real graph, header facts and all seven tabs', async () => {
+    stubFetch(answer(done));
+    panel();
+    expect(await screen.findByRole('tab', { name: 'Workflow' })).toBeTruthy();
+    for (const name of ['Workflow', 'Response', 'Event Timeline', 'Logs', 'Sources', 'Input / Output', 'Tokens & Usage']) expect(screen.getAllByRole('tab', { name })[0]).toBeTruthy();
+    expect(screen.getByText('Workflow Execution')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Writing Agent: completed' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Replay/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Export/ })).toBeTruthy();
+  });
+
+  test('response, timeline, logs, sources, input/output and usage tabs show server data', async () => {
+    stubFetch(answer(done));
+    panel();
+    await screen.findByRole('tab', { name: 'Response' });
+    tab('Response');
+    expect(screen.queryByText('No response was produced')).toBeNull();
+    tab('Event Timeline');
+    expect(await screen.findByText('node.started')).toBeTruthy();
+    tab('Logs');
+    expect(screen.getByRole('button', { name: /Copy logs/ })).toBeTruthy();
+    expect(screen.getByLabelText('Search logs')).toBeTruthy();
+    tab('Sources');
+    expect(screen.getAllByRole('link', { name: /Open source/ }).length + screen.queryAllByText(/No sources/).length).toBeGreaterThan(0);
+    tab('Input / Output');
+    expect(screen.getByText('Final output')).toBeTruthy();
+    expect(screen.getByText('Step input')).toBeTruthy();
+    tab('Tokens & Usage');
+    expect(await screen.findByText('7')).toBeTruthy(); // model calls, from the usage record
+    expect(screen.getByText('Per agent')).toBeTruthy();
+    expect(screen.getByText('Per model')).toBeTruthy();
+  });
+
+  test('clicking each step replaces the step details and stays on the page', async () => {
+    stubFetch(answer(done));
+    panel();
+    await screen.findByRole('tab', { name: 'Workflow' });
+    for (const node of done.nodes) {
+      fireEvent.click(screen.getByRole('button', { name: `${node.name}: ${node.status}` }));
+      expect(screen.getByRole('heading', { name: node.name, level: 3 })).toBeTruthy();
+      expect(screen.getAllByRole('heading', { level: 3 }).filter((h) => h.textContent !== 'Workflow')).toHaveLength(1);
+      expect(screen.getByRole('button', { name: `${node.name}: ${node.status}` }).getAttribute('aria-pressed')).toBe('true');
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Writing Agent: completed' }));
+    for (const name of ['Input', 'Output', 'Logs', 'Events', 'Sources', 'Tokens & Usage', 'Details']) fireEvent.click(screen.getAllByRole('tab', { name }).at(-1)!);
+    expect(screen.getByRole('button', { name: /Export/ })).toBeTruthy();
+  });
+
+  test('a failed run still shows its errors in Logs', async () => {
+    stubFetch(answer(failure.final));
+    panel({ executionId: failure.final.execution_id });
+    await screen.findAllByRole('tab', { name: 'Logs' });
+    tab('Logs');
+    expect(screen.getByRole('region', { name: 'Errors' }).textContent).toContain('research_auth_error');
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  });
+
+  test('a collapsed panel makes no request; an expired execution falls back to the saved summary', async () => {
+    const calls = stubFetch(() => [404, { error: { code: 'execution_not_found', message: 'gone' } }]);
+    const saved = { status: 'completed', selected: ['Writing Agent'], steps: [{ nodeId: 'agent_writing', agentId: 'writing', name: 'Writing Agent', status: 'completed', durationMs: 5, usage: null, unreported: 0, retries: 0, error: null }], durationMs: 5, usage: null } as unknown as Parameters<typeof ExecutionPanel>[0]['saved'];
+    render(withQueries(<ExecutionPanel executionId="exec_old" saved={saved} />));
+    expect(calls).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /Workflow Execution/ }));
+    expect(await screen.findByText('The full trace is no longer available.')).toBeTruthy();
+    expect(screen.getByText('Writing Agent', { selector: 'li span' })).toBeTruthy();
+  });
+
+  test('two panels keep separate executions', async () => {
+    stubFetch((url) => [200, url.includes('exec_a') ? { ...done, execution_id: 'exec_a' } : { ...failure.final, execution_id: 'exec_b' }]);
+    render(withQueries(<><ExecutionPanel executionId="exec_a" defaultOpen /><ExecutionPanel executionId="exec_b" defaultOpen /></>));
+    await waitFor(() => expect(screen.getAllByRole('region', { name: 'Workflow execution' })).toHaveLength(2));
+    await waitFor(() => expect(screen.getAllByRole('tab', { name: 'Workflow' })).toHaveLength(2));
+    const [a, b] = screen.getAllByRole('region', { name: 'Workflow execution' });
+    expect(within(a).getByRole('button', { name: /Workflow Execution/ }).textContent).toContain('Completed');
+    expect(within(b).getByRole('button', { name: /Workflow Execution/ }).textContent).toContain('Failed');
+  });
+
+  test('chat and step inspection are separate views; Back and Continue restore the same conversation', async () => {
+    const calls = stubFetch(() => [200, done]);
+    render(withQueries(<ChatProvider userId="panel"><ChatPage /></ChatProvider>));
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Compare TLS' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByRole('region', { name: 'Workflow execution' });
+    const article = await waitFor(() => {
+      const a = document.querySelector('article');
+      expect(a).toBeTruthy();
+      return a!;
+    });
+    expect(article.textContent).toContain(String((done.result as { response: string }).response).slice(0, 20));
+    expect(JSON.parse(calls[0].init!.body as string).workflow).toBe('agents');
+    // default: chat view, no inspection
+    expect(screen.queryByTestId('step-inspection')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Conversations' })).toBeNull(); // no history panel until History is opened
+    // a step replaces chat, answer and composer
+    fireEvent.click(screen.getByRole('button', { name: /Query Input/ }));
+    expect(screen.getByTestId('step-inspection').textContent).toContain('Query Input');
+    expect(screen.queryByTestId('conversation')).toBeNull();
+    expect(document.querySelector('article')).toBeNull();
+    expect((screen.getByTestId('composer') as HTMLElement).hidden).toBe(true);
+    // the strip stays; another step switches in place
+    fireEvent.click(screen.getByRole('button', { name: 'Writing Agent: completed' }));
+    expect(screen.getAllByTestId('step-inspection')).toHaveLength(1);
+    expect(screen.getByTestId('step-inspection').textContent).toContain('Writing Agent');
+    // Back to Chat: same conversation, no new execution
+    fireEvent.click(screen.getByRole('button', { name: /Back to Chat/ }));
+    expect(screen.queryByTestId('step-inspection')).toBeNull();
+    expect(document.querySelector('article')!.textContent).toContain(String((done.result as { response: string }).response).slice(0, 20));
+    expect(calls.filter((c) => c.init?.method === 'POST')).toHaveLength(1);
+    // Continue Chat: composer usable (focused) and the follow-up keeps the context
+    fireEvent.click(screen.getByRole('button', { name: 'Writing Agent: completed' }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue Chat/ }));
+    expect(document.activeElement).toBe(screen.getByLabelText('Message'));
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'And QUIC?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(calls.filter((c) => c.init?.method === 'POST')).toHaveLength(2));
+    const second = JSON.parse(calls.filter((c) => c.init?.method === 'POST')[1].init!.body as string).agents;
+    expect(second.query).toBe('And QUIC?');
+    expect(second.history.map((m: { role: string }) => m.role)).toEqual(['user', 'assistant']);
+    expect(screen.getByRole('button', { name: /Conversation history/ })).toBeTruthy();
+  });
+
+  test('regenerate asks the same question again', async () => {
+    const calls = stubFetch(() => [200, done]);
+    render(withQueries(<ChatProvider userId="regen"><ChatPage /></ChatProvider>));
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Compare TLS' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Regenerate/ }));
+    await waitFor(() => expect(calls.filter((c) => c.init?.method === 'POST')).toHaveLength(2));
+    expect(JSON.parse(calls.filter((c) => c.init?.method === 'POST')[1].init!.body as string).agents.query).toBe('Compare TLS');
   });
 });
 
@@ -221,7 +366,7 @@ describe('authentication', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out', hidden: true }));
     expect(signOut).toHaveBeenCalled();
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(12);
+    expect(within(nav).getAllByRole('link')).toHaveLength(8);
   });
 
   test('the navigation opens and closes on small screens', () => {

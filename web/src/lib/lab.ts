@@ -205,6 +205,8 @@ const query = (values: Record<string, string | number | undefined>) => {
 const offset = () => -new Date().getTimezoneOffset();
 
 export const lab = {
+  /** Scores an execution that already ran. The deterministic checks always run; the judgement is one extra model call. */
+  evaluateExecution: (id: string, modelAssisted: boolean) => request<EvalResult>(`/api/evaluations/executions/${enc(id)}`, post({ model_assisted: modelAssisted })),
   prompts: () => request<{ prompts: Prompt[] }>('/api/prompts'),
   createPrompt: (body: { name: string; text: string; config: RunOptions; privacy_ack: boolean }) => request<Prompt>('/api/prompts', post(body)),
   addVersion: (id: string, body: { text: string; config: RunOptions; privacy_ack: boolean }) => request<Prompt>(`/api/prompts/${enc(id)}/versions`, post(body)),

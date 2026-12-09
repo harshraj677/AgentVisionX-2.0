@@ -4,10 +4,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { chatHistory, runRecord, type RunRecord } from '@/services/runRecord';
-import type { AgentRunResult } from '@/types/agents';
+import type { AgentId, AgentRunResult } from '@/types/agents';
+import type { DocumentPassage } from '@/types/documents';
 import type { ExecutionSnapshot } from '@/types/execution';
 
 import { api, ApiError } from './api';
+import { documents } from './documents';
 import { hold } from './live';
 
 export interface ChatMessage {
@@ -17,6 +19,20 @@ export interface ChatMessage {
   createdAt: number;
   executionId?: string;
   run?: RunRecord;
+  /** A message the app wrote locally (an answer about an execution, from a voice command). Not sent to the agents as context. */
+  note?: boolean;
+  /** Tool chosen for this question: the agents to run instead of letting the router decide. */
+  agents?: AgentId[];
+  /** Documents attached to this question; it is answered from them by the documents service. */
+  documents?: { id: string; filename: string }[];
+  /** Passages a document answer was built from. */
+  passages?: DocumentPassage[];
+  evidence?: string;
+}
+
+export interface SendOptions {
+  agents?: AgentId[];
+  documents?: { id: string; filename: string }[];
 }
 
 export interface Conversation {
@@ -35,10 +51,14 @@ export interface SendStatus {
 interface ChatValue {
   conversations: Conversation[];
   statusOf: (id: string | null) => SendStatus | undefined;
-  send: (id: string | null, text: string) => string;
+  send: (id: string | null, text: string, options?: SendOptions) => string;
+  /** Adds a locally written question and answer (voice inspection commands) to a conversation. Starts one if `id` is null. */
+  note: (id: string | null, question: string, answer: string) => string;
   /** Re-sends the unanswered message; `acknowledged` confirms a privacy warning the user has just seen. */
   retry: (id: string, acknowledged?: boolean) => void;
   discard: (id: string) => void;
+  /** Drops the last reply and asks the same question again (a new execution). */
+  regenerate: (id: string) => void;
   remove: (id: string) => void;
 }
 
@@ -136,10 +156,25 @@ export function ChatProvider({ userId, children }: { userId: string; children: R
       setStatus(id, { state: 'sending' });
       let executionId: string | undefined;
       try {
+        if (last.documents?.length) {
+          // Questions about attached documents use the documents service (retrieval over the indexed passages).
+          const answer = await documents.ask({ question: last.content, document_ids: last.documents.map((d) => d.id), privacy_ack: acknowledged });
+          patch(id, (c) => ({
+            ...c,
+            updatedAt: Date.now(),
+            messages: [...c.messages, { id: makeId(), role: 'assistant', content: answer.answer, createdAt: Date.now(), passages: answer.passages, evidence: answer.evidence_status }],
+          }));
+          return setStatus(id, undefined);
+        }
         const started = await api.startExecution({
           workflow: 'agents',
           // Not acknowledged up front: a privacy warning comes back for the user to read and confirm.
-          agents: { ...chatHistory(conversation.messages), conversation_id: id, privacy_ack: acknowledged },
+          agents: {
+            ...chatHistory(conversation.messages.filter((m) => !m.note)),
+            conversation_id: id,
+            privacy_ack: acknowledged,
+            ...(last.agents?.length ? { agents: last.agents } : {}),
+          },
         });
         executionId = started.execution_id;
         patch(id, (c) => ({ ...c, messages: c.messages.map((m) => (m.id === last.id ? { ...m, executionId } : m)) }));
@@ -162,10 +197,10 @@ export function ChatProvider({ userId, children }: { userId: string; children: R
   }, [conversations, fail, finish]);
 
   const send = useCallback(
-    (id: string | null, text: string) => {
+    (id: string | null, text: string, options: SendOptions = {}) => {
       resumed.current = true;
       const now = Date.now();
-      const message: ChatMessage = { id: makeId(), role: 'user', content: text, createdAt: now };
+      const message: ChatMessage = { id: makeId(), role: 'user', content: text, createdAt: now, ...(options.agents ? { agents: options.agents } : {}), ...(options.documents?.length ? { documents: options.documents } : {}) };
       const target = id && latest.current.some((c) => c.id === id) ? id : makeId();
       if (target === id) {
         // An unanswered message is replaced, so a refused or failed one is not carried into the history.
@@ -184,19 +219,39 @@ export function ChatProvider({ userId, children }: { userId: string; children: R
     [patch, run, update],
   );
 
+  const note = useCallback(
+    (id: string | null, question: string, answer: string) => {
+      const now = Date.now();
+      const asked: ChatMessage = { id: makeId(), role: 'user', content: question, createdAt: now, note: true };
+      const answered: ChatMessage = { id: makeId(), role: 'assistant', content: answer, createdAt: now + 1, note: true };
+      const target = id && latest.current.some((c) => c.id === id) ? id : makeId();
+      if (target === id) patch(target, (c) => ({ ...c, updatedAt: now, messages: [...c.messages, asked, answered] }));
+      else update((all) => [{ id: target, title: question.length > 48 ? `${question.slice(0, 48).trim()}…` : question, updatedAt: now, messages: [asked, answered] }, ...all]);
+      return target;
+    },
+    [patch, update],
+  );
+
   const value = useMemo<ChatValue>(
     () => ({
+      note,
       conversations,
       statusOf: (id) => (id ? statuses[id] : undefined),
       send,
       retry: (id, acknowledged = false) => void run(id, acknowledged),
+      regenerate: (id) => {
+        const c = latest.current.find((x) => x.id === id);
+        if (!c || c.messages.at(-1)?.role !== 'assistant' || c.messages.at(-1)?.note || c.messages.at(-2)?.role !== 'user') return;
+        patch(id, (x) => ({ ...x, messages: x.messages.slice(0, -1) }));
+        void run(id, false);
+      },
       discard: (id) => {
         patch(id, (c) => ({ ...c, messages: c.messages.at(-1)?.role === 'user' ? c.messages.slice(0, -1) : c.messages }));
         setStatus(id, undefined);
       },
       remove: (id) => update((all) => all.filter((c) => c.id !== id)),
     }),
-    [conversations, statuses, send, run, patch, setStatus, update],
+    [conversations, statuses, send, note, run, patch, setStatus, update],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

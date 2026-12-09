@@ -202,3 +202,24 @@ def test_dataset_text_passes_the_privacy_gate(start_client):  # noqa: F811
     client = start_client(AgentProvider())
     r = client.post("/api/evaluations/datasets", json={"name": "d", "cases": [{"question": "q", "expected": CARD}]})
     assert r.status_code >= 400 and client.get("/api/evaluations/datasets").json()["datasets"] == []
+
+
+# ---- evaluating an execution that already ran (voice agent) ----------------------------------------------------------
+
+def test_an_existing_execution_can_be_evaluated_without_rerunning_it(start_client):  # noqa: F811
+    provider = AgentProvider()
+    client = start_client(provider)
+    done = ran(client, agents=["analysis"])
+    calls_before = len(provider.roles())
+    plain = client.post(f"/api/evaluations/executions/{done['execution_id']}", json={"model_assisted": False})
+    assert plain.status_code == 200, plain.text
+    result = plain.json()
+    assert result["execution_id"] == done["execution_id"] and result["status"] == "completed"
+    assert result["response"] == done["result"]["response"] and result["judgement"] is None
+    assert len(provider.roles()) == calls_before  # deterministic checks only: no provider call
+    judged = client.post(f"/api/evaluations/executions/{done['execution_id']}", json={"model_assisted": True}).json()
+    assert provider.roles().count("judge") == 1 and judged["judgement"]["relevance"] == 4
+    assert len(provider.roles()) == calls_before + 1 and len(client.get("/api/executions").json()["executions"]) == 1
+    stranger = TestClient(client.app, client=("192.168.1.9", 1), raise_server_exceptions=False)
+    assert stranger.post(f"/api/evaluations/executions/{done['execution_id']}", json={}).status_code == 404
+    assert client.post("/api/evaluations/executions/exec_missing", json={}).status_code == 404

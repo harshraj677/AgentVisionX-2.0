@@ -34,6 +34,10 @@ class EvalRunIn(BaseModel):
     search_depth: Literal["basic", "advanced"] | None = None
 
 
+class ExecutionEvalIn(BaseModel):
+    model_assisted: bool = Field(default=True, description="Ask a model to judge the answer (one extra call).")
+
+
 class Judgement(BaseModel):
     """A model's opinion on a 1-5 scale. Not ground truth. Null = it could not judge that aspect."""
 

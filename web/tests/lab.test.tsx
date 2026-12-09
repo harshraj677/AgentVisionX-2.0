@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import Evaluations from '~/app/evaluations/page';
-import Performance from '~/app/performance/page';
+import { AgentPerformance as Performance } from '~/components/agent-performance';
 import Playground from '~/app/playground/page';
 import { CostView } from '~/components/cost';
 import { diffLines, money, type CostReport } from '~/lib/lab';
