@@ -11,7 +11,7 @@ from fastapi import Depends, Query, Request
 from app.auth.deps import Principal, require_user
 from app.core.errors import AppError
 from app.executions.trace import utc_now
-from app.schemas.cost import BudgetIn, CostReport, Price, PriceIn
+from app.schemas.cost import BudgetIn, CostReport, ExecutionMetrics, Price, PriceIn
 
 MAX_PRICES = 500
 
@@ -172,7 +172,76 @@ async def set_budget(body: BudgetIn, request: Request, principal: Principal = De
     return _report(request, principal)
 
 
+def _alternatives(calls: list[dict], candidates: list[tuple[str, str]], prices: list[Price], day: str) -> list[dict]:
+    """For each priced (agent, model) pair, the cheapest other usable model that has a price."""
+    groups: dict[tuple[str, str, str], list[dict]] = defaultdict(list)
+    for row in calls:
+        if row["cost"] is not None:
+            groups[(row["agent"] or "workflow", row["provider"], row["model"])].append(row)
+    found = []
+    for (agent, provider, model), rows in groups.items():
+        current = sum(r["cost"] for r in rows)
+        options = []
+        for other_provider, other_model in candidates:
+            price = price_for(prices, other_provider, other_model, day)
+            if (other_provider, other_model) != (provider, model) and price:
+                options.append((sum(call_cost(r, price) for r in rows), f"{other_provider}/{other_model}"))
+        if options and (best := min(options))[0] < current:
+            found.append({"agent": agent, "from_model": f"{provider}/{model}", "to_model": best[1],
+                          "current_cost": round(current, 8), "alternative_cost": round(best[0], 8),
+                          "saving": round(current - best[0], 8)})
+    return sorted(found, key=lambda a: -a["saving"])
+
+
+async def execution_metrics(execution_id: str, request: Request,
+                            principal: Principal = Depends(require_user)) -> ExecutionMetrics:
+    """Tokens, latency and estimated cost of one execution, from the usage record and the prices you entered."""
+    owner, state = principal.owner or "", request.app.state
+    calls = state.usage.execution_calls(owner, execution_id)
+    if calls is None:
+        raise AppError(404, "execution_not_found", "No usage record for this execution.")
+    with state.history.transaction() as db:
+        entered, _ = _settings_rows(db, owner)
+    prices = [*entered, *_configured(state.settings)]
+    for row in calls:
+        row["cost"] = call_cost(row, price_for(prices, row["provider"], row["model"], row["ts"][:10]))
+
+    def grouped(key) -> list[dict]:
+        groups: dict[str, list] = defaultdict(list)
+        for row in calls:
+            groups[key(row)].append(row)
+        return [{"key": k, **figures(v)} for k, v in groups.items()]
+
+    today = datetime.now(timezone.utc).date().isoformat()
+    models = []
+    for provider, model in dict.fromkeys((r["provider"], r["model"]) for r in calls):
+        price = price_for(prices, provider, model, today)
+        profile = state.settings.model_profiles.get(model)
+        window = profile.context_window if profile else None
+        adapter = state.router.provider(provider)
+        if window is None and adapter is not None:
+            window = await adapter.context_window(model)
+        sizes = [r["input_tokens"] for r in calls
+                 if (r["provider"], r["model"]) == (provider, model) and r["input_tokens"] is not None]
+        models.append({"provider": provider, "model": model,
+                       "input_per_mtok": price.input_per_mtok if price else None,
+                       "output_per_mtok": price.output_per_mtok if price else None,
+                       "price_note": price.note if price else None,
+                       "context_window": window, "largest_input_tokens": max(sizes, default=None)})
+
+    totals = figures(calls)
+    return ExecutionMetrics(
+        execution_id=execution_id, totals=totals,
+        actual_cost=totals["estimated_cost"] if calls and totals["priced_calls"] == len(calls) else None,
+        by_agent=grouped(lambda r: r["agent"] or "workflow"),
+        by_model=grouped(lambda r: f"{r['provider']}/{r['model']}"),
+        calls=calls, models=models,
+        alternatives=_alternatives(calls, [(c.provider, c.model) for c in state.router.eligible()], prices, today),
+        budgets=_report(request, principal).budgets)
+
+
 ROUTES = (
+    ("GET", "/api/executions/{execution_id}/metrics", execution_metrics, ExecutionMetrics, 200),
     ("GET", "/api/cost", cost_report, CostReport, 200),
     ("POST", "/api/cost/prices", add_price, CostReport, 201),
     ("POST", "/api/cost/budgets", set_budget, CostReport, 200),

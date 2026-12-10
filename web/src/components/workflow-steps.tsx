@@ -26,16 +26,16 @@ export function StatusIcon({ status, className = '' }: { status: NodeStatus; cla
 export function WorkflowSteps({ snapshot, selected, onSelect }: { snapshot: ExecutionSnapshot; selected: string | null; onSelect: (id: string) => void }) {
   const columns = layersOf(snapshot);
   return (
-    <div className="overflow-x-auto px-6 py-2 lg:px-8" aria-label="Workflow steps">
-      <ol className="flex w-full items-center gap-1" style={{ minWidth: `${columns.length * 8.25}rem` }}>
+    <div className="overflow-x-auto px-3 py-1.5 lg:px-5" aria-label="Workflow steps">
+      <ol className="flex w-full items-center gap-1" style={{ minWidth: `${columns.length * 10.25}rem` }}>
         {columns.map((layer, i) => (
-          <li key={layer.map((n) => n.id).join('|')} className="flex min-w-0 flex-1 items-center gap-1">
-            <ul className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <li key={layer.map((n) => n.id).join('|')} className="flex min-w-0 flex-1 basis-0 items-center gap-0.5">
+            <ul className="flex min-w-0 flex-1 flex-col gap-1">
               {layer.map((node) => (
                 <Step key={node.id} node={node} active={node.id === selected} onSelect={onSelect} />
               ))}
             </ul>
-            {i < columns.length - 1 ? <ChevronRight aria-hidden className="size-4 shrink-0 text-muted/60" /> : null}
+            {i < columns.length - 1 ? <ChevronRight aria-hidden className="size-3 shrink-0 text-muted/70" /> : null}
           </li>
         ))}
       </ol>
@@ -43,32 +43,31 @@ export function WorkflowSteps({ snapshot, selected, onSelect }: { snapshot: Exec
   );
 }
 
+const WAITING: Partial<Record<NodeStatus, string>> = { running: 'Running', pending: 'Pending', queued: 'Queued', skipped: 'Skipped', cancelled: 'Cancelled', failed: 'Failed' };
+
 function Step({ node, active, onSelect }: { node: ExecutionNode; active: boolean; onSelect: (id: string) => void }) {
-  const tone =
-    node.status === 'failed' && !active
-      ? 'border-bad/50'
-      : node.status === 'running' && !active
+  const tone = active
+    ? 'border-accent bg-accent-soft ring-1 ring-accent'
+    : node.status === 'failed'
+      ? 'border-bad/50 bg-bad/5'
+      : node.status === 'running'
         ? 'border-running/50 bg-running/5'
-        : 'border-line';
+        : 'border-line bg-panel hover:bg-subtle';
+  const time = node.duration_ms != null ? formatDuration(node.duration_ms) : '';
   return (
     <li>
       <button
         type="button"
         aria-label={`${node.name}: ${node.status}`}
         aria-pressed={active}
+        title={`${node.name}: ${node.status}`}
         onClick={() => onSelect(node.id)}
-        className={`flex w-full min-w-32 items-center gap-2 rounded-md border px-2.5 py-2 text-left transition-colors ${
-          active ? 'border-accent bg-accent text-white' : `${tone} bg-panel hover:bg-subtle`
-        } ${node.status === 'skipped' || node.status === 'cancelled' ? 'opacity-70' : ''}`}>
-        <span className={active ? 'rounded-full bg-white' : ''}>
-          <StatusIcon status={node.status} />
-        </span>
+        className={`flex h-11 w-full items-center gap-1.5 rounded-md border px-2 text-left transition-colors ${tone} ${node.status === 'skipped' || node.status === 'cancelled' ? 'opacity-70' : ''}`}>
+        <StatusIcon status={node.status} />
         <span className="min-w-0">
-          <span className="block truncate text-sm font-medium" title={node.name}>
-            {node.name}
-          </span>
-          <span className={`block truncate text-xs tabular-nums ${active ? 'text-white/80' : 'text-muted'}`}>
-            {node.duration_ms != null ? formatDuration(node.duration_ms) : node.status === 'running' ? 'Running' : node.status === 'pending' ? 'Pending' : node.status === 'queued' ? 'Queued' : node.status === 'skipped' ? 'Skipped' : node.status === 'cancelled' ? 'Cancelled' : ''}
+          <span className="block truncate text-[11.5px] font-semibold">{node.name}</span>
+          <span className="block truncate text-xs tabular-nums text-muted">
+            {node.status === 'completed' ? time : `${WAITING[node.status] ?? ''}${time ? ` · ${time}` : ''}`}
             {node.attempts > 1 ? ` · retry ${node.attempts - 1}` : ''}
           </span>
         </span>

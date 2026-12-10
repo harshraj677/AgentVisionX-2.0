@@ -1,6 +1,7 @@
 // Multi-agent requests and results. AgentsRequest mirrors backend/app/schemas/agents.py; AgentRunResult is the
 // `result` of a completed execution with workflow 'agents' (see backend/app/agents/orchestrator.py).
 import type { PromptSource, ResponsePrivacy, RoutingPolicy, Usage } from '@/types/chat';
+import type { DocumentReferences } from '@/types/documents';
 
 export type AgentId = 'search' | 'research' | 'analysis' | 'writing' | 'quality';
 
@@ -12,6 +13,8 @@ export interface AgentsRequest {
   history?: { role: 'user' | 'assistant'; content: string }[];
   conversation_id?: string;
   privacy_ack: boolean;
+  /** Uploaded documents the agents may read for this question. */
+  document_ids?: string[];
   prompt_source?: PromptSource;
   routing_policy?: RoutingPolicy;
   model?: string;
@@ -56,6 +59,8 @@ export interface AgentSource {
   retrieved_at: string;
   flags: string[];
   cited?: boolean;
+  /** Relevance as the search service reported it. */
+  score?: number | null;
 }
 
 export interface AgentRunResult {
@@ -71,4 +76,14 @@ export interface AgentRunResult {
   calls_without_usage?: number;
   models: string[];
   response_privacy: ResponsePrivacy;
+  document_references?: DocumentReferences | null;
+  /** Present only when a backup model wrote part of the answer. */
+  model_fallbacks?: ModelFallback[];
+}
+
+export interface ModelFallback {
+  agent: string | null;
+  provider: string;
+  model: string;
+  reason: string | null;
 }

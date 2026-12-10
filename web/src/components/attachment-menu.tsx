@@ -1,6 +1,6 @@
 'use client';
 /** The "+" menu of the composer. Each row is either connected to something real or shown disabled with the reason. */
-import { Code2, FileText, Globe, Image as ImageIcon, Microscope, Network, Wand2 } from 'lucide-react';
+import { Code2, FileText, FolderOpen, Globe, Image as ImageIcon, Microscope, Network, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 
@@ -10,6 +10,8 @@ interface Props {
   mode: ToolMode;
   onMode: (mode: ToolMode) => void;
   onPickDocuments: () => void;
+  onPickImages: () => void;
+  onShowDocuments: () => void;
   onPickCode: () => void;
   onClose: () => void;
 }
@@ -43,7 +45,7 @@ function Item({ icon, title, description, onClick, disabled, active, href }: { i
 
 const Heading = ({ children }: { children: string }) => <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-muted">{children}</p>;
 
-export function AttachmentMenu({ mode, onMode, onPickDocuments, onPickCode, onClose }: Props) {
+export function AttachmentMenu({ mode, onMode, onPickDocuments, onPickImages, onShowDocuments, onPickCode, onClose }: Props) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const away = (e: MouseEvent) => {
@@ -64,9 +66,10 @@ export function AttachmentMenu({ mode, onMode, onPickDocuments, onPickCode, onCl
   return (
     <div ref={box} role="menu" aria-label="Attachments and tools" className="absolute bottom-full left-0 z-30 mb-2 max-h-[60vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-line bg-panel p-1.5 shadow-lg">
       <Heading>Files</Heading>
-      <Item icon={<FileText className="size-4" />} title="Upload documents" description="PDF or TXT. Ask questions about their contents (document analysis)." onClick={pick(onPickDocuments)} />
+      <Item icon={<FileText className="size-4" />} title="Upload documents" description="PDF, DOCX or TXT, including scanned PDFs. Ask questions with page references." onClick={pick(onPickDocuments)} />
       <Item icon={<Code2 className="size-4" />} title="Add code files" description="Include source or text files in your message for explanation or review (code analysis)." onClick={pick(onPickCode)} />
-      <Item icon={<ImageIcon className="size-4" />} title="Add photos and images" description="Unavailable: the backend cannot read images yet." disabled />
+      <Item icon={<ImageIcon className="size-4" />} title="Add photos and images" description="PNG, JPG or WEBP. The text in them is read with OCR; the picture itself is not interpreted." onClick={pick(onPickImages)} />
+      <Item icon={<FolderOpen className="size-4" />} title="Your documents" description="Attach, preview or delete documents you uploaded before." onClick={pick(onShowDocuments)} />
       <Heading>Research and tools</Heading>
       <Item icon={<Globe className="size-4" />} title="Web search" description="Search the web (Tavily) and answer with sources." active={mode === 'search'} onClick={pick(() => onMode(mode === 'search' ? 'auto' : 'search'))} />
       <Item icon={<Microscope className="size-4" />} title="Deep research" description="Run the Research Agent over web results." active={mode === 'research'} onClick={pick(() => onMode(mode === 'research' ? 'auto' : 'research'))} />

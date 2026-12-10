@@ -1,6 +1,10 @@
 # AgentVision X
 
-A privacy-aware AI gateway (MVP): a React Native / Expo app talks to a FastAPI backend, which calls Gemini. API keys live only on the backend.
+A privacy-aware, multi-agent AI platform (MVP): a Next.js web app and a React Native / Expo app talk to a FastAPI backend, which runs the agents on Gemini (OpenAI, xAI Grok, DeepSeek and Claude are optional). API keys live only on the backend.
+
+![Chat with the execution intelligence panel](docs/screenshots/chat-intelligence/desktop-live-logs.png)
+
+<sub>A real Gemini + Tavily run. The cost figures use an example price entered for the screenshot; the app ships no prices.</sub>
 
 > **Security status (Phase 2):** every prompt is scanned locally on the backend (Microsoft Presidio + custom rules) *before* anything is sent to Gemini, and a policy can allow, warn, redact or block it. This is tested (see "Testing") but is **not a guarantee**: detection is pattern- and model-based and can miss things (unusual name formats, unlabeled passwords, non-English text). Don't rely on it as your only protection, and don't describe the app as "privacy-safe".
 
@@ -9,25 +13,30 @@ A privacy-aware AI gateway (MVP): a React Native / Expo app talks to a FastAPI b
 - Mobile: Home, AI chat (bubbles, loading, error + retry, new conversation), local conversation history, Settings with live backend status and an editable backend URL, request-details sheet (provider, model, tokens, latency, request ID).
 - Privacy engine: scan, review (highlight / redact / edit / re-scan / send / cancel) and server-side enforcement. See "Privacy engine".
 - Prompt optimizer: local rule-based suggestions, side-by-side comparison, choose original / optimized / your own edit. See "Prompt optimizer".
-- Documents (RAG): upload PDF/TXT, privacy review before indexing, PostgreSQL + pgvector retrieval, answers citing document passages. See "Documents (RAG)".
+- Documents (RAG): upload PDF, DOCX, TXT and images (OCR with Tesseract, installed separately), privacy review before indexing, agent answers with page references. See [docs/DOCUMENT_INTELLIGENCE.md](docs/DOCUMENT_INTELLIGENCE.md).
 - Research: one Tavily web search per question, an answer that cites the returned sources, citation and link validation. See "Research".
 - Response privacy: every AI reply is scanned locally before it reaches the app; secrets are redacted by default. See "Response privacy".
 - Model router: local task classification, five routing policies, bounded fallback, routing explanations in every response. See "Model routing".
 - Backend: `GET /health` (liveness), `GET /api/ready` (database readiness), `GET /api/router/models`, `POST /api/chat`, `POST /api/privacy/scan`, `POST /api/privacy/redact`, `POST /api/optimize`, `POST /api/research`, the `/api/documents` endpoints, request IDs, validation, size/timeout limits, provider abstraction, real Gemini adapter (`google-genai`).
 - Reliability: the Settings screen separates "backend unreachable" from "backend up but documents database unavailable", validates and normalises the Backend URL, and documents whose indexing job crashed are recovered automatically (see "Stale indexing recovery").
 - Token counts come from Gemini's `usage_metadata`. If missing, the app shows "Unavailable". Nothing is estimated.
-- Voice is clearly marked **Coming soon**. The OpenAI adapter only returns a "not configured / not implemented" error.
+- AI providers: Gemini plus optional OpenAI, xAI Grok, DeepSeek and Claude with ordered failover, managed in the web Settings page (the last four are tested against simulated servers only). See [docs/DOCUMENT_INTELLIGENCE.md](docs/DOCUMENT_INTELLIGENCE.md#ai-providers).
+- Voice input in the mobile app is clearly marked **Coming soon**.
 - Execution graph: Chat and Research show a live graph of the real backend steps, with step details and logs. See [docs/EXECUTION_GRAPH.md](docs/EXECUTION_GRAPH.md).
 - Agents: five fixed agents (Search, Research, Analysis, Writing, Quality), chosen per query, run in dependency order or in parallel, with live status, details and cancel. See [docs/MULTI_AGENT.md](docs/MULTI_AGENT.md).
 - Chat routing and usage: every Chat message goes through the agents automatically; Settings shows token and agent usage. See [docs/USAGE.md](docs/USAGE.md).
 - Web app: a desktop interface for chat, live workflow graphs, execution traces, agents and usage, in `web/`. See [docs/WEB.md](docs/WEB.md).
+- Chat execution intelligence (web): a summary row and workflow timeline above the reply, and a panel below it with Live Logs, Token & Cost Analysis, Execution Details, Model & Provider, Optimization and Sources. See "Chat execution intelligence".
 
 ## Layout
 
 ```
 agentvision-x/
-├── backend/   FastAPI (app/api, core, schemas, services, providers) + tests
-└── mobile/    Expo Router app (app, components, constants, hooks, services, types)
+├── backend/   FastAPI (app/api, agents, core, schemas, services, providers, router, documents) + tests
+├── web/       Next.js web app (src/app, components, lib) + tests
+├── mobile/    Expo Router app (app, components, constants, hooks, services, types)
+├── deploy/    Docker Compose, scripts and production settings template
+└── docs/      Feature guides and screenshots
 ```
 
 ## Architecture
@@ -48,7 +57,7 @@ agentvision-x/
 ```
 
 - **Mobile** (`mobile/`): Expo Router screens (`app/`), reusable `components/`, `hooks/` (conversations, health, prompt review), `services/` (API client with timeouts and response validation, config, storage, document scope) and `types/`. It holds no provider keys; the Backend URL is `EXPO_PUBLIC_API_URL` or the value saved in Settings.
-- **Backend** (`backend/app/`): `api/routes.py` (HTTP), `services/` (chat, documents, research, privacy, optimizer), `privacy/` (Presidio + custom rules, input and response policies), `router/` (task classification, policies, fallback), `providers/` (Gemini adapter), `documents/` (file extraction, chunking, embeddings, the PostgreSQL store, grounding), `research/` (Tavily) and `db/` (SQL migrations and the runner).
+- **Backend** (`backend/app/`): `api/routes.py` (HTTP), `services/` (chat, documents, research, privacy, optimizer), `privacy/` (Presidio + custom rules, input and response policies), `router/` (task classification, policies, fallback), `agents/` (orchestrator and the five agents), `providers/` (Gemini, OpenAI, xAI, DeepSeek and Claude adapters), `documents/` (file extraction, chunking, embeddings, the PostgreSQL store, grounding), `research/` (Tavily) and `db/` (SQL migrations and the runner).
 - **Database**: PostgreSQL with the `vector` extension. Schema changes are numbered SQL files in `backend/app/db/migrations/`, applied once each by `python -m app.db.migrate`.
 - **Secrets** live only in `backend/.env` (git-ignored). The mobile app never receives them.
 
@@ -60,6 +69,7 @@ Prerequisites (versions the project was actually developed and tested with; othe
 |---|---|---|
 | Python | 3.13.7 | Older versions are unverified. Dependencies are pinned in `backend/requirements.txt`. |
 | Node.js / npm | 22.19.0 / 10.9.3 | React Native 0.86 declares `^20.19.4 \|\| ^22.13.0 \|\| ^24.3.0 \|\| >=25`; `npm test` additionally needs Node 22.18+ (`--experimental-transform-types`). |
+| Tesseract OCR | 5.4.0 | Only for scanned PDFs and images: `winget install --id UB-Mannheim.TesseractOCR -e`. |
 | Docker Desktop | - | Only for the documents database (pgvector image `pgvector/pgvector:pg17`) and the real-database tests. Chat, privacy, research and the offline tests need no database. |
 | Expo Go / Android emulator | - | Expo SDK 57 (`mobile/package.json`). Expo Go must support the same SDK. |
 
@@ -89,7 +99,16 @@ The first start takes a few seconds while Presidio's language model loads. `/hea
 
 Interactive docs: http://localhost:8000/docs
 
-### 2. Mobile
+### 2. Web app
+
+```powershell
+cd agentvision-x\web
+npm install
+Copy-Item .env.example .env.local    # the default backend address is http://localhost:8000
+npm run dev                          # http://localhost:3000
+```
+
+### 3. Mobile
 
 ```powershell
 cd agentvision-x\mobile
@@ -228,8 +247,9 @@ cd backend
 |---|---|
 | `001_documents.sql` | `vector` extension; `rag_documents`, `rag_document_pages`, `rag_chunks` (`vector(EMBEDDING_DIMENSIONS)` + HNSW cosine index), `rag_document_events`, `rag_meta` |
 | `002_indexing_lease.sql` | nullable `rag_documents.indexing_started_at` (the indexing lease, see below). Additive; existing rows are untouched |
+| `003_document_intelligence.sql` | allows DOCX and image file types; adds processing progress, per-page extraction method, OCR confidence and error code. Additive; existing rows are untouched |
 
-A new environment runs `001` then `002`. An existing database upgrades with a single `python -m app.db.migrate` after updating the code. **Run it before starting the updated backend**: without `002`, document operations fail with `documents_database_unavailable`. Both paths (fresh install and upgrade of a database that already holds documents) were checked, including repeat runs.
+A new environment runs all three. An existing database upgrades with a single `python -m app.db.migrate` after updating the code. **Run it before starting the updated backend**: until then `/api/ready` reports `not_migrated` and document operations fail with `documents_database_not_migrated`.
 
 ### Who can see a document (development-mode scope)
 
@@ -240,9 +260,9 @@ There are no user accounts yet. Each app install generates a random 256-bit **sc
 `POST /api/documents` (multipart `file`, with `X-Document-Scope`):
 
 1. Size limit `DOCUMENT_MAX_UPLOAD_BYTES` (checked from `Content-Length` before the body is parsed; uploads without it get `411`).
-2. Type from **content**: PDF must contain `%PDF-`; TXT must be UTF-8 without binary signatures/NUL bytes; the extension must agree (`.pdf`/`.txt`). Everything else: `415 document_unsupported_type`.
+2. Type from **content**, not just the extension: PDF, DOCX, TXT, PNG, JPG and WEBP are accepted. Everything else: `415 document_unsupported_type` ([details](docs/DOCUMENT_INTELLIGENCE.md)).
 3. The client filename is sanitized to a display name (last path component, safe characters, 100 chars) and is never used as a path. Files are processed in memory; the app writes no files. (Starlette may spool large multipart bodies to an OS temp file, which it deletes after the request.)
-4. Text extraction with `pypdf` (parsing only, nothing in the PDF is executed) with page (`DOCUMENT_MAX_PAGES`), text (`DOCUMENT_MAX_EXTRACTED_CHARS`) and time (`DOCUMENT_EXTRACTION_TIMEOUT_SECONDS`) limits. Encrypted, malformed and textless files are rejected (`document_encrypted`, `document_malformed`, `document_no_text`). **No OCR**: scanned PDFs have no text. Note: the timeout stops waiting, but a worker thread cannot be killed; the page/size caps bound it.
+4. Text extraction with `pypdf`, and OCR for scanned pages ([details](docs/DOCUMENT_INTELLIGENCE.md)); nothing in the file is executed, with page (`DOCUMENT_MAX_PAGES`), text (`DOCUMENT_MAX_EXTRACTED_CHARS`) and time (`DOCUMENT_EXTRACTION_TIMEOUT_SECONDS`) limits. Encrypted, malformed and textless files are rejected (`document_encrypted`, `document_malformed`, `document_no_text`). Note: the timeout stops waiting, but a worker thread cannot be killed; the page/size caps bound it.
 5. **Ingestion privacy gate** (input `PRIVACY_POLICY`, Presidio + custom rules) on all extracted text. If nothing is found, the document is indexed. Otherwise it stops at `status: "needs_review"` with only category names/counts, and **nothing has been sent to the embedding provider**. The user must decide via `POST /api/documents/{id}/privacy-decision`:
    - `{"decision":"redact"}`: every detected item becomes `[CATEGORY]`; the redacted text is re-scanned, must come back clean, and **replaces** the stored original.
    - `{"decision":"confirm"}`: index as-is. Only allowed when every finding is warn-level (e.g. names); redact/block-level content (emails, keys, cards…) can only be redacted.
@@ -300,7 +320,7 @@ Home → Documents: upload (PDF/TXT picker), list with status (Ready / Needs pri
 - With `confirm`, the text (e.g. names) is sent to the embedding provider and, as passages, to the answering model.
 - Isolation is enforced in SQL (`owner_scope` on every query, plus the selected document IDs and `status = 'ready'` and the current `index_version` on search). It is covered by opt-in tests against a real database.
 - The HNSW index needs no minimum data. With filtering by owner/document, an approximate index scan can return fewer than `top_k` rows for very selective filters; small per-user corpora are usually served by the `owner_scope` B-tree instead.
-- Only UTF-8 TXT; no OCR, DOCX or images. Injection defenses are heuristic (see Research).
+- The mobile app uploads PDF and TXT only; DOCX, images and OCR progress are in the web app ([docs/DOCUMENT_INTELLIGENCE.md](docs/DOCUMENT_INTELLIGENCE.md)). Injection defenses are heuristic (see Research).
 
 **Real-database tests (opt-in).** `tests/test_documents_postgres.py` (store: isolation, similarity ordering, selected-document filter, re-index replacement and physical cleanup of old versions, atomic rollback on failure, delete cascade, migration idempotency, the indexing lease and stale recovery in SQL, the readiness probe, and connection-pool recovery after a database outage) and `tests/test_documents_postgres_e2e.py` (upload -> privacy review -> redaction -> index -> ask -> citations -> isolation -> delete through the real HTTP API and real service; embeddings and the answering model are mocked, and the tests say so). They run only when `TEST_DATABASE_URL` passes `tests/pg_guard.py`: a **local** host, a database name containing `test` as a separate word (`avx_test`; `latest_data` is refused), and not equal to `DATABASE_URL`. The guard itself is tested on every run, with no database needed, by `tests/test_pg_guard.py`. They never DROP or TRUNCATE; they delete only rows they created. Without a valid test database they are skipped.
 
@@ -426,7 +446,7 @@ These errors contain no reply text and no matched values. `error.details.respons
 
 **Pipeline.** prompt → privacy scan and policy (Phase 2) → optimizer review (Phase 3) → **local task classification → routing decision → provider adapter** → response + metadata. Privacy always runs first, so a blocked prompt never reaches the classifier or any provider. Classification and routing are deterministic, run in-process, and call no model or external service.
 
-**Task types** (`app/router/classifier.py`): `conversation`, `coding`, `summarization`, `reasoning`, `extraction`, or `unknown`. Keyword/pattern scoring on the latest user message; weak or tied evidence gives `unknown` (and low-confidence results are treated as unknown), which routes to the default model. There is no `research` type because research is not built yet. The classifier never changes the prompt, and only rule names (never text) are logged. It is a hint, not understanding: expect misclassifications.
+**Task types** (`app/router/classifier.py`): `conversation`, `coding`, `summarization`, `reasoning`, `extraction`, or `unknown`. Keyword/pattern scoring on the latest user message; weak or tied evidence gives `unknown` (and low-confidence results are treated as unknown), which routes to the default model. The classifier never changes the prompt, and only rule names (never text) are logged. It is a hint, not understanding: expect misclassifications.
 
 **Policies** (set per device in Settings, or `ROUTER_DEFAULT_POLICY` for the server default):
 
@@ -442,11 +462,11 @@ These errors contain no reply text and no matched values. `error.details.respons
 
 **Where cost and latency data come from.** Nothing is built in. *Prices* are numbers you enter in `MODEL_PROFILES` from your provider's pricing page; unset means unknown. *Latency* is the median of this backend process's own recent successful calls (last 20, at least `ROUTER_MIN_LATENCY_SAMPLES`); it resets on restart and is unknown until measured. `GET /api/router/models` shows exactly what is known (`null` = unknown). The app makes no claim that any policy is cheaper, faster or better; it only follows the data you configured or that was measured.
 
-**Eligibility.** A model is only routed to if its provider is registered, implemented, has credentials, passes `ROUTER_ALLOWED_PROVIDERS` (and `ROUTER_SENSITIVE_PROVIDERS` when the user confirmed a privacy warning), the model is listed in config (`GEMINI_MODEL` + `GEMINI_MODELS`), and it isn't cooling down after repeated failures. The OpenAI adapter is still a placeholder (no credentials were available to build and verify it), so it is never selected; asking for it explicitly returns `501 provider_not_implemented`.
+**Eligibility.** A model is only routed to if its provider has credentials and is enabled (Gemini is; the others are enabled in the web Settings page after a connection test, or with `ROUTER_ENABLED_PROVIDERS`), passes `ROUTER_ALLOWED_PROVIDERS` (and `ROUTER_SENSITIVE_PROVIDERS` when the user confirmed a privacy warning), has a model set in configuration, and isn't cooling down after repeated failures. See [docs/DOCUMENT_INTELLIGENCE.md](docs/DOCUMENT_INTELLIGENCE.md#ai-providers).
 
 **Fallback rules** (`ROUTER_FALLBACK`, `ROUTER_MAX_FALLBACKS`):
-- Only after `provider_timeout`, `provider_error`, `rate_limited`, `provider_auth_error` or `model_not_found`. Never after request-level errors (bad request, blocked/empty output).
-- At most `ROUTER_MAX_FALLBACKS` (default 1) extra attempt, always on a *different* eligible model. The same model is never retried, and no attempt starts if it could exceed `ROUTER_TOTAL_TIMEOUT_SECONDS`.
+- Only after `provider_timeout`, `provider_error`, `rate_limited`, `provider_overloaded` or `model_not_found`. A rejected key, an exhausted account, a bad request or a safety refusal is reported instead.
+- Optional bounded retries on the same model with backoff (`ROUTER_MAX_RETRIES` or Settings), then another eligible model. No attempt starts if it could exceed `ROUTER_TOTAL_TIMEOUT_SECONDS`. With a provider priority set, backups follow that order.
 - Default `cheaper_or_equal`: the fallback must have a known price no higher than the model that failed. With no prices configured, fallback therefore does not happen. `any_eligible` is an explicit opt-in; `off` disables it. Manual never falls back.
 - A timed-out request may still have been billed by the provider, so a fallback can mean paying twice for one prompt. Fallbacks are recorded in `routing.fallback_*` and `routing.attempts` and in logs as codes only.
 - Models that fail repeatedly are skipped for `ROUTER_COOLDOWN_SECONDS`.
@@ -482,7 +502,24 @@ Invoke-RestMethod http://localhost:8000/api/chat -Method Post -ContentType "appl
 ```
 Then open the request details sheet in the app (task type, policy, provider/model, fallback, reason).
 
-**Limitations.** Latency stats and cooldowns live in memory and reset on restart. Only Gemini generates today. Classification is keyword-based. No model has been benchmarked here, so "quality" means "the model you mapped to that task", nothing more.
+**Limitations.** Latency stats and cooldowns live in memory and reset on restart. Only Gemini has been tested against its real service. Classification is keyword-based. No model has been benchmarked here, so "quality" means "the model you mapped to that task", nothing more.
+
+## Chat execution intelligence
+
+In the web Chat page, each execution shows its ID, start time, duration, tokens, estimated and actual cost and status, followed by the workflow steps. Clicking a step filters the logs to it or opens its details. The panel below the reply can be minimized or maximized without affecting the run.
+
+| Tab | Shows |
+|---|---|
+| Live Logs | Execution events as they arrive over the WebSocket, with filters, pause, copy and download; token and cost cards beside them |
+| Token & Cost Analysis | Input, output and total tokens by agent and model, prices, context-window use, budget |
+| Execution Details | Step timeline, start and end times, retries, errors and warnings |
+| Model & Provider | Models used, latency, provider availability, fallback history |
+| Optimization | Expensive steps, repeated calls, cheaper configured models (estimates) |
+| Sources | Web results with relevance, document references with page numbers |
+
+**About costs.** The app ships no prices. Enter them in **Usage → Cost** (or `MODEL_PROFILES`). Cost is provider-reported tokens × your prices: it is not a provider invoice and excludes web search fees. "Actual cost" appears only when every call reported usage and has a price; anything unknown reads "Unavailable".
+
+Figures come from `GET /api/executions/{id}/metrics`, which reads the existing usage record. Logs carry metadata only, never prompts, replies or credentials.
 
 ## Backend configuration (`backend/.env`)
 
@@ -496,7 +533,8 @@ Then open the request details sheet in the app (task type, policy, provider/mode
 | `INDEXING_STALE_SECONDS` | 900 (min 120) | Age after which an indexing lease is treated as crashed (see "Document states and stale indexing recovery") |
 | `TAVILY_API_KEY`, `TAVILY_TIMEOUT_SECONDS`, `RESEARCH_MAX_RESULTS`, `RESEARCH_MAX_SOURCE_CHARS`, `RESEARCH_MAX_TOTAL_SOURCE_CHARS`, `RESEARCH_MAX_QUERY_CHARS`, `RESEARCH_DEFAULT_DEPTH` | none, 15, 5, 1500, 8000, 400, `basic` | Research (see above) |
 | `RESPONSE_PRIVACY_MODE`, `RESPONSE_PRIVACY_POLICY`, `RESPONSE_PRIVACY_DEFAULT_ACTION`, `RESPONSE_PRIVACY_MAX_CHARS` | `policy`, `{}`, `warn`, 200000 | Reply scanning (see above) |
-| `GEMINI_MODELS`, `ROUTER_*`, `MODEL_PROFILES` | see above | Router settings; full list with comments in `.env.example` |
+| `GEMINI_MODELS`, `ROUTER_*`, `MODEL_PROFILES` | see above | Router settings; `MODEL_PROFILES` can also set a model's `context_window`. Full list in `.env.example` |
+| `OPENAI_*`, `XAI_*`, `DEEPSEEK_*`, `ANTHROPIC_*` | empty | Optional providers: key and model ID. See [docs/DOCUMENT_INTELLIGENCE.md](docs/DOCUMENT_INTELLIGENCE.md#ai-providers) |
 | `CORS_ORIGINS` | localhost web ports | Only matters for browsers |
 | `LOG_LEVEL` | `INFO` | Python log level. Third-party loggers that could emit analysed text stay at WARNING whatever this is |
 
@@ -533,6 +571,8 @@ Optimizer: `POST /api/optimize` with `{ "text": "..." }` returns `{ optimized_te
 
 Health: `GET /health` returns `{ status: "ok", version, providers, privacy, research, documents }` and `GET /api/ready` returns `{ status: "ok" | "degraded", database: "ok" | "not_configured" | "not_migrated" | "unavailable" }` (see "`/health` versus `/api/ready`").
 
+Executions: `POST /api/executions`, `GET /api/executions/{id}` (also `/events`, `/logs`, `/metrics`, `/cancel`) and the live stream `/api/executions/{id}/ws`. Providers: `GET /api/providers`, `PUT /api/providers/config`, `POST /api/providers/{name}/test`.
+
 Errors always look like `{ "error": { "code", "message", "request_id" } }`. Codes include `provider_not_configured` (503), `history_privacy_blocked` (403, forged or non-compliant assistant history), `rate_limited` (429), `provider_auth_error`, `model_not_found`, `provider_timeout` (504), `validation_error` (422), `payload_too_large` (413).
 
 ## Testing
@@ -548,9 +588,13 @@ cd ..\mobile
 npm run typecheck                               # tsc --noEmit
 npm test                                        # node --test with a small loader (needs Node 22.18+; no extra packages)
 npx expo export --platform android --output-dir $env:TEMP\avx-export   # bundling check only; dist/ and output dirs are git-ignored or outside the repo
+cd ..\web
+npm run typecheck
+npm test
+npm run build
 ```
 
-**Latest backend run (Phase 3.11, offline, no `TEST_DATABASE_URL`):** 1274 passed, 31 skipped, 0 failed (the 31 skips are the `real_postgres` tests, which were therefore *not* run). Mobile tests and `tsc` were not re-run for the privacy work; when last run, in Phase 3.5B, mobile had 40 passing tests and a clean `tsc --noEmit`. Historical: the Phase 3.9 documentation run gave 1180 passed / 31 skipped.
+**Latest run (10 December 2026):** backend 1705 passed, 36 skipped without `TEST_DATABASE_URL`; web 99 passed; mobile 101 passed; web and mobile type checks and the web production build clean. A real Gemini + Tavily run in a desktop browser verified live logs, token and cost figures and the panel controls, and a separate check covered document upload, OCR and provider settings. Retries and failover between providers are covered by simulated tests only. Historical: Phase 3.11 gave 1274 passed / 31 skipped.
 
 **Privacy corpus (Phase 3.7, extended in Phase 3.11).** `backend/tests/privacy_corpus.py` holds **376 labelled synthetic cases: 207 sensitive and 169 benign** (19 of them cross-page), tagged by category and by form (Hindi, Hinglish, spacing, punctuation, line break, obfuscation, value-before-label, cross-page, shop-ledger ambiguity). Print the per-category table, with the cases it gets wrong, using `cd backend; .\.venv\Scripts\python.exe -m tests.privacy_corpus -v`. Measured result: **160 of the 207 sensitive cases detected (47 missed)**, **8 of the 169 benign cases wrongly flagged** (4 of them are shop-ledger `khata` sentences added in Phase 3.11 as documented trade-offs), and 0 redaction failures among the 160 (each secret removed and no redact/block finding left on re-scan). `tests/test_privacy_corpus.py` runs the corpus: its **383 passing tests are not 383 cases**: they are the 376 per-case tests plus 7 aggregate tests (known gaps still wrong, category coverage, policy action reached, redaction re-scan, report, provider protection, embedder protection). 55 cases (47 misses and 8 false positives) are listed as `KNOWN` mistakes, each with a reason, and each is asserted to still be wrong, so fixing one makes the test fail until its entry is removed. Historical: the first Phase 3.7 run had 369 cases, 158 of 206 detected and 11 of 163 benign flagged. **These figures describe a small corpus written by the authors, with many deliberately adversarial cases (obfuscation, line breaks); they are not real-world recall or precision.** The provider and embedder in these tests are recording fakes and the document store is in memory: they show what the app would send, not how real Gemini, a real database or a phone behaves.
 
@@ -612,7 +656,7 @@ There is no metrics, tracing or telemetry service; logs are the only built-in re
 
 - Phone-to-backend connectivity and the full document workflow on a physical phone are unverified; only the laptop and automated tests were used.
 - There are no user accounts: documents are protected by a per-install bearer "scope key", which is not authentication.
-- No OCR (scanned PDFs are rejected), only PDF and UTF-8 TXT.
+- OCR needs Tesseract installed; its accuracy depends on the scan. See [docs/DOCUMENT_INTELLIGENCE.md](docs/DOCUMENT_INTELLIGENCE.md#known-limitations).
 - Stale-document recovery runs when documents are listed, fetched or retried (there is no background sweeper), and a document that crashed before its privacy review cannot be retried (delete and re-upload).
 - The privacy engine is heuristic and can miss sensitive data; `RAG_MIN_SIMILARITY` is not calibrated for your documents.
 - **Privacy detection coverage (synthetic data only; measured by the corpus under "Testing", plus `tests/test_privacy_pipeline.py`, `test_bank_account.py`, `test_cross_page.py`, `test_ifsc_upi.py`, `test_history_privacy.py`).** The privacy engine is heuristic and a value it allows is sent to the provider unchanged. A detection is a **pattern match, not proof that a value is a genuine identifier**. The custom Aadhaar, PAN, bank-account, IFSC and UPI rules check shape (and a label where stated) and verify **no checksum**. Two built-in Presidio recognizers do validate: payment cards (a Luhn check; a long digit run can pass it by coincidence) and IBANs (the IBAN mod-97 check digits).
@@ -625,7 +669,7 @@ There is no metrics, tracing or telemetry service; logs are the only built-in re
   - **Documents** use the same detector and policy. Each page is scanned on its own, and the page break between two **adjacent** PDF pages (consecutive page numbers) is also scanned over a 200-character window on each side; a value that straddles the break (for example `2345 6789` | `0123`) is held for review and redacted on both pages before anything is embedded. This is deliberately conservative: the pages are joined by a newline, so **a label at the foot of one page and its value at the top of the next is not matched** (`Aadhaar` | `234567890123`), and pages separated by a text-less page are not treated as adjacent. TXT files are a single page.
   - **What this evidence does not cover:** all of the above comes from offline tests with a fake chat provider, a fake embedder and an in-memory document store. It does not show how real Gemini (answers or embeddings) behaves, nor the pgvector database (the `real_postgres` suite was not run for these changes), nor a physical phone (see `docs/DEVICE_VERIFICATION.md`; no phone results have been reported yet). Follow-up plan, corpus results and false-positive review status: [docs/PRIVACY_FOLLOWUP_PLAN.md](docs/PRIVACY_FOLLOWUP_PLAN.md).
 - A single backend process with a small connection pool; HNSW with very selective filters can return fewer than `top_k` rows (see above).
-- Voice is not implemented; OpenAI and other providers are placeholders.
+- OpenAI, xAI, DeepSeek and Claude have not been tested against their real services.
 
 ## Security notes
 
@@ -635,4 +679,4 @@ There is no metrics, tracing or telemetry service; logs are the only built-in re
 
 ## Roadmap
 
-Phase 2 Privacy engine (done) → Phase 3 Prompt optimizer (done, rule-based; measured savings still to do) → Phase 4 Router (done for Gemini; OpenAI/Claude adapters still to do) → Phase 5 Response privacy (done) → Phase 6 Research with Tavily (done) → Phase 7 Documents/RAG (done; real auth still to do) → 4 Router (OpenAI, Claude) → 5 Monitoring (WebSockets, Langfuse) → later: Exa, Crossref, OpenAlex → 7 Voice & documents → later: OCR, real user authentication. The provider interface (`backend/app/providers/base.py`) and the single chat workflow (`backend/app/services/chat_service.py`) are where Phases 2-4 plug in.
+Done: privacy engine, prompt optimizer, model router, response privacy, research with Tavily, documents with OCR, multi-agent execution, web app, execution intelligence. Still to do: real user accounts for documents on mobile, measured optimizer savings, live testing of the other AI providers, and deployment (see [docs/AWS_EC2_AUDIT_AND_DEPLOY.md](docs/AWS_EC2_AUDIT_AND_DEPLOY.md)). The provider interface is `backend/app/providers/base.py`.

@@ -83,7 +83,20 @@ _ANALYTIC = re.compile(r"\b(compare|versus|vs\.?|analy[sz]e|evaluate|recommend|t
 _WRITING = re.compile(r"^\s*(please\s+)?(write|draft|compose|rewrite|rephrase|proofread)\b", re.I)
 
 
-def fallback_decision(query: str, reason: str) -> RoutingDecision:
+# With documents attached, "find ..." means find it in the documents: only an explicit request goes to the web.
+_WEB = re.compile(r"\b(web|internet|online|google|latest|news|current(ly)? (events|information)|search the web)\b", re.I)
+
+DOCUMENTS_NOTE = """
+
+The user attached {count} document(s). Their content is given to the agents separately. Set needs_web_search and
+needs_deep_research only when the query explicitly asks for information from outside the documents."""
+
+
+def fallback_decision(query: str, reason: str, documents: int = 0) -> RoutingDecision:
+    if documents:
+        web = bool(_WEB.search(query))
+        return decide(web, web, True, True, reasoning="Local fallback rules were used.", source="fallback",
+                      fallback_reason=reason, task_category="analysis")
     current = bool(_CURRENT.search(query))
     analysis = bool(_ANALYTIC.search(query)) or not (current or _WRITING.search(query))
     return decide(current, current, analysis, True, reasoning="Local fallback rules were used.",
@@ -91,20 +104,22 @@ def fallback_decision(query: str, reason: str) -> RoutingDecision:
 
 
 async def route_query(llm: AgentLLM, query: str, meter: UsageMeter, observer=None,
-                      conversation: str = "") -> RoutingDecision:
+                      conversation: str = "", documents: int = 0) -> RoutingDecision:
     prompt = f"<<<QUERY>>>\n{query.replace('<<<', '').replace('>>>', '')}\n<<<END QUERY>>>"
     if conversation:
         prompt = f"<<<EARLIER CONVERSATION>>>\n{conversation}\n<<<END CONVERSATION>>>\n\n{prompt}"
     reason = "agent_invalid_output"
+    system = ROUTER_SYSTEM + (DOCUMENTS_NOTE.format(count=documents) if documents else "")
     for _ in range(_ATTEMPTS):
         try:
-            reply = parse_json(await llm.text(ROUTER_SYSTEM, prompt, _TASK, meter, observer), _RouterReply)
+            reply = parse_json(await llm.text(system, prompt, _TASK, meter, observer), _RouterReply)
         except AppError as exc:
             if exc.code in _NO_FALLBACK:
                 raise
             reason = exc.code
             continue
-        return decide(reply.needs_web_search, reply.needs_deep_research, reply.needs_analysis,
+        # Understanding a document is analysis work, whatever the router thought.
+        return decide(reply.needs_web_search, reply.needs_deep_research, reply.needs_analysis or documents > 0,
                       reply.analysis_uses_retrieved_information, search_query=reply.search_query,
                       reasoning=reply.reasoning, task_category=reply.task_category)
-    return fallback_decision(query, reason)
+    return fallback_decision(query, reason, documents)

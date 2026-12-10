@@ -202,15 +202,16 @@ describe('composer layout and history', () => {
 });
 
 describe('the + menu', () => {
-  test('opens above the composer, closes on Escape and on an outside click, and marks images unavailable', () => {
+  test('opens above the composer, closes on Escape and on an outside click, and offers images and stored documents', () => {
     stubSpeech();
     stubApi();
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Attachments and tools' }));
     expect(screen.getByRole('menu')).toBeTruthy();
     const image = screen.getByRole('menuitem', { name: /Add photos and images/ });
-    expect(image.hasAttribute('disabled')).toBe(true);
-    expect(image.textContent).toContain('Unavailable');
+    expect(image.hasAttribute('disabled')).toBe(false);
+    expect(image.textContent).toContain('OCR');
+    expect(screen.getByRole('menuitem', { name: /Your documents/ })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: /Prompt tools/ }).getAttribute('href')).toBe('/playground');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('menu')).toBeNull();
@@ -248,7 +249,7 @@ describe('attachments', () => {
     const calls = stubApi();
     mount();
     choose('Choose documents', [new File(['MZ'], 'virus.exe')]);
-    expect(screen.getByRole('alert').textContent).toContain('only PDF and TXT');
+    expect(screen.getByRole('alert').textContent).toContain('only PDF, DOCX, TXT, PNG, JPG and WEBP');
     choose('Choose code files', [new File(['x'], 'photo.png')]);
     expect(screen.getByRole('alert').textContent).toContain('not supported');
     choose('Choose documents', [new File([new Uint8Array(11 * 1024 * 1024)], 'big.pdf')]);
@@ -278,51 +279,132 @@ describe('attachments', () => {
     expect(screen.queryByText('add.py', { selector: 'span' })).toBeNull(); // chips cleared after sending
   });
 
-  test('a document is uploaded with progress, then questions about it use the documents service and show their passages', async () => {
-    stubSpeech();
-    const instances: FakeXhr[] = [];
+  const info = { id: 'doc_1', filename: 'notes.pdf', file_type: 'pdf', size_bytes: 2048, page_count: 3, char_count: 99, status: 'ready', error_code: null, privacy: { required_action: 'none', decision: 'not_required', categories: {} }, embedding_model: 'm', chunk_count: 2, uploaded_at: null, processed_at: null, stage: 'ready', progress: { done: 3, total: 3 }, ocr_pages: [2], failed_pages: [], usable: true };
+  const references = { documents: [{ id: 'doc_1', filename: 'notes.pdf', page_count: 3 }], selection: 'similarity', complete: false, evidence_status: 'cited', invalid_citations_removed: 0, passages: [{ ref: 'D1', document_id: 'doc_1', filename: 'notes.pdf', page_number: 2, extraction_method: 'ocr', excerpt: 'TLS 1.3 removes RSA', flags: [], cited: true }] };
+  const docRun = { ...done, result: { ...(done.result as object), response: 'TLS 1.3 removes RSA key exchange [D1].', document_references: references, model_fallbacks: [{ agent: 'writing', provider: 'deepseek', model: 'ds', reason: 'provider_timeout' }] } } as unknown as ExecutionSnapshot;
+
+  /** An upload that waits until the test answers it. */
+  function fakeUploads() {
+    const instances: { headers: Record<string, string>; url: string; upload: { onprogress: ((e: unknown) => void) | null }; aborted: boolean; answer: (status: number, body: unknown) => void }[] = [];
     class FakeXhr {
       upload: { onprogress: ((e: unknown) => void) | null } = { onprogress: null };
       headers: Record<string, string> = {};
+      url = '';
       status = 0;
       responseText = '';
-      timeout = 0;
+      aborted = false;
       onload: (() => void) | null = null;
-      onerror: (() => void) | null = null;
       onabort: (() => void) | null = null;
-      ontimeout: (() => void) | null = null;
-      open = vi.fn();
+      open = (_method: string, url: string) => void (this.url = url);
       setRequestHeader = (k: string, v: string) => void (this.headers[k] = v);
-      send = vi.fn();
-      abort = vi.fn();
+      send() {}
+      abort() {
+        this.aborted = true;
+        this.onabort?.();
+      }
+      answer(status: number, body: unknown) {
+        this.status = status;
+        this.responseText = JSON.stringify(body);
+        act(() => this.onload?.());
+      }
       constructor() {
         instances.push(this);
       }
     }
     vi.stubGlobal('XMLHttpRequest', FakeXhr);
-    const info = { id: 'doc_1', filename: 'notes.pdf', file_type: 'pdf', size_bytes: 10, page_count: 1, char_count: 99, status: 'ready', error_code: null, privacy: { required_action: 'none', decision: 'not_required', categories: {} }, embedding_model: 'm', chunk_count: 2, uploaded_at: null, processed_at: null };
-    const answer = { answer: 'The notes say TLS 1.3 removes RSA key exchange [D1].', evidence_status: 'cited', passages: [{ ref: 'D1', document_id: 'doc_1', filename: 'notes.pdf', chunk_id: 'c1', chunk_index: 0, page_number: 1, similarity: 0.8, excerpt: 'TLS 1.3 removes RSA', flags: [], cited: true }], invalid_citations_removed: 0, unverified_links_removed: 0, metadata: {} };
-    const calls = stubApi((url, init) => (url.pathname === '/api/documents/ask' && init?.method === 'POST' ? [200, answer] : undefined));
+    return instances;
+  }
+
+  test('a document is uploaded with progress; its question is an agents execution naming it, with page references, and follow-ups keep it', async () => {
+    stubSpeech();
+    const uploads = fakeUploads();
+    const calls = stubApi((url, init) => (url.pathname === '/api/executions' && init?.method === 'POST' ? [200, docRun] : undefined), one(docRun));
     mount();
     choose('Choose documents', [new File(['%PDF-1.4 hello'], 'notes.pdf')]);
     await screen.findByText('notes.pdf');
-    await waitFor(() => expect(instances).toHaveLength(1));
-    expect(instances[0].headers['X-Document-Scope']).toMatch(/^[A-Za-z0-9_-]{32,}$/);
-    act(() => instances[0].upload.onprogress?.({ lengthComputable: true, loaded: 5, total: 10 }));
+    await waitFor(() => expect(uploads).toHaveLength(1));
+    expect(uploads[0].url).toContain('/api/documents?background=true');
+    expect(uploads[0].headers['X-Document-Scope']).toMatch(/^[A-Za-z0-9_-]{32,}$/);
+    act(() => uploads[0].upload.onprogress?.({ lengthComputable: true, loaded: 5, total: 10 }));
     expect(screen.getByText('Uploading 50%')).toBeTruthy();
     send(); // not allowed while uploading
-    expect(posts(calls, '/api/documents/ask')).toHaveLength(0);
-    instances[0].status = 201;
-    instances[0].responseText = JSON.stringify(info);
-    act(() => instances[0].onload?.());
-    await waitFor(() => expect(screen.queryByText(/Uploading/)).toBeNull());
+    expect(posts(calls)).toHaveLength(0);
+    uploads[0].answer(201, info);
+    expect(await screen.findByText('3 pages · 1 KB · OCR used on 1')).toBeTruthy();
     typeText('What does it say about TLS 1.3?');
     send();
-    await waitFor(() => expect(posts(calls, '/api/documents/ask')).toHaveLength(1));
-    expect(JSON.parse(posts(calls, '/api/documents/ask')[0].init!.body as string)).toMatchObject({ question: 'What does it say about TLS 1.3?', document_ids: ['doc_1'], privacy_ack: false });
-    expect(posts(calls)).toHaveLength(0); // not an agents execution
+    await waitFor(() => expect(posts(calls)).toHaveLength(1));
+    expect(JSON.parse(posts(calls)[0].init!.body as string).agents).toMatchObject({ query: 'What does it say about TLS 1.3?', document_ids: ['doc_1'] });
+    expect((posts(calls)[0].init!.headers as Record<string, string>)['X-Document-Scope']).toBe(uploads[0].headers['X-Document-Scope']);
     await waitFor(() => expect(document.querySelector('article')!.textContent).toContain('TLS 1.3 removes RSA key exchange'));
-    expect(document.querySelector('article')!.textContent).toContain('notes.pdf');
+    const reply = document.querySelector('article')!.textContent!;
+    expect(reply).toContain('notes.pdf, page 2 · OCR');
+    expect(reply).toContain('Only part of the documents was read');
+    expect(reply).toContain('A backup model was used: deepseek/ds (provider timeout)');
+
+    typeText('And page 3?');
+    send();
+    await waitFor(() => expect(posts(calls)).toHaveLength(2));
+    expect(JSON.parse(posts(calls)[1].init!.body as string).agents.document_ids).toEqual(['doc_1']);
+    await waitFor(() => expect(document.querySelectorAll('article')).toHaveLength(2));
+    fireEvent.click(screen.getByRole('button', { name: 'Detach notes.pdf' }));
+    typeText('Something unrelated');
+    send();
+    await waitFor(() => expect(posts(calls)).toHaveLength(3));
+    expect(JSON.parse(posts(calls)[2].init!.body as string).agents.document_ids).toBeUndefined();
+    expect(calls.filter((c) => c.init?.method === 'DELETE')).toHaveLength(0); // detaching does not delete
+  });
+
+  test('server processing is shown page by page, can be cancelled, and blocks sending until done', async () => {
+    stubSpeech();
+    const uploads = fakeUploads();
+    const working = { ...info, status: 'processing', stage: 'ocr', progress: { done: 1, total: 3 }, usable: false };
+    const calls = stubApi((url, init) => (url.pathname === '/api/documents/doc_1' && init?.method !== 'DELETE' ? [200, working] : url.pathname === '/api/documents/doc_1' ? [200, {}] : undefined));
+    mount();
+    choose('Choose documents', [new File(['%PDF-1.4'], 'notes.pdf')]);
+    await waitFor(() => expect(uploads).toHaveLength(1));
+    uploads[0].answer(201, working);
+    expect(await screen.findByText('Reading with OCR (page 2 of 3)')).toBeTruthy();
+    typeText('Summarize');
+    send();
+    expect(posts(calls)).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel notes.pdf' }));
+    await waitFor(() => expect(calls.filter((c) => c.init?.method === 'DELETE')).toHaveLength(1));
+    expect(screen.queryByText('notes.pdf')).toBeNull();
+  });
+
+  test('dropped images are previewed and uploaded; their text can be viewed', async () => {
+    stubSpeech();
+    const uploads = fakeUploads();
+    stubApi((url) => (url.pathname === '/api/documents/doc_1/pages' ? [200, { document_id: 'doc_1', filename: 'receipt.png', total: 1, offset: 0, pages: [{ page_number: 1, method: 'ocr', confidence: 91.4, error_code: null, text: 'Total due 42.00' }] }] : undefined));
+    mount();
+    const files = [new File(['png-bytes'], 'receipt.png', { type: 'image/png' })];
+    fireEvent.drop(window, { dataTransfer: { types: ['Files'], files } });
+    expect(await screen.findByRole('img', { name: 'Preview of receipt.png' })).toBeTruthy();
+    await waitFor(() => expect(uploads).toHaveLength(1));
+    uploads[0].answer(201, { ...info, filename: 'receipt.png', file_type: 'png', page_count: 1 });
+    fireEvent.click(await screen.findByRole('button', { name: 'View text' }));
+    expect(await screen.findByText('Total due 42.00')).toBeTruthy();
+    expect(screen.getByText('Page 1 · OCR · 91% word confidence')).toBeTruthy();
+  });
+
+  test('stored documents can be listed, attached without re-uploading, and deleted after confirming', async () => {
+    stubSpeech();
+    const calls = stubApi((url, init) => (url.pathname === '/api/documents' ? [200, { documents: [info] }] : url.pathname === '/api/documents/doc_1' && init?.method === 'DELETE' ? [200, {}] : undefined));
+    mount();
+    const open = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Attachments and tools' }));
+      fireEvent.click(screen.getByRole('menuitem', { name: /Your documents/ }));
+    };
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Attach' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove notes.pdf' }));
+    expect(calls.filter((c) => c.init?.method === 'DELETE')).toHaveLength(0);
+    open();
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete notes.pdf' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
+    expect(await screen.findByText('No documents are stored.')).toBeTruthy();
+    expect(calls.filter((c) => c.init?.method === 'DELETE')).toHaveLength(1);
   });
 
   test('a failed upload is shown on the file and blocks sending', async () => {
@@ -450,7 +532,7 @@ describe('voice in the composer', () => {
     expect(box().value).toBe('still works');
   });
 
-  test('step inspection hides the whole composer and stops listening', async () => {
+  test('selecting a workflow step leaves the composer in place and keeps listening', async () => {
     stubSpeech();
     stubApi(startRun, one(done));
     mount();
@@ -459,10 +541,8 @@ describe('voice in the composer', () => {
     await waitFor(() => expect(document.querySelector('article')).toBeTruthy());
     fireEvent.click(voice());
     fireEvent.click(await screen.findByRole('button', { name: /Query Input/ }));
-    expect((screen.getByTestId('composer') as HTMLElement).hidden).toBe(true);
-    expect(FakeRecognition.last!.abort).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /Back to Chat/ }));
     expect((screen.getByTestId('composer') as HTMLElement).hidden).toBe(false);
+    expect(FakeRecognition.last!.abort).not.toHaveBeenCalled();
   });
 });
 

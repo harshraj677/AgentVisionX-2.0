@@ -12,6 +12,7 @@ from typing import Callable, Sequence
 
 from app.core.config import Settings
 from app.providers.base import LLMProvider, ProviderError, ProviderResult
+from app.providers.config_store import ProviderConfigStore
 from app.providers.registry import ProviderRegistry
 from app.router.availability import AvailabilityTracker, LatencyStats, ModelKey
 from app.router.classifier import TaskClassification
@@ -20,12 +21,18 @@ from app.schemas.routing import ModelStatus, Policy, ProviderModels, RouterModel
 
 logger = logging.getLogger("agentvision.router")
 
-# Provider failures after which trying a DIFFERENT model can help. Never used to retry the same model.
-FALLBACK_CODES = {"provider_timeout", "provider_error", "rate_limited", "provider_auth_error", "model_not_found"}
+# Provider failures after which trying a DIFFERENT model can help. A rejected key, an exhausted account, a bad request
+# or a safety refusal is reported instead: switching would hide a problem that needs a person.
+FALLBACK_CODES = {"provider_timeout", "provider_error", "rate_limited", "provider_overloaded", "model_not_found"}
+# Temporary failures worth repeating on the same model, if retries are configured.
+RETRY_CODES = {"provider_timeout", "provider_error", "rate_limited", "provider_overloaded"}
 
 _SETUP_HINT = {
     "gemini": ("Gemini", "GEMINI_API_KEY"),
     "openai": ("OpenAI", "OPENAI_API_KEY"),
+    "xai": ("xAI Grok", "XAI_API_KEY"),
+    "deepseek": ("DeepSeek", "DEEPSEEK_API_KEY"),
+    "anthropic": ("Anthropic Claude", "ANTHROPIC_API_KEY"),
 }
 
 
@@ -73,6 +80,11 @@ class RoutePlan:
     policy: Policy
     ordered: list[Candidate]  # ordered[0] is the primary; the rest are potential fallbacks, best first
     reason: str
+    sensitive: bool = False
+    chain: bool = False  # the operator ordered the backups, so failover follows that order whatever the price
+    max_retries: int = 0
+    timeout: float | None = None
+    max_tokens: int | None = None
 
 
 @dataclass
@@ -104,21 +116,31 @@ class ModelRouter:
         registry: ProviderRegistry,
         tracker: AvailabilityTracker | None = None,
         stats: LatencyStats | None = None,
+        config: ProviderConfigStore | None = None,
     ):
         self._settings = settings
         self._registry = registry
+        self.config = config or ProviderConfigStore()
         self.tracker = tracker or AvailabilityTracker(settings.router_failure_threshold, settings.router_cooldown_seconds)
         self.stats = stats or LatencyStats()
-        # recorder(provider, model, usage or None, outcome): told once about every real provider call.
-        self.recorder: Callable[..., None] = lambda *_: None
+        # recorder(provider, model, usage or None, outcome, **details): told once about every real provider call.
+        self.recorder: Callable[..., None] = lambda *_, **__: None
+        self.last_success: dict[str, float] = {}  # provider -> wall-clock time, this process only
 
     # ---- eligibility ---------------------------------------------------------------------------
 
+    def provider(self, name: str) -> LLMProvider | None:
+        return self._registry.get(name)
+
+    def priority(self) -> list[str]:
+        """The administrator's provider order (primary first), from Settings or ROUTER_PROVIDER_PRIORITY."""
+        return list(self.config.get().priority) or self._settings.provider_priority
+
     def _ordered_providers(self) -> list[LLMProvider]:
         providers = [p for n in self._registry.names() if (p := self._registry.get(n))]
-        allowed = self._settings.allowed_providers
-        if allowed:  # honour the order the operator listed
-            providers.sort(key=lambda p: allowed.index(p.name) if p.name in allowed else len(allowed))
+        order = self.priority() or self._settings.allowed_providers
+        if order:  # honour the order the operator listed
+            providers.sort(key=lambda p: order.index(p.name) if p.name in order else len(order))
         return providers
 
     def _provider_block_reason(self, p: LLMProvider, sensitive: bool) -> str | None:
@@ -131,6 +153,10 @@ class ModelRouter:
             return "adapter not implemented yet"
         if not p.is_configured():
             return "not configured"
+        if not p.is_enabled():
+            return "not enabled (turn it on in Settings)"
+        if not p.list_models():
+            return "no model is set"
         return None
 
     def _candidate(self, p: LLMProvider, model: str) -> Candidate:
@@ -148,7 +174,12 @@ class ModelRouter:
 
     def eligible(self, provider: str | None = None, sensitive: bool = False) -> list[Candidate]:
         out: list[Candidate] = []
-        for p in self._ordered_providers():
+        providers = self._ordered_providers()
+        if sensitive and not self._settings.sensitive_providers:
+            # Confirmed personal data never moves to a backup provider unless ROUTER_SENSITIVE_PROVIDERS says it may:
+            # only the first usable provider receives it, even while that one is failing.
+            providers = [p for p in providers if not self._provider_block_reason(p, False)][:1]
+        for p in providers:
             if provider and p.name != provider:
                 continue
             if self._provider_block_reason(p, sensitive):
@@ -210,6 +241,7 @@ class ModelRouter:
         provider: str | None,
         model: str | None,
         sensitive: bool,
+        agent: str | None = None,
     ) -> RoutePlan:
         policy = policy or self._settings.router_default_policy
         if provider:
@@ -217,11 +249,46 @@ class ModelRouter:
         cands = self.eligible(provider, sensitive)
 
         if policy == "manual":
-            return self._plan_manual(task, model, cands)
+            plan = self._plan_manual(task, model, cands)
+            plan.sensitive = sensitive
+            return plan
         if not cands:
             self._raise_no_candidates(provider)
         ordered, reason = self._rank(policy, task, cands)
-        return RoutePlan(task, policy, ordered, reason)
+        config = self.config.get()
+        chain = bool(self.priority())
+        if chain:  # each provider's default model first, in priority order; extra models after all of them
+            ordered = sorted(ordered, key=lambda c: (not c.is_default, [x.provider for x in cands].index(c.provider)))
+            mapped = self._settings.router_task_models.get(task.task_type) if task.is_known else None  # type: ignore[call-overload]
+            ordered.sort(key=lambda c: c.model != mapped)
+            reason = f"{policy}: provider priority puts {ordered[0].provider}/{ordered[0].model} first"
+        retries = config.max_retries if config.max_retries is not None else self._settings.router_max_retries
+        plan = RoutePlan(task, policy, ordered, reason, sensitive=sensitive, chain=chain, max_retries=retries)
+        override = config.agents.get(agent) if agent and not provider else None
+        if override:
+            self._apply_agent(plan, agent, override)
+        return plan
+
+    def _apply_agent(self, plan: RoutePlan, agent: str, policy) -> None:
+        """The agent's own primary and backup go first (when they are eligible for this request)."""
+        plan.timeout, plan.max_tokens = policy.timeout_seconds, policy.max_output_tokens
+        if policy.max_retries is not None:
+            plan.max_retries = policy.max_retries
+        preferred: list[Candidate] = []
+        for name, model in ((policy.primary_provider, policy.primary_model), (policy.backup_provider, policy.backup_model)):
+            if not name:
+                continue
+            match = next((c for c in plan.ordered if c.provider == name and (c.model == model if model else c.is_default)), None)
+            if match is None and model:  # a model chosen for this agent that is not the provider's listed one
+                p = self._registry.get(name)
+                if p and any(c.provider == name for c in plan.ordered) and self.tracker.is_available((name, model)):
+                    match = self._candidate(p, model)
+            if match and match not in preferred:
+                preferred.append(match)
+        if preferred:
+            plan.ordered = preferred + [c for c in plan.ordered if c not in preferred]
+            plan.chain = True
+            plan.reason = f"{agent} agent setting: {preferred[0].provider}/{preferred[0].model} first"
 
     def _require_usable_provider(self, name: str) -> None:
         p = self._registry.get(name)
@@ -309,7 +376,8 @@ class ModelRouter:
         self, plan: RoutePlan, failed: Candidate, exc: ProviderError, remaining: list[Candidate], used: int, started: float
     ) -> Candidate | None:
         s = self._settings
-        if plan.policy == "manual" or s.router_fallback == "off" or used >= s.router_max_fallbacks:
+        limit = max(s.router_max_fallbacks, min(4, len({c.provider for c in plan.ordered}) - 1)) if plan.chain else s.router_max_fallbacks
+        if plan.policy == "manual" or s.router_fallback == "off" or used >= limit:
             return None
         if exc.code not in FALLBACK_CODES:
             return None
@@ -318,7 +386,9 @@ class ModelRouter:
         for cand in remaining:
             if not self.tracker.is_available(cand.key):
                 continue
-            if s.router_fallback == "cheaper_or_equal":
+            if plan.sensitive and not s.sensitive_providers and cand.provider != failed.provider:
+                continue
+            if s.router_fallback == "cheaper_or_equal" and not plan.chain:
                 # Never silently move to a pricier model: both prices must be known and the new one no higher.
                 if failed.cost is None or cand.cost is None or cand.cost > failed.cost:
                     continue
@@ -337,38 +407,66 @@ class ModelRouter:
         current = remaining.pop(0)
         attempts: list[RoutingAttempt] = []
         fallback_reason: str | None = None
-        used = 0
-        extra = {"system": system} if system else {}  # only passed when set, so existing adapters are unaffected
+        used = retry = 0
+        # Only passed when set, so adapters need not know about options nobody uses.
+        extra = {k: v for k, v in (("system", system), ("max_tokens", plan.max_tokens)) if v}
         while True:
             provider = self._registry.get(current.provider)
             assert provider is not None
             notify(current.provider, current.model, "started")
             t0 = time.perf_counter()
+
+            def details() -> dict:
+                return {"latency_ms": round((time.perf_counter() - t0) * 1000), "task": plan.task.task_type,
+                        "retry": retry, "fallback_reason": fallback_reason}
+
             try:
-                result = await provider.generate(messages, current.model, **extra)
+                call = provider.generate(messages, current.model, **extra)
+                if plan.timeout is None:
+                    result = await call
+                else:
+                    try:
+                        result = await asyncio.wait_for(call, plan.timeout)
+                    except (asyncio.TimeoutError, TimeoutError):
+                        raise ProviderError(504, "provider_timeout", f"{current.provider} did not respond in time.") from None
             except asyncio.CancelledError:  # sent, but no usage will ever arrive for it
-                self.recorder(current.provider, current.model, None, "cancelled")
+                self.recorder(current.provider, current.model, None, "cancelled", **details())
                 raise
             except ProviderError as exc:
-                self.recorder(current.provider, current.model, None, exc.code)
+                self.recorder(current.provider, current.model, None, exc.code, **details())
                 self.tracker.record_failure(current.key, exc.code)
                 notify(current.provider, current.model, exc.code)
                 attempts.append(RoutingAttempt(provider=current.provider, model=current.model, outcome=exc.code))
+                if self._may_retry(plan, current, exc, retry, started):
+                    await asyncio.sleep(self._settings.router_retry_base_delay_seconds * (2 ** retry))
+                    retry += 1
+                    continue
                 nxt = self._next_fallback(plan, current, exc, remaining, used, started)
                 logger.info(
                     "route attempt failed request_id=%s provider=%s model=%s code=%s fallback_to=%s",
-                    request_id, current.provider, current.model, exc.code, nxt.model if nxt else None,
+                    request_id, current.provider, current.model, exc.code, f"{nxt.provider}/{nxt.model}" if nxt else None,
                 )
                 if nxt is None:
                     raise RoutedFailure(exc, attempts) from None
                 fallback_reason = f"{current.provider}/{current.model} failed ({exc.code})"
                 used += 1
+                retry = 0
                 remaining.remove(nxt)
                 current = nxt
                 continue
-            self.recorder(current.provider, result.model, result.usage, "success")
+            self.recorder(current.provider, result.model, result.usage, "success", **details())
             notify(current.provider, current.model, "success")
             self.tracker.record_success(current.key)
+            self.last_success[current.provider] = time.time()
             self.stats.record(current.key, (time.perf_counter() - t0) * 1000)
             attempts.append(RoutingAttempt(provider=current.provider, model=current.model, outcome="success"))
             return RouteOutcome(result, current, plan, attempts, fallback_reason)
+
+    def _may_retry(self, plan: RoutePlan, current: Candidate, exc: ProviderError, retry: int, started: float) -> bool:
+        if retry >= plan.max_retries or exc.code not in RETRY_CODES:
+            return False
+        if not self.tracker.is_available(current.key):  # the circuit breaker has opened
+            return False
+        s = self._settings
+        wait = s.router_retry_base_delay_seconds * (2 ** retry)
+        return time.monotonic() - started + wait + (plan.timeout or s.provider_timeout_seconds) <= s.router_total_timeout_seconds

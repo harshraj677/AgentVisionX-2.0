@@ -4,12 +4,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { chatHistory, runRecord, type RunRecord } from '@/services/runRecord';
-import type { AgentId, AgentRunResult } from '@/types/agents';
-import type { DocumentPassage } from '@/types/documents';
+import type { AgentId, AgentRunResult, ModelFallback } from '@/types/agents';
+import type { DocumentReference } from '@/types/documents';
 import type { ExecutionSnapshot } from '@/types/execution';
 
 import { api, ApiError } from './api';
-import { documents } from './documents';
+import { scopeHeaders } from './documents';
 import { hold } from './live';
 
 export interface ChatMessage {
@@ -23,11 +23,15 @@ export interface ChatMessage {
   note?: boolean;
   /** Tool chosen for this question: the agents to run instead of letting the router decide. */
   agents?: AgentId[];
-  /** Documents attached to this question; it is answered from them by the documents service. */
+  /** Documents the agents may read for this question. They carry over to follow-ups until detached. */
   documents?: { id: string; filename: string }[];
   /** Passages a document answer was built from. */
-  passages?: DocumentPassage[];
+  passages?: DocumentReference[];
   evidence?: string;
+  /** True when only part of the documents was read. */
+  partial?: boolean;
+  /** Present when a backup model wrote part of this reply. */
+  fallbacks?: ModelFallback[];
 }
 
 export interface SendOptions {
@@ -140,7 +144,21 @@ export function ChatProvider({ userId, children }: { userId: string; children: R
           : {
               ...c,
               updatedAt: Date.now(),
-              messages: [...c.messages, { id: makeId(), role: 'assistant', content: result.response, createdAt: Date.now(), executionId, run: runRecord(final) }],
+              messages: [
+                ...c.messages,
+                {
+                  id: makeId(),
+                  role: 'assistant',
+                  content: result.response,
+                  createdAt: Date.now(),
+                  executionId,
+                  run: runRecord(final),
+                  ...(result.document_references
+                    ? { passages: result.document_references.passages, evidence: result.document_references.evidence_status, partial: !result.document_references.complete }
+                    : {}),
+                  ...(result.model_fallbacks?.length ? { fallbacks: result.model_fallbacks } : {}),
+                },
+              ],
             },
       );
       setStatus(id, undefined);
@@ -156,26 +174,21 @@ export function ChatProvider({ userId, children }: { userId: string; children: R
       setStatus(id, { state: 'sending' });
       let executionId: string | undefined;
       try {
-        if (last.documents?.length) {
-          // Questions about attached documents use the documents service (retrieval over the indexed passages).
-          const answer = await documents.ask({ question: last.content, document_ids: last.documents.map((d) => d.id), privacy_ack: acknowledged });
-          patch(id, (c) => ({
-            ...c,
-            updatedAt: Date.now(),
-            messages: [...c.messages, { id: makeId(), role: 'assistant', content: answer.answer, createdAt: Date.now(), passages: answer.passages, evidence: answer.evidence_status }],
-          }));
-          return setStatus(id, undefined);
-        }
-        const started = await api.startExecution({
-          workflow: 'agents',
-          // Not acknowledged up front: a privacy warning comes back for the user to read and confirm.
-          agents: {
-            ...chatHistory(conversation.messages.filter((m) => !m.note)),
-            conversation_id: id,
-            privacy_ack: acknowledged,
-            ...(last.agents?.length ? { agents: last.agents } : {}),
+        const documentIds = last.documents?.map((d) => d.id) ?? [];
+        const started = await api.startExecution(
+          {
+            workflow: 'agents',
+            // Not acknowledged up front: a privacy warning comes back for the user to read and confirm.
+            agents: {
+              ...chatHistory(conversation.messages.filter((m) => !m.note)),
+              conversation_id: id,
+              privacy_ack: acknowledged,
+              ...(last.agents?.length ? { agents: last.agents } : {}),
+              ...(documentIds.length ? { document_ids: documentIds } : {}),
+            },
           },
-        });
+          documentIds.length ? await scopeHeaders() : undefined,
+        );
         executionId = started.execution_id;
         patch(id, (c) => ({ ...c, messages: c.messages.map((m) => (m.id === last.id ? { ...m, executionId } : m)) }));
         await finish(id, executionId, started);

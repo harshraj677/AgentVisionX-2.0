@@ -21,6 +21,10 @@ class StoreUnavailable(Exception):
     pass
 
 
+class StoreNotMigrated(StoreUnavailable):
+    """The database answers, but a table or column this version needs is missing."""
+
+
 @dataclass
 class DocumentRecord:
     id: str
@@ -40,6 +44,10 @@ class DocumentRecord:
     index_version: int = 0
     uploaded_at: datetime | None = None
     processed_at: datetime | None = None
+    stage: str | None = None
+    progress_done: int = 0
+    progress_total: int = 0
+    doc_info: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -78,11 +86,11 @@ def _vector_literal(vector: list[float]) -> str:
 _COLUMNS = (
     "id, filename, file_type, size_bytes, status, page_count, char_count, error_code, privacy_required_action, "
     "privacy_decision, privacy_categories, embedding_model, embedding_dimensions, chunk_count, index_version, "
-    "uploaded_at, processed_at"
+    "uploaded_at, processed_at, stage, progress_done, progress_total, doc_info"
 )
 _UPDATABLE = {
     "status", "error_code", "privacy_required_action", "privacy_decision", "privacy_categories", "privacy_decided_at",
-    "processed_at", "page_count", "char_count", "indexing_started_at",
+    "processed_at", "page_count", "char_count", "indexing_started_at", "stage", "progress_done", "progress_total", "doc_info",
 }
 
 
@@ -92,7 +100,18 @@ def _record(row) -> DocumentRecord:
         char_count=row[6], error_code=row[7], privacy_required_action=row[8], privacy_decision=row[9],
         privacy_categories=dict(row[10] or {}), embedding_model=row[11], embedding_dimensions=row[12],
         chunk_count=row[13], index_version=row[14], uploaded_at=row[15], processed_at=row[16],
+        stage=row[17], progress_done=row[18], progress_total=row[19], doc_info=dict(row[20] or {}),
     )
+
+
+_INSERT_PAGE = (
+    "INSERT INTO rag_document_pages (document_id, page_index, page_number, text, method, confidence, error_code) "
+    "VALUES (%s, %s, %s, %s, %s, %s, %s)"
+)
+
+
+def _page_row(document_id, p: Page) -> tuple:
+    return (document_id, p.index, p.number, p.text, p.method, p.confidence, p.error_code)
 
 
 def _uuid(value: str) -> uuid.UUID | None:
@@ -144,6 +163,8 @@ class PostgresDocumentStore:
                 raise
             except Exception as exc:  # driver/pool errors: never surface their text (it can contain data)
                 logger.error("document store error: %s", type(exc).__name__)
+                if type(exc).__name__ in ("UndefinedTable", "UndefinedColumn"):
+                    raise StoreNotMigrated() from None
                 raise StoreUnavailable() from None
 
         return await asyncio.to_thread(work)
@@ -164,11 +185,9 @@ class PostgresDocumentStore:
                 f"VALUES (%s, %s, %s, %s, %s, %s, %s, 'processing', now()) RETURNING {_COLUMNS}",
                 (doc_id, owner, filename, file_type, size_bytes, len(pages), sum(len(p.text) for p in pages)),
             ).fetchone()
-            with conn.cursor() as cur:
-                cur.executemany(
-                    "INSERT INTO rag_document_pages (document_id, page_index, page_number, text) VALUES (%s, %s, %s, %s)",
-                    [(doc_id, p.index, p.number, p.text) for p in pages],
-                )
+            if pages:
+                with conn.cursor() as cur:
+                    cur.executemany(_INSERT_PAGE, [_page_row(doc_id, p) for p in pages])
             return _record(row)
 
         return await self._run(fn)
@@ -196,11 +215,11 @@ class PostgresDocumentStore:
 
         def fn(conn):
             rows = conn.execute(
-                "SELECT p.page_index, p.page_number, p.text FROM rag_document_pages p JOIN rag_documents d ON d.id = p.document_id "
+                "SELECT p.page_index, p.page_number, p.text, p.method, p.confidence, p.error_code FROM rag_document_pages p JOIN rag_documents d ON d.id = p.document_id "
                 "WHERE p.document_id = %s AND d.owner_scope = %s ORDER BY p.page_index",
                 (did, owner),
             ).fetchall()
-            return [Page(r[0], r[1], r[2]) for r in rows]
+            return [Page(r[0], r[1], r[2], r[3], r[4], r[5]) for r in rows]
 
         return await self._run(fn)
 
@@ -213,8 +232,7 @@ class PostgresDocumentStore:
             conn.execute("DELETE FROM rag_document_pages WHERE document_id = %s", (did,))
             with conn.cursor() as cur:
                 cur.executemany(
-                    "INSERT INTO rag_document_pages (document_id, page_index, page_number, text) VALUES (%s, %s, %s, %s)",
-                    [(did, p.index, p.number, p.text) for p in pages],
+                    _INSERT_PAGE, [_page_row(did, p) for p in pages],
                 )
 
         await self._run(fn)
@@ -224,8 +242,9 @@ class PostgresDocumentStore:
         if bad:
             raise ValueError(f"not updatable: {sorted(bad)}")
         did = _uuid(document_id)
-        if "privacy_categories" in fields:
-            fields["privacy_categories"] = json.dumps(fields["privacy_categories"])
+        for key in ("privacy_categories", "doc_info"):
+            if key in fields:
+                fields[key] = json.dumps(fields[key])
         sets = ", ".join(f"{k} = %s" for k in fields)
 
         def fn(conn):
@@ -343,7 +362,9 @@ class PostgresDocumentStore:
             try:
                 with psycopg.connect(self._dsn, connect_timeout=3, autocommit=True) as conn:
                     conn.execute("SET statement_timeout = 3000")
-                    row = conn.execute("SELECT to_regclass('public.rag_meta') IS NOT NULL").fetchone()
+                    row = conn.execute(  # the newest column too, so a database behind on migrations is reported
+                        "SELECT to_regclass('public.rag_meta') IS NOT NULL AND EXISTS (SELECT 1 FROM pg_attribute"
+                        " WHERE attrelid = to_regclass('public.rag_documents') AND attname = 'stage')").fetchone()
                     if row and row[0]:
                         return "ok"
                     logger.warning("document store reachable but not migrated (run: python -m app.db.migrate)")

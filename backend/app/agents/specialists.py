@@ -13,6 +13,8 @@ from app.agents.contracts import AgentInput, SourceReference
 from app.agents.llm import AgentLLM, UsageMeter, parse_json
 from app.core.config import Settings
 from app.core.errors import AppError
+from app.documents.grounding import AGENT_RULES
+from app.documents.grounding import check_citations as check_document_citations
 from app.research.grounding import build_user_message, check_citations
 from app.research.sources import select_sources
 from app.research.tavily import ResearchError, SearchClient
@@ -103,6 +105,10 @@ class Tools:
 Observer = Callable[[str, str, str], None] | None
 
 
+def _system(base: str, inp: AgentInput) -> str:
+    return base + AGENT_RULES if inp.context.get("documents") else base
+
+
 async def _safe_structure(tools: Tools, value: Any) -> Any:
     """The response privacy policy applied to every string in a model's structured reply."""
 
@@ -143,6 +149,9 @@ def _prompt(inp: AgentInput) -> str:
         blocks.append(f"Query: {inp.user_query}")
     if inp.context.get("conversation"):
         blocks.insert(1, f"<<<EARLIER CONVERSATION (context only)>>>\n{inp.context['conversation']}\n<<<END CONVERSATION>>>")
+    documents = inp.context.get("documents")
+    if documents:
+        blocks.append(documents)
     upstream = _upstream_text(inp)
     if upstream:
         blocks.append(upstream)
@@ -170,10 +179,14 @@ async def search_agent(tools: Tools, inp: AgentInput, meter: UsageMeter, observe
     meta = inp.relevant_metadata
     depth = meta.get("search_depth") or s.research_default_depth
     max_sources = min(meta.get("max_sources") or s.research_max_results, s.research_max_results)
+    notify = observer or (lambda *_: None)
+    notify("tavily", "search", "started")  # logged only; the query itself is never written to the log
     try:
         found = await tools.search.search(query, max_results=max_sources, depth=depth, time_range=meta.get("time_range"))
     except ResearchError as exc:
+        notify("tavily", "search", exc.code)
         raise AppError(exc.status_code, exc.code, exc.message) from None
+    notify("tavily", "search", "success")
     report = select_sources(found.results, retrieved_at=found.retrieved_at, max_sources=max_sources,
                             per_source_chars=s.research_max_source_chars, total_chars=s.research_max_total_source_chars)
     if not report.sources:
@@ -183,7 +196,8 @@ async def search_agent(tools: Tools, inp: AgentInput, meter: UsageMeter, observe
         for x in report.sources])
     refs = [
         SourceReference(id=x.id, title=title or x.domain, url=x.url, domain=x.domain, snippet=snippet,
-                        published_date=x.published_date, retrieved_at=x.retrieved_at, flags=x.flags, evidence=x.evidence)
+                        published_date=x.published_date, retrieved_at=x.retrieved_at, flags=x.flags, evidence=x.evidence,
+                        score=x.score)
         for x, (title, snippet) in zip(report.sources, shown)
     ]
     return Work(
@@ -202,7 +216,7 @@ async def research_agent(tools: Tools, inp: AgentInput, meter: UsageMeter, obser
     sources = _sources(inp)
     if not sources:
         raise AppError(424, "upstream_output_unavailable", "There are no search results to research.")
-    text = await tools.llm.text(RESEARCH_SYSTEM, _prompt(inp), TaskClassification("research", "high", ("research_agent",)),
+    text = await tools.llm.text(_system(RESEARCH_SYSTEM, inp), _prompt(inp), TaskClassification("research", "high", ("research_agent",)),
                                 meter, observer)
     data = parse_json(text, ResearchFindings)
     valid = {s.id for s in sources}
@@ -224,7 +238,7 @@ async def research_agent(tools: Tools, inp: AgentInput, meter: UsageMeter, obser
 
 
 async def analysis_agent(tools: Tools, inp: AgentInput, meter: UsageMeter, observer: Observer) -> Work:
-    text = await tools.llm.text(ANALYSIS_SYSTEM, _prompt(inp), TaskClassification("reasoning", "high", ("analysis_agent",)),
+    text = await tools.llm.text(_system(ANALYSIS_SYSTEM, inp), _prompt(inp), TaskClassification("reasoning", "high", ("analysis_agent",)),
                                 meter, observer)
     safe = await _safe_structure(tools, parse_json(text, AnalysisResult).model_dump())
     result = (safe["summary"] + _bullets("Analysis", safe["points"])
@@ -240,7 +254,7 @@ async def writing_agent(tools: Tools, inp: AgentInput, meter: UsageMeter, observ
         prompt += (f"\n\nA reviewer rejected your previous draft. Fix these points and keep what was right.\n"
                    f"Corrections: {json.dumps(revision['corrections'])}\n"
                    f"<<<PREVIOUS DRAFT>>>\n{revision['draft']}\n<<<END>>>")
-    text = await tools.llm.text(WRITING_SYSTEM, prompt, TaskClassification("unknown", "low", ("writing_agent",)),
+    text = await tools.llm.text(_system(WRITING_SYSTEM, inp), prompt, TaskClassification("unknown", "low", ("writing_agent",)),
                                 meter, observer)
     reply, privacy = await tools.response_privacy.process(text, tools.request_id)
     return Work(reply, {"characters": len(reply), "response_privacy": privacy.model_dump()}, _sources(inp), {})
@@ -253,12 +267,26 @@ async def quality_agent(tools: Tools, inp: AgentInput, meter: UsageMeter, observ
     # The draft is passed once, as the draft; the other upstream results stay as reference material.
     reference = inp.model_copy(update={"upstream_outputs": {k: v for k, v in inp.upstream_outputs.items() if k != "writing"}})
     text = await tools.llm.text(
-        QUALITY_SYSTEM, f"{_prompt(reference)}\n\n<<<DRAFT TO REVIEW>>>\n{draft}\n<<<END DRAFT>>>",
+        _system(QUALITY_SYSTEM, inp), f"{_prompt(reference)}\n\n<<<DRAFT TO REVIEW>>>\n{draft}\n<<<END DRAFT>>>",
         TaskClassification("reasoning", "high", ("quality_agent",)), meter, observer)
     verdict = await _safe_structure(tools, parse_json(text, QualityVerdict).model_dump())
     approved = verdict["approved"] and verdict["addresses_request"]
     # Deterministic checks the model cannot override.
     sources = _sources(inp)
+    passages = inp.context.get("passages")
+    document_cited = False
+    if passages:
+        found = check_document_citations(draft, passages)
+        document_cited = bool(found.cited_refs)
+        problems = []
+        if found.invalid_citations_removed:
+            problems.append(f"{found.invalid_citations_removed} document reference(s) match no passage.")
+        if found.evidence_status == "uncited" and not sources:
+            problems.append("The draft cites none of the document passages.")
+        if problems:
+            approved = False
+            verdict["citation_issues"] += problems
+            verdict["corrections"].append("Cite document claims only with the listed [Dn] passage references.")
     if sources:
         report = check_citations(draft, sources)
         problems = []
@@ -266,7 +294,7 @@ async def quality_agent(tools: Tools, inp: AgentInput, meter: UsageMeter, observ
             problems.append(f"{report.invalid_citations_removed} citation(s) point to no source.")
         if report.unverified_links_removed:
             problems.append(f"{report.unverified_links_removed} link(s) are not among the sources.")
-        if report.evidence_status == "uncited":
+        if report.evidence_status == "uncited" and not document_cited:
             problems.append("The draft cites none of the sources.")
         if problems:
             approved = False

@@ -81,14 +81,26 @@ table.data td {
 table.data tbody tr:hover {
   background: var(--subtle);
 }
+table.data.compact th {
+  padding: 4px 8px;
+}
+table.data.compact td {
+  padding: 4px 8px;
+}
 table.data .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+.prose-chat {
+  line-height: 1.65;
+}
 .prose-chat > * + * {
   margin-top: 0.7em;
+}
+.prose-chat li + li {
+  margin-top: 0.2em;
 }
 .prose-chat h1,
 .prose-chat h2,
@@ -115,12 +127,16 @@ table.data .num {
   border-radius: 4px;
   padding: 1px 4px;
 }
-.prose-chat pre {
+.prose-chat .code-block {
   background: var(--subtle);
   border: 1px solid var(--line);
   border-radius: 6px;
-  padding: 12px;
+  overflow: hidden;
+}
+.prose-chat pre {
+  padding: 10px 12px;
   overflow-x: auto;
+  line-height: 1.5;
 }
 .prose-chat pre code {
   padding: 0;

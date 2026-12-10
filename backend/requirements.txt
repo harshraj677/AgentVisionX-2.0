@@ -13,5 +13,11 @@ pypdf==6.20.1  # PDF text extraction (parses only; never executes PDF content)
 python-multipart==0.0.32  # file uploads
 PyJWT==2.15.1  # AUTH_MODE=oidc: RS256 access-token verification against the issuer's JWKS
 cryptography==50.0.2  # RSA support for PyJWT (was already installed as a transitive dependency)
+pypdfium2==5.15.2  # renders scanned PDF pages for OCR (Apache-2.0/BSD; chosen over AGPL PyMuPDF)
+Pillow==13.0.0  # image reading and OCR preprocessing
+numpy==2.4.6  # deskew estimation (was already installed as a transitive dependency)
+openai==3.66.0  # OpenAI, and the OpenAI-compatible xAI and DeepSeek APIs
+anthropic==2.19.0  # Anthropic Claude
+# OCR also needs the Tesseract program (not a Python package): see docs/DOCUMENT_INTELLIGENCE.md
 # test-only
 pytest==9.1.1

@@ -42,6 +42,7 @@ class Source:
     published_date: str | None
     retrieved_at: str
     flags: list[str] = field(default_factory=list)
+    score: float | None = None  # the search service's own relevance figure
 
 
 @dataclass
@@ -158,7 +159,7 @@ def select_sources(
         report.sources.append(
             Source(
                 id=len(report.sources) + 1, title=title, url=url, domain=domain, evidence=evidence, snippet=snippet,
-                published_date=(r.published_date or "")[:40] or None, retrieved_at=retrieved_at, flags=flags,
+                published_date=(r.published_date or "")[:40] or None, retrieved_at=retrieved_at, flags=flags, score=r.score,
             )
         )
     return report

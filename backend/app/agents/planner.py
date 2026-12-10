@@ -29,5 +29,6 @@ def build_plan(decision: RoutingDecision) -> list[PlanStep]:
         if node_id("research") not in required:
             required.append(node_id("research"))
     steps.append(PlanStep(node_id=node_id("writing"), agent_id="writing", depends_on=required, optional_depends_on=optional))
-    steps.append(PlanStep(node_id=node_id("quality"), agent_id="quality", depends_on=[node_id("writing")]))
+    if "quality" in selected:
+        steps.append(PlanStep(node_id=node_id("quality"), agent_id="quality", depends_on=[node_id("writing")]))
     return steps

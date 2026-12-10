@@ -11,6 +11,7 @@ from app.core.errors import AppError
 from app.router.classifier import TaskClassification
 from app.router.router import ModelRouter, RoutedFailure, RoutingError
 from app.schemas.chat import ChatMessage, Usage
+from app.usage.context import usage_agent
 
 T = TypeVar("T", bound=BaseModel)
 _FENCE = re.compile(r"^\s*```(?:json)?\s*|\s*```\s*$", re.I)
@@ -23,6 +24,7 @@ class UsageMeter:
     calls: list[Usage] = field(default_factory=list)
     models: list[str] = field(default_factory=list)
     failed_calls: int = 0  # real provider calls that returned nothing, so reported no usage
+    fallbacks: list[dict] = field(default_factory=list)  # answers a backup model wrote, and why (codes only)
 
     @property
     def unreported_calls(self) -> int:
@@ -43,6 +45,7 @@ class UsageMeter:
         self.calls += other.calls
         self.models += other.models
         self.failed_calls += other.failed_calls
+        self.fallbacks += other.fallbacks
 
 
 @dataclass(frozen=True)
@@ -61,7 +64,7 @@ class AgentLLM:
                    observer: Callable[[str, str, str], None] | None = None) -> str:
         c = self._choice
         try:
-            plan = self._router.plan(task, c.policy, c.provider, c.model, sensitive=c.sensitive)
+            plan = self._router.plan(task, c.policy, c.provider, c.model, sensitive=c.sensitive, agent=usage_agent.get())
         except RoutingError as exc:
             raise AppError(exc.status_code, exc.code, exc.message, exc.details) from None
         in_flight = 0
@@ -88,6 +91,10 @@ class AgentLLM:
             raise AppError(failure.error.status_code, failure.error.code, failure.error.message) from None
         meter.calls.append(outcome.result.usage)
         meter.models.append(f"{outcome.selected.provider}/{outcome.result.model}")
+        info = outcome.info()
+        if info.fallback_used:
+            meter.fallbacks.append({"agent": usage_agent.get(), "provider": outcome.selected.provider,
+                                    "model": outcome.result.model, "reason": info.fallback_reason})
         return outcome.result.text
 
 

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
+import { ProviderSettings } from '~/components/provider-settings';
 import { useSession } from '~/components/providers';
 import { ConnectionStatus, useHealth } from '~/components/shell';
 import { Button, Field, Panel, Tabs } from '~/components/ui';
@@ -60,6 +61,7 @@ export default function SettingsPage() {
           token can never be sent elsewhere.
         </p>
       </Panel>
+      <ProviderSettings />
       <Panel title="Appearance">
         <div className="px-4 py-3">
           <Tabs value={theme} options={THEMES} onChange={change} />

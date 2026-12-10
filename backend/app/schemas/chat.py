@@ -7,6 +7,9 @@ from app.schemas.routing import RoutingInfo
 from app.schemas.privacy import PrivacyStatus, PrivacySummary, ResponsePrivacy
 
 
+ProviderName = Literal["gemini", "openai", "xai", "deepseek", "anthropic"]
+
+
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1)
@@ -14,7 +17,7 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1)
-    provider: Literal["gemini", "openai"] | None = Field(
+    provider: ProviderName | None = Field(
         default=None, description="Optional: restrict routing to one provider. Omit to let the router choose."
     )
     model: str | None = Field(

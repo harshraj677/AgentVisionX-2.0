@@ -18,7 +18,7 @@ from app.executions.workflows import WORKFLOWS
 from app.schemas.chat import Usage
 from app.schemas.execution import (
     EdgeStatus, EventType, ExecutionEdge, ExecutionError, ExecutionEvent, ExecutionLog, ExecutionNode,
-    ExecutionSnapshot, LogLevel, NodeError, NodeStatus, WorkflowName,
+    ExecutionSnapshot, LogKind, LogLevel, NodeError, NodeStatus, WorkflowName,
 )
 
 MAX_TEXT_CHARS = 4000  # longest query / reply copy kept in a node
@@ -59,7 +59,7 @@ class NullTrace:
     def stage(self, node_id: str, input: dict[str, Any] | None = None) -> Iterator[NodeRun]:
         yield NodeRun()
 
-    def log(self, level: LogLevel, message: str, node_id: str | None = None) -> None:
+    def log(self, level: LogLevel, message: str, node_id: str | None = None, kind: LogKind = "info") -> None:
         pass
 
     def approve_query(self, text: str) -> None:
@@ -147,12 +147,12 @@ class ExecutionRecorder(NullTrace):
 
     # ---- logs ---------------------------------------------------------------------------------------------------
 
-    def log(self, level: LogLevel, message: str, node_id: str | None = None) -> None:
+    def log(self, level: LogLevel, message: str, node_id: str | None = None, kind: LogKind = "info") -> None:
         if self.finished:  # nothing may follow the terminal event
             return
         entry = ExecutionLog(
             id=len(self.state.logs) + 1, timestamp=utc_now(), execution_id=self.execution_id,
-            node_id=node_id, level=level, message=message,
+            node_id=node_id, level=level, message=message, kind=kind,
         )
         self.state.logs.append(entry)
         is_agent = node_id is not None and self.node(node_id).agent_id is not None
@@ -195,7 +195,7 @@ class ExecutionRecorder(NullTrace):
         self._timers[node_id] = time.perf_counter()
         self.state.current_node_id = node_id
         self._node_event("started", node)
-        self.log("INFO", f"{node.name} started", node_id)
+        self.log("INFO", f"{node.name} started", node_id, "step")
 
     def retry_node(self, node_id: str, code: str) -> None:
         node = self.node(node_id)
@@ -223,7 +223,10 @@ class ExecutionRecorder(NullTrace):
             if not self.dynamic:  # a multi-agent total is set once, from every call, when the run ends
                 self.state.usage = usage
         self._node_event("completed", node)
-        self.log("INFO", f"{node.name} completed in {node.duration_ms:g} ms", node_id)
+        if node.usage is not None and node.usage.total_tokens is not None:
+            self.log("INFO", f"{node.name} used {node.usage.total_tokens} tokens "
+                             f"(input {node.usage.input_tokens}, output {node.usage.output_tokens})", node_id, "model")
+        self.log("INFO", f"{node.name} completed in {node.duration_ms:g} ms", node_id, "success")
 
     def fail_node(self, node_id: str, error: NodeError) -> None:
         node = self._finish_node(node_id, "failed")
@@ -295,7 +298,7 @@ class ExecutionRecorder(NullTrace):
         if self.state.status != "running" or unfinished:
             raise InvalidTransition(f"cannot complete execution; unfinished nodes: {unfinished}")
         self.state.result = result
-        self.log("INFO", "Execution completed")
+        self.log("INFO", "Execution completed", kind="success")
         self._close("completed")
 
     def fail(self, error: ExecutionError) -> None:

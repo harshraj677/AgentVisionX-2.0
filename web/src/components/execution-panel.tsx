@@ -4,7 +4,7 @@
  *  from `useLiveExecution` (WebSocket with sequence recovery, reconnect and polling fallback); nothing is invented, and
  *  anything the server did not report is shown as "Unavailable". */
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, Check, ChevronDown, ChevronRight, Clock, Coins, Copy, Download, Ellipsis, ExternalLink, Hash, History, Network, X } from 'lucide-react';
+import { Calendar, Check, ChevronDown, ChevronRight, Clock, Coins, Copy, Download, Ellipsis, ExternalLink, History, Network, X } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
@@ -626,22 +626,24 @@ function downloadJson(name: string, value: unknown) {
   URL.revokeObjectURL(url);
 }
 
-function Fact({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+function Fact({ icon, label, children }: { icon?: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2 px-2.5 first:pl-0">
-      <span aria-hidden className="text-muted">
-        {icon}
-      </span>
+    <div className="flex shrink-0 items-center gap-2 whitespace-nowrap px-3 first:pl-0">
+      {icon ? (
+        <span aria-hidden className="text-muted">
+          {icon}
+        </span>
+      ) : null}
       <span>
-        <span className="block text-xs text-muted">{label}</span>
-        <span className="block font-medium tabular-nums">{children}</span>
+        <span className="block text-[11px] leading-4 text-muted">{label}</span>
+        <span className="block text-xs font-semibold leading-4 tabular-nums">{children}</span>
       </span>
     </div>
   );
 }
 
 /** Execution facts, with Replay, Export and more actions. Real server values only. */
-export function ExecutionSummary({ snapshot, linkToTrace, connection, cancellable = false }: { snapshot: ExecutionSnapshot; linkToTrace: boolean; connection?: keyof typeof CONNECTION; cancellable?: boolean }) {
+export function ExecutionSummary({ snapshot, linkToTrace, connection, cancellable = false, cost }: { snapshot: ExecutionSnapshot; linkToTrace: boolean; connection?: keyof typeof CONNECTION; cancellable?: boolean; cost?: { estimated: string; actual: string; note: string } }) {
   const [copied, setCopied] = useState(false);
   const [cancelError, setCancelError] = useState<unknown>(null);
   const active = snapshot.status === 'running' || snapshot.status === 'pending';
@@ -649,10 +651,10 @@ export function ExecutionSummary({ snapshot, linkToTrace, connection, cancellabl
   const finished = snapshot.status === 'completed' || snapshot.status === 'failed' || snapshot.status === 'cancelled';
   const id = encodeURIComponent(snapshot.execution_id);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-6 py-2 lg:px-8">
-      <div className="flex flex-wrap items-center gap-y-2 divide-x divide-line">
-        <Fact icon={<Hash className="size-4" />} label="Execution ID">
-          <span className="block max-w-[10rem] truncate font-mono text-xs" title={snapshot.execution_id}>
+    <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-1.5 lg:px-5">
+      <div className="flex min-w-0 flex-1 items-center divide-x divide-line overflow-x-auto">
+        <Fact label="Execution ID">
+          <span className="block max-w-[11rem] truncate font-mono" title={snapshot.execution_id}>
             {snapshot.execution_id}
           </span>
         </Fact>
@@ -663,15 +665,27 @@ export function ExecutionSummary({ snapshot, linkToTrace, connection, cancellabl
           {snapshot.completed_at && snapshot.duration_ms != null ? formatDuration(snapshot.duration_ms) : finished ? UNAVAILABLE : 'Running'}
         </Fact>
         <Fact icon={<Coins className="size-4" />} label="Total tokens">
-          {known(usage?.total_tokens)}
+          {usage?.total_tokens != null ? usage.total_tokens.toLocaleString() : UNAVAILABLE}
         </Fact>
-        <Fact icon={<span className="block size-4" />} label="Status">
+        {cost ? (
+          <>
+            <Fact label="Estimated cost">
+              <span title={cost.note}>{cost.estimated}</span>
+            </Fact>
+            <Fact label="Actual cost">
+              <span title={cost.note} className={cost.actual === UNAVAILABLE ? '' : 'text-ok'}>
+                {cost.actual}
+              </span>
+            </Fact>
+          </>
+        ) : null}
+        <Fact label="Status">
           <Status value={snapshot.status} />
         </Fact>
       </div>
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1.5">
         {connection && active ? (
-          <span role="status" className={`mr-2 hidden text-xs xl:inline ${connection === 'offline' ? 'text-bad' : 'text-muted'}`}>
+          <span role="status" className={`mr-1 hidden text-xs 2xl:inline ${connection === 'offline' ? 'text-bad' : 'text-muted'}`}>
             {CONNECTION[connection]}
           </span>
         ) : null}
@@ -683,11 +697,11 @@ export function ExecutionSummary({ snapshot, linkToTrace, connection, cancellabl
         ) : null}
         {finished ? (
           <Link href={`/replay/${id}`} className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-sm font-medium hover:bg-subtle">
-            <History className="size-4" /> Replay
+            <History className="size-4" /> <span className="sr-only sm:not-sr-only">Replay</span>
           </Link>
         ) : null}
         <Button onClick={() => downloadJson(`${snapshot.execution_id}.json`, snapshot)}>
-          <Download className="size-4" /> Export
+          <Download className="size-4" /> <span className="sr-only sm:not-sr-only">Export</span>
         </Button>
         <details className="relative">
           <summary aria-label="More options" className="flex size-8 cursor-pointer list-none items-center justify-center rounded-md border border-line hover:bg-subtle">

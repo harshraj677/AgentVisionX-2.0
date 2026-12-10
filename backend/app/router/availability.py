@@ -11,8 +11,8 @@ from typing import Callable
 ModelKey = tuple[str, str]  # (provider, model)
 
 # Failures that say the MODEL/PROVIDER is unhealthy (as opposed to the request being bad).
-PERMANENT_FAILURES = {"provider_auth_error", "model_not_found"}
-TRANSIENT_FAILURES = {"provider_timeout", "provider_error", "rate_limited"}
+PERMANENT_FAILURES = {"provider_auth_error", "model_not_found", "provider_quota_exhausted"}
+TRANSIENT_FAILURES = {"provider_timeout", "provider_error", "rate_limited", "provider_overloaded"}
 
 
 class AvailabilityTracker:

@@ -7,12 +7,13 @@ def attempt_logger(trace: NullTrace, node_id: str):
 
     def observe(provider: str, model: str, outcome: str) -> None:
         name = f"{provider}/{model}"
+        kind = "tool" if provider == "tavily" else "model"
         if outcome == "started":
-            trace.log("INFO", f"Calling {name}", node_id)
+            trace.log("INFO", f"Calling {name}", node_id, kind)
         elif outcome == "success":
-            trace.log("INFO", f"{name} replied", node_id)
+            trace.log("INFO", f"{name} replied", node_id, kind)
         else:
-            trace.log("WARNING", f"{name} failed ({outcome})", node_id)
+            trace.log("WARNING", f"{name} failed ({outcome})", node_id, kind)
 
     return observe
 

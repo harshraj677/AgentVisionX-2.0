@@ -19,6 +19,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.hardening import EXEMPT_PATHS, HSTS, SECURITY_HEADERS, RateLimiter, client_ip, is_expensive, rate_limited_response
 from app.privacy.detector import PrivacyDetector
+from app.providers.config_store import ProviderConfigStore
 from app.providers.registry import ProviderRegistry
 from app.router.router import ModelRouter
 from app.services.chat_service import ChatService
@@ -44,7 +45,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     # Third-party loggers that can emit analysed text or request details at DEBUG: keep them quiet whatever LOG_LEVEL is.
-    for noisy in ("presidio-analyzer", "presidio_analyzer", "google_genai", "google.genai", "httpx", "httpcore"):
+    for noisy in ("presidio-analyzer", "presidio_analyzer", "google_genai", "google.genai", "httpx", "httpcore",
+                  "openai", "anthropic", "httpx2", "httpcore2", "PIL"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
     @asynccontextmanager
@@ -62,9 +64,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             VERSION, app.state.registry.configured_status(), app.state.research.search.is_configured(),
             app.state.documents.embedder.is_configured(), database,
         )
+        if app.state.documents.ocr.status()[0] is None:
+            logging.getLogger("agentvision.startup").warning("OCR unavailable: %s", app.state.documents.ocr.status()[1])
         yield
         await app.state.evaluations.shutdown()
         await app.state.executions.shutdown()  # running executions end as "failed", never silently
+        await app.state.documents.shutdown()  # unfinished uploads are marked cancelled
         app.state.history.close()
         close = getattr(app.state.documents.store, "close", None)
         if close is not None:  # release pooled database connections on shutdown
@@ -76,12 +81,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="AgentVision X API", version=VERSION, lifespan=lifespan, **docs)
     app.state.auth = OidcVerifier(settings) if oidc else None
     app.state.limiter = RateLimiter()
-    registry = ProviderRegistry(settings)
+    provider_config = ProviderConfigStore(settings.provider_config_path)
+    registry = ProviderRegistry(settings, provider_config)
+    app.state.provider_config = provider_config
     privacy = PrivacyService(settings, shared_detector(settings.privacy_min_score))
     app.state.registry = registry
     app.state.privacy = privacy
     app.state.optimizer = OptimizerService(settings, privacy)
-    app.state.router = ModelRouter(settings, registry)
+    app.state.router = ModelRouter(settings, registry, config=provider_config)
     app.state.usage = UsageStore(settings.usage_db_path)
     app.state.router.recorder = app.state.usage.record_call
     app.state.response_privacy = ResponsePrivacyService(settings, privacy.detector)
@@ -98,6 +105,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.orchestrator = Orchestrator(
         settings, app.state.router, privacy, app.state.response_privacy, app.state.research.search
     )
+    app.state.orchestrator.documents = app.state.documents
+    app.state.orchestrator.config = app.state.provider_config
     app.state.history = HistoryStore(settings.history_db_path, settings.history_retention_days, settings.history_enabled)
     app.state.executions = ExecutionService(
         settings, app.state.chat_service, app.state.research, orchestrator=app.state.orchestrator,
@@ -113,7 +122,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
-        allow_methods=["GET", "POST", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["Authorization", "Content-Type"] if oidc else ["*"],
         expose_headers=["X-Request-ID"],
     )

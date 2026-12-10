@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas.chat import ChatMetadata
+from app.schemas.chat import ChatMetadata, ProviderName
 from app.schemas.optimize import PromptSource
 
 
@@ -15,10 +15,20 @@ class DocumentPrivacy(BaseModel):
     categories: dict[str, int] = {}
 
 
+class ProcessingProgress(BaseModel):
+    done: int = 0
+    total: int = 0
+
+
+class FailedPage(BaseModel):
+    page: int | None
+    code: str | None
+
+
 class DocumentOut(BaseModel):
     id: str
     filename: str
-    file_type: Literal["pdf", "txt"]
+    file_type: Literal["pdf", "txt", "docx", "png", "jpg", "webp"]
     size_bytes: int
     page_count: int | None
     char_count: int | None
@@ -29,6 +39,34 @@ class DocumentOut(BaseModel):
     chunk_count: int
     uploaded_at: datetime | None
     processed_at: datetime | None
+    stage: str | None = Field(default=None, description="uploaded, validating, extracting, ocr, indexing, privacy_review, ready, failed or cancelled.")
+    progress: ProcessingProgress = ProcessingProgress()
+    ocr_pages: list[int] = Field(default=[], description="Page numbers read with OCR; other readable pages used the file's own text.")
+    failed_pages: list[FailedPage] = []
+    metadata: dict[str, str | int] = {}
+    usable: bool = Field(default=False, description="Questions can be asked about it.")
+
+
+class DocumentPage(BaseModel):
+    page_number: int | None
+    method: Literal["native", "ocr", "none", "failed"]
+    confidence: float | None
+    error_code: str | None
+    text: str
+
+
+class DocumentPages(BaseModel):
+    document_id: str
+    filename: str
+    total: int
+    offset: int
+    pages: list[DocumentPage]
+
+
+class DocumentText(BaseModel):
+    document_id: str
+    filename: str
+    text: str
 
 
 class DocumentList(BaseModel):
@@ -46,7 +84,7 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=1)
     document_ids: list[str] = Field(min_length=1, max_length=20)
     top_k: int | None = Field(default=None, ge=1, le=20, description="Capped by RAG_TOP_K.")
-    provider: Literal["gemini", "openai"] | None = None
+    provider: ProviderName | None = None
     model: str | None = Field(default=None, max_length=100)
     routing_policy: Literal["balanced", "cost", "quality", "latency", "manual"] | None = None
     privacy_ack: bool = False
@@ -64,6 +102,7 @@ class DocumentCitation(BaseModel):
     excerpt: str | None = Field(description="Short excerpt of the passage; null if the response privacy policy withheld it.")
     flags: list[str] = []
     cited: bool
+    extraction_method: Literal["native", "ocr", "none", "failed"] = "native"
 
 
 class RetrievalInfo(BaseModel):
@@ -77,6 +116,7 @@ class RetrievalInfo(BaseModel):
     best_similarity: float | None
     context_chars: int
     flagged_passages: int
+    selection: Literal["similarity", "pages", "whole_document", "keyword"] = "similarity"
 
 
 class AskMetadata(ChatMetadata):

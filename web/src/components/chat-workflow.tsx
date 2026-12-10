@@ -1,15 +1,15 @@
 'use client';
-/** The workflow strip at the top of Chat (summary and step row) and the separate step inspection view that replaces the
- *  conversation when a step is clicked. Data is the live execution snapshot; nothing is added. */
-import { ArrowLeft, MessageSquare } from 'lucide-react';
-
+/** The execution summary and workflow step row at the top of Chat. Data is the live execution snapshot plus the server's
+ *  metrics for it; nothing is added. A clicked step is selected in the intelligence panel below the conversation. */
 import type { RunRecord } from '@/services/runRecord';
-import type { ExecutionNode, ExecutionSnapshot } from '@/types/execution';
 
 import type { FollowState } from '@/services/executionFollower';
 
-import { ExecutionSummary, StepDetails } from './execution-panel';
-import { Button, Skeleton, Status } from './ui';
+import { finished, useMetrics } from '~/lib/intelligence';
+import { money } from '~/lib/lab';
+
+import { ExecutionSummary } from './execution-panel';
+import { Skeleton, Status } from './ui';
 import { WorkflowSteps } from './workflow-steps';
 
 interface StripProps {
@@ -22,6 +22,7 @@ interface StripProps {
 
 export function ChatWorkflow({ live, saved, selected, onSelect }: StripProps) {
   const { snapshot, connection, error } = live;
+  const metrics = useMetrics(snapshot).data;
   if (!snapshot) {
     if (error?.code === 'execution_not_found') {
       return (
@@ -50,40 +51,15 @@ export function ChatWorkflow({ live, saved, selected, onSelect }: StripProps) {
       </div>
     );
   }
-  const node = snapshot.nodes.find((n) => n.id === selected) ?? null;
+  const cost = {
+    estimated: money(metrics?.totals.estimated_cost, metrics?.currency),
+    actual: money(finished(snapshot) ? metrics?.actual_cost : null, metrics?.currency),
+    note: 'Provider-reported tokens x the prices you entered in Usage. Not a provider invoice. Actual is shown only when every call has usage and a price.',
+  };
   return (
     <section aria-label="Workflow execution" className="shrink-0 border-b border-line bg-panel">
-      <ExecutionSummary snapshot={snapshot} linkToTrace connection={connection} cancellable />
-      <WorkflowSteps snapshot={snapshot} selected={node?.id ?? null} onSelect={(id) => onSelect(id === node?.id ? null : id)} />
+      <ExecutionSummary snapshot={snapshot} linkToTrace connection={connection} cancellable cost={cost} />
+      <WorkflowSteps snapshot={snapshot} selected={selected} onSelect={(id) => onSelect(id === selected ? null : id)} />
     </section>
-  );
-}
-
-/** Replaces the conversation, answer and composer while a step is selected. */
-export function StepInspection({
-  snapshot,
-  node,
-  onBack,
-  onContinue,
-}: {
-  snapshot: ExecutionSnapshot;
-  node: ExecutionNode;
-  onBack: () => void;
-  onContinue: () => void;
-}) {
-  return (
-    <div data-testid="step-inspection" className="flex min-h-0 flex-1 flex-col bg-panel">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-6 py-2 lg:px-8">
-        <Button variant="secondary" onClick={onBack}>
-          <ArrowLeft className="size-4" /> Back to Chat
-        </Button>
-        <Button variant="primary" onClick={onContinue}>
-          <MessageSquare className="size-4" /> Continue Chat
-        </Button>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <StepDetails key={node.id} snapshot={snapshot} node={node} />
-      </div>
-    </div>
   );
 }

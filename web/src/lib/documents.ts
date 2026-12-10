@@ -1,7 +1,7 @@
-/** Chat attachments. Documents (PDF, TXT) go through the existing documents API (upload, privacy review, indexing, ask).
- *  Code files are read in the browser and included in the message text, so they pass the same privacy check as any
+/** Chat attachments. Documents and images go through the documents API (upload, reading and OCR, privacy review,
+ *  indexing); questions about them are ordinary agent executions that name the document IDs. Code files are read in the browser and included in the message text, so they pass the same privacy check as any
  *  typed text. Nothing is sent to a provider by this file. */
-import type { AskDocumentsRequest, AskDocumentsResponse, DocumentInfo } from '@/types/documents';
+import type { DocumentInfo, DocumentPages } from '@/types/documents';
 
 import { accessToken, request } from './api';
 import { ApiError } from './api-error';
@@ -10,7 +10,10 @@ import { API_URL } from './config';
 export const MAX_ATTACHMENTS = 5;
 export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024; // the backend's default DOCUMENT_MAX_UPLOAD_BYTES; the server decides
 export const MAX_CODE_CHARS = 6000; // a message is limited to 8000 characters in total
-export const DOCUMENT_EXTENSIONS = ['pdf', 'txt'] as const;
+export const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'] as const;
+export const DOCUMENT_EXTENSIONS = ['pdf', 'docx', 'txt', ...IMAGE_EXTENSIONS] as const;
+export const MAX_DOCUMENTS_PER_QUESTION = 10; // the server's limit
+export const IMAGE_ACCEPT = IMAGE_EXTENSIONS.map((e) => `.${e}`).join(',');
 export const CODE_EXTENSIONS = ['py', 'js', 'jsx', 'ts', 'tsx', 'java', 'kt', 'go', 'rs', 'c', 'h', 'cpp', 'hpp', 'cs', 'rb', 'php', 'swift', 'sh', 'sql', 'json', 'yaml', 'yml', 'toml', 'md', 'html', 'css', 'xml', 'csv'] as const;
 export const DOCUMENT_ACCEPT = DOCUMENT_EXTENSIONS.map((e) => `.${e}`).join(',');
 export const CODE_ACCEPT = CODE_EXTENSIONS.map((e) => `.${e}`).join(',');
@@ -18,6 +21,34 @@ export const CODE_ACCEPT = CODE_EXTENSIONS.map((e) => `.${e}`).join(',');
 export type AttachmentKind = 'document' | 'code';
 
 export const extensionOf = (name: string) => (name.includes('.') ? name.split('.').pop()!.toLowerCase() : '');
+export const isImage = (name: string) => (IMAGE_EXTENSIONS as readonly string[]).includes(extensionOf(name));
+
+/** What the server's failure codes mean to a person. */
+const REASONS: Record<string, string> = {
+  document_no_text: 'No readable text was found.',
+  document_encrypted: 'Password-protected PDFs are not supported.',
+  document_malformed: 'The file is damaged and could not be read.',
+  document_too_many_pages: 'The document has too many pages.',
+  document_text_too_long: 'The document has too much text.',
+  document_too_many_chunks: 'The document is too long to index.',
+  document_image_too_large: 'The image has too many pixels.',
+  document_extraction_timeout: 'Reading the document took too long.',
+  ocr_unavailable: 'This needs OCR, and the server has no OCR engine installed.',
+  ocr_failed: 'The text could not be recognised.',
+  ocr_timeout: 'Text recognition took too long.',
+  processing_cancelled: 'Processing was cancelled.',
+};
+
+export const failureReason = (code: string | null | undefined): string =>
+  REASONS[code ?? ''] ?? (code?.startsWith('embedding_') ? 'The text was read but could not be indexed.' : 'The document could not be processed.');
+
+/** What the server is doing with an uploaded document right now. */
+export function stageLabel(doc: Pick<DocumentInfo, 'stage' | 'progress'> | undefined): string {
+  const { done, total } = doc?.progress ?? { done: 0, total: 0 };
+  const pages = total ? ` (page ${Math.min(done + 1, total)} of ${total})` : '';
+  const stages: Record<string, string> = { uploaded: 'Uploaded', validating: 'Validating', extracting: `Extracting text${pages}`, ocr: `Reading with OCR${pages}`, indexing: 'Indexing' };
+  return stages[doc?.stage ?? ''] ?? 'Processing';
+}
 
 /** Why a file cannot be attached, or null. Mirrors the server's rules so the user finds out before uploading; the server
  *  still checks everything again. */
@@ -25,7 +56,7 @@ export function validateFile(file: { name: string; size: number }, kind: Attachm
   const ext = extensionOf(file.name);
   if (file.size === 0) return `${file.name} is empty.`;
   if (kind === 'document') {
-    if (!(DOCUMENT_EXTENSIONS as readonly string[]).includes(ext)) return `${file.name}: only PDF and TXT documents can be uploaded.`;
+    if (!(DOCUMENT_EXTENSIONS as readonly string[]).includes(ext)) return `${file.name}: only PDF, DOCX, TXT, PNG, JPG and WEBP files can be uploaded.`;
     if (file.size > MAX_DOCUMENT_BYTES) return `${file.name} is larger than ${MAX_DOCUMENT_BYTES / (1024 * 1024)} MB.`;
     return null;
   }
@@ -67,22 +98,23 @@ export function documentScope(): string {
   }
 }
 
-const scoped = (init: RequestInit = {}): RequestInit => ({ ...init, headers: { ...(init.headers as Record<string, string> | undefined), 'X-Document-Scope': documentScope() } });
+/** The scope key is only for servers without sign-in; with sign-in the server's CORS rules do not accept the header. */
+export const scopeHeaders = async (): Promise<Record<string, string>> => ((await accessToken()) ? {} : { 'X-Document-Scope': documentScope() });
 
 export interface Upload {
   promise: Promise<DocumentInfo>;
   cancel: () => void;
 }
 
-/** Uploads with progress (fetch cannot report it). Indexing happens on the server before it answers. */
+/** Uploads with progress (fetch cannot report it). The server answers at once and reads the file in the background. */
 export function uploadDocument(file: File, onProgress: (fraction: number) => void): Upload {
   const xhr = new XMLHttpRequest();
   const promise = (async () => {
     const token = await accessToken();
     return new Promise<DocumentInfo>((resolve, reject) => {
-      xhr.open('POST', `${API_URL}/api/documents`);
-      xhr.setRequestHeader('X-Document-Scope', documentScope());
+      xhr.open('POST', `${API_URL}/api/documents?background=true`);
       if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      else xhr.setRequestHeader('X-Document-Scope', documentScope());
       xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
       xhr.onerror = () => reject(new ApiError(`Cannot reach the backend at ${API_URL}.`, 'network_error'));
       xhr.onabort = () => reject(new ApiError('The upload was cancelled.', 'cancelled'));
@@ -107,15 +139,20 @@ export function uploadDocument(file: File, onProgress: (fraction: number) => voi
 }
 
 const enc = encodeURIComponent;
-const post = (body: unknown): RequestInit => scoped({ method: 'POST', body: JSON.stringify(body) });
+const call = async <T>(path: string, init: RequestInit = {}, timeoutMs = 20_000) => request<T>(path, { ...init, headers: await scopeHeaders() }, true, timeoutMs);
 
 export const documents = {
-  decide: (id: string, decision: 'confirm' | 'redact') => request<DocumentInfo>(`/api/documents/${enc(id)}/privacy-decision`, post({ decision }), true, 180_000),
+  list: () => call<{ documents: DocumentInfo[] }>('/api/documents').then((r) => r.documents),
+  get: (id: string) => call<DocumentInfo>(`/api/documents/${enc(id)}`),
+  pages: (id: string, offset = 0, limit = 20) => call<DocumentPages>(`/api/documents/${enc(id)}/pages?offset=${offset}&limit=${limit}`),
+  decide: (id: string, decision: 'confirm' | 'redact') => call<DocumentInfo>(`/api/documents/${enc(id)}/privacy-decision`, { method: 'POST', body: JSON.stringify({ decision }) }, 180_000),
+  /** Deletes the document, its text and its index; stops processing if it is still running. */
   remove: async (id: string) => {
-    await fetch(`${API_URL}/api/documents/${enc(id)}`, {
+    const token = await accessToken();
+    const response = await fetch(`${API_URL}/api/documents/${enc(id)}`, {
       method: 'DELETE',
-      headers: { 'X-Document-Scope': documentScope(), ...((await accessToken()) ? { Authorization: `Bearer ${await accessToken()}` } : {}) },
-    }).catch(() => {});
+      headers: token ? { Authorization: `Bearer ${token}` } : { 'X-Document-Scope': documentScope() },
+    }).catch(() => null);
+    if (!response?.ok && response?.status !== 404) throw new ApiError('The document could not be deleted.', 'delete_failed', response?.status);
   },
-  ask: (body: AskDocumentsRequest) => request<AskDocumentsResponse>('/api/documents/ask', post(body), true, 120_000),
 };

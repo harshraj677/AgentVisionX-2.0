@@ -47,6 +47,10 @@ def is_expensive(path: str, method: str = "POST") -> bool:
         return method == "POST"
     if path.startswith("/api/evaluations/") and path.endswith("/runs"):
         return method == "POST"  # starts a batch of paid runs
+    if path.startswith("/api/providers/") and path.endswith("/test"):
+        return method == "POST"  # one real call to the provider
+    if path == "/api/documents" or path.startswith("/api/documents/"):
+        return method != "GET"  # reading status and extracted text costs nothing; processing is polled while it runs
     return path.startswith(EXPENSIVE_PREFIXES)
 
 

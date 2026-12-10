@@ -128,6 +128,7 @@ export interface ResponseMetadata {
     best_similarity: number | null;
     context_chars: number;
     flagged_passages: number;
+    selection: 'similarity' | 'pages' | 'whole_document' | 'keyword';
   };
   /** Present on research answers only. */
   search?: {

@@ -9,13 +9,14 @@ import type { AgentId } from '@/types/agents';
 import type { DocumentInfo } from '@/types/documents';
 
 import { useChat } from '~/lib/chat';
-import { CODE_ACCEPT, DOCUMENT_ACCEPT, MAX_ATTACHMENTS, extensionOf, fence, readCode, uploadDocument, validateFile, documents, type AttachmentKind } from '~/lib/documents';
+import { CODE_ACCEPT, CODE_EXTENSIONS, DOCUMENT_ACCEPT, DOCUMENT_EXTENSIONS, IMAGE_ACCEPT, MAX_ATTACHMENTS, MAX_DOCUMENTS_PER_QUESTION, documents, extensionOf, failureReason, fence, isImage, readCode, stageLabel, uploadDocument, validateFile, type AttachmentKind } from '~/lib/documents';
 import { listen, recognitionSupported, speak, stopSpeaking, type Listener } from '~/lib/speech';
 import { runIntent } from '~/lib/voice-actions';
 import { speakable } from '~/lib/voice-answers';
 import { interpret } from '~/lib/voice-intents';
 
 import { AttachmentMenu, type ToolMode } from './attachment-menu';
+import { DocumentLibrary, DocumentText } from './documents-panel';
 import { Button } from './ui';
 import { Wave } from './voice-wave';
 
@@ -24,19 +25,41 @@ interface Attachment {
   name: string;
   size: number;
   kind: AttachmentKind;
-  state: 'uploading' | 'ready' | 'review' | 'error';
+  state: 'uploading' | 'processing' | 'ready' | 'review' | 'error';
   progress: number;
   doc?: DocumentInfo;
   text?: string;
   error?: string;
   cancel?: () => void;
+  /** A data URL shown for images. */
+  preview?: string;
+  /** Picked from the stored documents: removing it here must not delete it. */
+  stored?: boolean;
+}
+
+const POLL_MS = 1000;
+/** The chip state for what the server reports about a document. */
+const outcome = (doc: DocumentInfo): Pick<Attachment, 'state' | 'error'> =>
+  doc.status === 'ready' || doc.usable
+    ? { state: 'ready', error: undefined }
+    : doc.status === 'processing'
+      ? { state: 'processing', error: undefined }
+      : doc.status === 'needs_review'
+        ? { state: 'review', error: undefined }
+        : { state: 'error', error: failureReason(doc.error_code) };
+
+function details(f: Attachment): string {
+  const doc = f.doc;
+  const pages = doc?.page_count ? `${doc.page_count} page${doc.page_count === 1 ? '' : 's'} · ` : '';
+  const ocr = doc?.ocr_pages?.length ? ` · OCR used on ${doc.ocr_pages.length}` : '';
+  const failed = doc?.failed_pages?.length ? ` · ${doc.failed_pages.length} unreadable` : '';
+  return `${pages}${size(f.size)}${ocr}${failed}`;
 }
 
 const MODE_AGENTS: Record<ToolMode, AgentId[] | undefined> = { auto: undefined, search: ['search'], research: ['research'] };
 const MODE_LABEL: Record<ToolMode, string> = { auto: '', search: 'Web search', research: 'Deep research' };
 const makeId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const size = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / (1024 * 1024)).toFixed(1)} MB`);
-const REASON: Record<string, string> = { document_no_text: 'No readable text (scanned PDFs are not supported).', document_encrypted: 'Password-protected PDFs are not supported.' };
 
 function usePref(key: string, initial: boolean): [boolean, (v: boolean) => void] {
   const [value, setValue] = useState(initial);
@@ -65,14 +88,12 @@ interface Props {
   activeId: string | null;
   setActiveId: (id: string | null) => void;
   executionId: string | undefined;
-  /** Called after a message is sent, so the page can leave step inspection and follow the new run. */
+  /** Called after a message is sent, so the page can follow the new run. */
   onSent: () => void;
-  /** False while another view (step inspection) replaces Chat: voice stops, attachments and text are kept. */
-  visible: boolean;
   inputRef: RefObject<HTMLTextAreaElement | null>;
 }
 
-export function ChatComposer({ activeId, setActiveId, executionId, onSent, visible, inputRef }: Props) {
+export function ChatComposer({ activeId, setActiveId, executionId, onSent, inputRef }: Props) {
   const chat = useChat();
   const conversation = chat.conversations.find((c) => c.id === activeId);
   const status = chat.statusOf(activeId);
@@ -92,7 +113,14 @@ export function ChatComposer({ activeId, setActiveId, executionId, onSent, visib
   const autoRef = useRef(auto);
   autoRef.current = auto;
   const [speakReplies, setSpeakReplies] = usePref('agentvision.voice.speak', true);
+  const [panel, setPanel] = useState<{ view: 'library' } | { view: 'text'; doc: { id: string; filename: string } } | null>(null);
+  /** Documents the user detached (`conversation:id`) or deleted (`*:id`). */
+  const [detached, setDetached] = useState<ReadonlySet<string>>(new Set());
+  const [dragging, setDragging] = useState(false);
+  /** Attachments still wanted, so work finishing for a removed one is discarded. */
+  const kept = useRef(new Set<string>());
   const docInput = useRef<HTMLInputElement>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
   const codeInput = useRef<HTMLInputElement>(null);
   const listener = useRef<Listener | null>(null);
   const fromVoice = useRef(false);
@@ -104,7 +132,7 @@ export function ChatComposer({ activeId, setActiveId, executionId, onSent, visib
   draftRef.current = draft;
   speakRef.current = speakReplies;
 
-  const busyUploads = files.some((f) => f.state === 'uploading');
+  const busyUploads = files.some((f) => f.state === 'uploading' || f.state === 'processing');
   const patchFile = (id: string, p: Partial<Attachment>) => setFiles((all) => all.map((f) => (f.id === id ? { ...f, ...p } : f)));
 
   const say = useCallback((text: string) => {
@@ -118,9 +146,6 @@ export function ChatComposer({ activeId, setActiveId, executionId, onSent, visib
     setSpeaking(false);
   }, []);
   useEffect(() => halt, [halt]);
-  useEffect(() => {
-    if (!visible) halt();
-  }, [visible, halt]);
   useEffect(() => {
     if (!speakReplies) {
       stopSpeaking();
@@ -147,67 +172,146 @@ export function ChatComposer({ activeId, setActiveId, executionId, onSent, visib
     }
   }, [draft, inputRef]);
 
-  function addFiles(list: FileList | null, kind: AttachmentKind) {
+  useEffect(() => {
+    const wanted = kept.current;
+    return () => wanted.clear(); // leaving the page stops the polling; the server keeps processing
+  }, []);
+
+  /** Follows a document until the server has finished reading it. */
+  async function settle(id: string, doc: DocumentInfo) {
+    let misses = 0;
+    while (doc.status === 'processing' && kept.current.has(id)) {
+      patchFile(id, { doc, state: 'processing' });
+      await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+      if (!kept.current.has(id)) return;
+      try {
+        doc = await documents.get(doc.id);
+        misses = 0;
+      } catch (e) {
+        if (++misses >= 5) return patchFile(id, { state: 'error', error: e instanceof Error ? e.message : 'The progress could not be checked.' });
+      }
+    }
+    if (kept.current.has(id)) patchFile(id, { doc, progress: 1, ...outcome(doc) });
+  }
+
+  function addFiles(list: FileList | File[] | null, kind?: AttachmentKind) {
     if (!list) return;
     setNotice(null);
+    let count = files.length;
     for (const file of Array.from(list)) {
-      if (files.length + 1 > MAX_ATTACHMENTS) return setNotice(`Up to ${MAX_ATTACHMENTS} attachments per message.`);
-      const problem = validateFile(file, kind);
+      // A dropped file has no chosen kind: documents and images are uploaded, source files join the message.
+      const ext = extensionOf(file.name);
+      const as: AttachmentKind = kind ?? (!(DOCUMENT_EXTENSIONS as readonly string[]).includes(ext) && (CODE_EXTENSIONS as readonly string[]).includes(ext) ? 'code' : 'document');
+      if (count >= MAX_ATTACHMENTS) return setNotice(`Up to ${MAX_ATTACHMENTS} attachments per message.`);
+      const problem = validateFile(file, as);
       if (problem) {
         setNotice(problem);
         continue;
       }
+      count += 1;
       const id = makeId();
-      const base: Attachment = { id, name: file.name, size: file.size, kind, state: 'uploading', progress: 0 };
-      if (kind === 'code') {
+      kept.current.add(id);
+      const base: Attachment = { id, name: file.name, size: file.size, kind: as, state: 'uploading', progress: 0 };
+      if (as === 'code') {
         setFiles((all) => [...all, base]);
         readCode(file).then(
           (text) => patchFile(id, { state: 'ready', text }),
           (e: Error) => patchFile(id, { state: 'error', error: e.message }),
         );
-      } else {
-        const upload = uploadDocument(file, (p) => patchFile(id, { progress: p }));
-        setFiles((all) => [...all, { ...base, cancel: upload.cancel }]);
-        upload.promise.then(
-          (doc) =>
-            patchFile(id, {
-              doc,
-              progress: 1,
-              state: doc.status === 'ready' ? 'ready' : doc.status === 'needs_review' ? 'review' : 'error',
-              error: doc.status === 'failed' ? (REASON[doc.error_code ?? ''] ?? 'The document could not be processed.') : undefined,
-            }),
-          (e: Error) => patchFile(id, { state: 'error', error: e.message }),
-        );
+        continue;
       }
+      const upload = uploadDocument(file, (p) => patchFile(id, { progress: p }));
+      setFiles((all) => [...all, { ...base, cancel: upload.cancel }]);
+      if (isImage(file.name)) {
+        const reader = new FileReader();
+        reader.onload = () => patchFile(id, { preview: String(reader.result) });
+        reader.readAsDataURL(file);
+      }
+      upload.promise.then(
+        (doc) => {
+          if (!kept.current.has(id)) return void documents.remove(doc.id).catch(() => {});
+          void settle(id, doc);
+        },
+        (e: Error) => patchFile(id, { state: 'error', error: e.message }),
+      );
     }
   }
+  const dropRef = useRef(addFiles);
+  dropRef.current = addFiles;
+
+  // Files can be dropped anywhere on the chat page.
+  useEffect(() => {
+    const carriesFiles = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files');
+    const over = (e: DragEvent) => {
+      if (!carriesFiles(e)) return;
+      e.preventDefault();
+      setDragging(true);
+    };
+    const leave = (e: DragEvent) => !e.relatedTarget && setDragging(false);
+    const drop = (e: DragEvent) => {
+      if (!carriesFiles(e)) return;
+      e.preventDefault();
+      setDragging(false);
+      dropRef.current(Array.from(e.dataTransfer!.files));
+    };
+    window.addEventListener('dragover', over);
+    window.addEventListener('dragleave', leave);
+    window.addEventListener('drop', drop);
+    return () => {
+      window.removeEventListener('dragover', over);
+      window.removeEventListener('dragleave', leave);
+      window.removeEventListener('drop', drop);
+      setDragging(false);
+    };
+  }, []);
 
   function remove(f: Attachment) {
+    kept.current.delete(f.id);
     f.cancel?.();
-    if (f.doc) void documents.remove(f.doc.id);
+    if (f.doc && !f.stored) void documents.remove(f.doc.id).catch((e: Error) => setNotice(e.message));
     setFiles((all) => all.filter((x) => x.id !== f.id));
   }
 
+  function attachStored(doc: DocumentInfo) {
+    setPanel(null);
+    setDetached((all) => new Set([...all].filter((key) => key !== `${activeId}:${doc.id}`)));
+    if (files.some((f) => f.doc?.id === doc.id) || carried.some((d) => d.id === doc.id)) return;
+    if (files.length >= MAX_ATTACHMENTS) return setNotice(`Up to ${MAX_ATTACHMENTS} attachments per message.`);
+    const id = makeId();
+    kept.current.add(id);
+    setFiles((all) => [...all, { id, name: doc.filename, size: doc.size_bytes, kind: 'document', progress: 1, doc, stored: true, ...outcome(doc) }]);
+    if (doc.status === 'processing') void settle(id, doc);
+  }
+
+  function forget(documentId: string) {
+    setFiles((all) => all.filter((f) => f.doc?.id !== documentId));
+    setDetached((all) => new Set(all).add(`*:${documentId}`));
+  }
+
   async function review(f: Attachment, decision: 'confirm' | 'redact') {
-    patchFile(f.id, { state: 'uploading' });
+    patchFile(f.id, { state: 'processing' });
     try {
-      const doc = await documents.decide(f.doc!.id, decision);
-      patchFile(f.id, { doc, state: doc.status === 'ready' ? 'ready' : doc.status === 'needs_review' ? 'review' : 'error', error: doc.status === 'failed' ? 'The document could not be processed.' : undefined });
+      await settle(f.id, await documents.decide(f.doc!.id, decision));
     } catch (e) {
       patchFile(f.id, { state: 'review' });
       setNotice(e instanceof Error ? e.message : 'The privacy decision failed.');
     }
   }
 
+  // Documents of the previous question stay attached for follow-ups until they are detached.
+  const asked = [...(conversation?.messages ?? [])].reverse().find((m) => m.role === 'user' && !m.note);
+  const carried = (asked?.documents ?? []).filter((d) => !detached.has(`${activeId}:${d.id}`) && !detached.has(`*:${d.id}`));
+
   async function submit(override?: string) {
     const raw = (override ?? draftRef.current).trim();
     const codes = files.filter((f) => f.kind === 'code');
     const docs = files.filter((f) => f.kind === 'document');
     if ((!raw && !files.length) || sending || localBusy) return;
-    if (busyUploads) return setNotice('Wait for the uploads to finish.');
+    if (busyUploads) return setNotice('Wait for the files to finish processing.');
     if (files.some((f) => f.state === 'review')) return setNotice('Review the privacy findings on the document first, or remove it.');
     if (files.some((f) => f.state === 'error')) return setNotice('Remove the attachment that failed, then send.');
-    if (docs.length && codes.length) return setNotice('Attach either documents or code files in one message, not both.');
+    const attached = [...carried, ...docs.map((d) => ({ id: d.doc!.id, filename: d.name }))].filter((d, i, all) => all.findIndex((x) => x.id === d.id) === i);
+    if (attached.length > MAX_DOCUMENTS_PER_QUESTION) return setNotice(`A question can use up to ${MAX_DOCUMENTS_PER_QUESTION} documents. Detach some.`);
     setNotice(null);
 
     // A spoken command about an execution is answered from its real data instead of being sent to the agents.
@@ -236,13 +340,10 @@ export function ChatComposer({ activeId, setActiveId, executionId, onSent, visib
       }
     }
 
-    let text = raw || (codes.length ? 'Explain this code and point out any problems.' : 'Summarize this document.');
+    let text = raw || (codes.length ? 'Explain this code and point out any problems.' : docs.length > 1 ? 'Summarize these documents.' : 'Summarize this document.');
     if (codes.length) text += `\n\n${codes.map((c) => fence(c.name, c.text ?? '')).join('\n\n')}`;
     if (text.length > 7800) return setNotice('The message and code together are too long. Remove a file or shorten the text.');
-    const id = chat.send(activeId, text, {
-      agents: docs.length ? undefined : MODE_AGENTS[mode],
-      documents: docs.length ? docs.map((d) => ({ id: d.doc!.id, filename: d.name })) : undefined,
-    });
+    const id = chat.send(activeId, text, { agents: MODE_AGENTS[mode], documents: attached.length ? attached : undefined });
     if (fromVoice.current) voiceTurn.current = { id, after: Date.now() };
     fromVoice.current = false;
     setDraft('');
@@ -286,13 +387,21 @@ export function ChatComposer({ activeId, setActiveId, executionId, onSent, visib
   const canListen = recognitionSupported();
 
   return (
-    <div hidden={!visible} data-testid="composer" className="shrink-0 border-t border-line bg-panel px-4 py-3 lg:px-8">
+    <div data-testid="composer" className="shrink-0 border-t border-line bg-panel px-4 py-2 lg:px-6">
       <input ref={docInput} type="file" accept={DOCUMENT_ACCEPT} multiple hidden aria-label="Choose documents" onChange={(e) => (addFiles(e.target.files, 'document'), (e.target.value = ''))} />
+      <input ref={imageInput} type="file" accept={IMAGE_ACCEPT} multiple hidden aria-label="Choose images" onChange={(e) => (addFiles(e.target.files, 'document'), (e.target.value = ''))} />
       <input ref={codeInput} type="file" accept={CODE_ACCEPT} multiple hidden aria-label="Choose code files" onChange={(e) => (addFiles(e.target.files, 'code'), (e.target.value = ''))} />
-      <div className="relative rounded-2xl border border-line bg-panel shadow-sm focus-within:border-accent/60">
-        {menu ? <AttachmentMenu mode={mode} onMode={setMode} onPickDocuments={() => docInput.current?.click()} onPickCode={() => codeInput.current?.click()} onClose={() => setMenu(false)} /> : null}
+      {panel?.view === 'library' ? <DocumentLibrary onAttach={attachStored} onView={(doc) => setPanel({ view: 'text', doc })} onDeleted={forget} onClose={() => setPanel(null)} /> : null}
+      {panel?.view === 'text' ? <DocumentText key={panel.doc.id} doc={panel.doc} onClose={() => setPanel(null)} /> : null}
+      <div className={`relative rounded-2xl border bg-panel shadow-sm focus-within:border-accent/60 ${dragging ? 'border-dashed border-accent' : 'border-line'}`}>
+        {menu ? <AttachmentMenu mode={mode} onMode={setMode} onPickDocuments={() => docInput.current?.click()} onPickImages={() => imageInput.current?.click()} onShowDocuments={() => setPanel({ view: 'library' })} onPickCode={() => codeInput.current?.click()} onClose={() => setMenu(false)} /> : null}
+        {dragging ? (
+          <p role="status" className="px-4 pt-3 text-sm font-medium text-accent">
+            Drop files to attach them
+          </p>
+        ) : null}
 
-        {mode !== 'auto' || files.length || notice ? (
+        {mode !== 'auto' || files.length || carried.length || notice ? (
           <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
             {mode !== 'auto' ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent">
@@ -302,14 +411,42 @@ export function ChatComposer({ activeId, setActiveId, executionId, onSent, visib
                 </button>
               </span>
             ) : null}
+            {carried
+              .filter((d) => !files.some((f) => f.doc?.id === d.id))
+              .map((d) => (
+                <span key={d.id} className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs">
+                  <FileText aria-hidden className="size-3.5 text-muted" />
+                  <button type="button" className="max-w-40 truncate font-medium" title={`View the text read from ${d.filename}`} onClick={() => setPanel({ view: 'text', doc: d })}>
+                    {d.filename}
+                  </button>
+                  <span className="text-muted">in this conversation</span>
+                  <button type="button" aria-label={`Detach ${d.filename}`} onClick={() => setDetached((all) => new Set(all).add(`${activeId}:${d.id}`))}>
+                    <X className="size-3" />
+                  </button>
+                </span>
+              ))}
             {files.map((f) => (
-              <span key={f.id} className={`inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs ${f.state === 'error' ? 'border-bad/50 text-bad' : 'border-line'}`}>
-                {f.state === 'uploading' ? <LoaderCircle aria-hidden className="size-3.5 animate-spin text-accent" /> : f.kind === 'code' ? <Code2 aria-hidden className="size-3.5 text-muted" /> : <FileText aria-hidden className="size-3.5 text-muted" />}
+              <span key={f.id} className={`inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs ${f.state === 'error' ? 'border-bad/50 text-bad' : 'border-line'}`}>
+                {f.preview ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- a local preview of the chosen file, not a remote image
+                  <img src={f.preview} alt={`Preview of ${f.name}`} className="size-8 rounded object-cover" />
+                ) : null}
+                {f.state === 'uploading' || f.state === 'processing' ? <LoaderCircle aria-hidden className="size-3.5 animate-spin text-accent" /> : f.preview ? null : f.kind === 'code' ? <Code2 aria-hidden className="size-3.5 text-muted" /> : <FileText aria-hidden className="size-3.5 text-muted" />}
                 <span className="max-w-40 truncate font-medium" title={f.name}>
                   {f.name}
                 </span>
-                <span className="text-muted">
-                  {f.state === 'uploading' ? (f.kind === 'document' ? `Uploading ${Math.round(f.progress * 100)}%` : 'Reading…') : f.state === 'ready' ? size(f.size) : f.state === 'review' ? 'Needs privacy review' : f.error}
+                <span className="text-muted" aria-live="polite">
+                  {f.state === 'uploading'
+                    ? f.kind === 'document'
+                      ? `Uploading ${Math.round(f.progress * 100)}%`
+                      : 'Reading…'
+                    : f.state === 'processing'
+                      ? stageLabel(f.doc)
+                      : f.state === 'ready'
+                        ? details(f)
+                        : f.state === 'review'
+                          ? 'Needs privacy review'
+                          : f.error}
                 </span>
                 {f.state === 'review' ? (
                   <>
@@ -323,7 +460,12 @@ export function ChatComposer({ activeId, setActiveId, executionId, onSent, visib
                     ) : null}
                   </>
                 ) : null}
-                <button type="button" aria-label={`Remove ${f.name}`} onClick={() => remove(f)}>
+                {f.doc && (f.state === 'ready' || f.state === 'review') ? (
+                  <button type="button" className="text-accent" onClick={() => setPanel({ view: 'text', doc: { id: f.doc!.id, filename: f.name } })}>
+                    View text
+                  </button>
+                ) : null}
+                <button type="button" aria-label={`${f.state === 'processing' || (f.state === 'uploading' && f.kind === 'document') ? 'Cancel' : 'Remove'} ${f.name}`} onClick={() => remove(f)}>
                   <X className="size-3" />
                 </button>
               </span>

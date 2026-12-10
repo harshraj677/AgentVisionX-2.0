@@ -19,6 +19,8 @@ NodeStatus = Literal["pending", "queued", "running", "completed", "failed", "ski
 EdgeStatus = Literal["pending", "active", "completed", "skipped"]
 NodeType = Literal["input", "privacy", "routing", "retrieval", "generation", "validation", "agent"]
 LogLevel = Literal["INFO", "WARNING", "ERROR"]
+# What a log line is about, so a viewer can group them without reading the text.
+LogKind = Literal["info", "step", "model", "tool", "success"]
 EventType = Literal[
     "execution.started", "execution.completed", "execution.failed", "execution.cancelled",
     "node.started", "node.completed", "node.failed", "node.skipped", "node.cancelled", "node.log",
@@ -96,6 +98,7 @@ class ExecutionLog(BaseModel):
     node_id: str | None = None
     level: LogLevel
     message: str
+    kind: LogKind = "info"
 
 
 class UnavailableStage(BaseModel):

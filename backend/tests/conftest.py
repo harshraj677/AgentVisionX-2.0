@@ -73,7 +73,9 @@ def _tests_never_open_a_connection_to_a_non_test_database():
 @pytest.fixture
 def make_client():
     def _make(provider: LLMProvider | None = None, **overrides) -> TestClient:
-        settings = Settings(_env_file=None, gemini_api_key=None, openai_api_key=None, **{"rate_limit_enabled": False, **overrides})
+        settings = Settings(_env_file=None, gemini_api_key=None, openai_api_key=None, **{
+            "rate_limit_enabled": False, "provider_config_path": ":memory:",
+            "xai_api_key": None, "deepseek_api_key": None, "anthropic_api_key": None, **overrides})
         app = create_app(settings)
         if provider is not None:
             app.state.registry._providers["gemini"] = provider

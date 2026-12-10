@@ -12,6 +12,7 @@ class ModelProfile(BaseModel):
 
     input_cost_per_mtok: float | None = Field(default=None, ge=0)
     output_cost_per_mtok: float | None = Field(default=None, ge=0)
+    context_window: int | None = Field(default=None, ge=1)  # input limit in tokens; overrides what the provider reports
 
 
 class Settings(BaseSettings):
@@ -23,8 +24,21 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-2.5-flash"
     gemini_models: str = ""  # extra Gemini models the router may use (comma-separated); GEMINI_MODEL is always included
 
+    # Other providers. A key alone does not send anything to them: each must also be enabled (in Settings after a successful
+    # connection test, or listed in ROUTER_ENABLED_PROVIDERS). Model IDs are yours to choose; none are assumed.
     openai_api_key: SecretStr | None = None
     openai_model: str = ""
+    openai_models: str = ""
+    xai_api_key: SecretStr | None = None
+    xai_model: str = ""
+    xai_models: str = ""
+    deepseek_api_key: SecretStr | None = None
+    deepseek_model: str = ""
+    deepseek_models: str = ""
+    anthropic_api_key: SecretStr | None = None
+    anthropic_model: str = ""
+    anthropic_models: str = ""
+    anthropic_max_tokens: int = Field(default=8192, ge=256, le=128_000)  # the Messages API requires a limit
 
     provider_timeout_seconds: float = 30
     max_message_chars: int = 8000
@@ -59,7 +73,21 @@ class Settings(BaseSettings):
     document_max_pages: int = Field(default=300, ge=1, le=2000)
     document_max_extracted_chars: int = Field(default=300_000, ge=1000, le=2_000_000)
     document_min_text_chars: int = Field(default=20, ge=1, le=10_000)
-    document_extraction_timeout_seconds: float = Field(default=30, gt=0, le=300)
+    document_extraction_timeout_seconds: float = Field(default=30, gt=0, le=300)  # files that need no OCR
+    document_processing_timeout_seconds: float = Field(default=600, gt=0, le=3600)  # the whole read, OCR included
+    document_max_image_pixels: int = Field(default=40_000_000, ge=100_000, le=100_000_000)
+    document_max_concurrent_jobs: int = Field(default=2, ge=1, le=8)
+    document_max_queued_jobs: int = Field(default=10, ge=1, le=100)  # per user, background uploads
+    # Most text given to a model when a question is about the whole document (summaries, comparisons).
+    document_context_chars: int = Field(default=24_000, ge=2000, le=200_000)
+
+    # OCR (Tesseract, an external program). Empty TESSERACT_CMD = look on PATH and the usual Windows folder.
+    ocr_enabled: bool = True
+    tesseract_cmd: str = ""
+    ocr_languages: str = "eng"  # joined with "+", e.g. "eng+hin"; each needs its Tesseract language data
+    ocr_dpi: int = Field(default=200, ge=100, le=400)
+    ocr_max_pages: int = Field(default=50, ge=0, le=500)
+    ocr_page_timeout_seconds: float = Field(default=60, gt=0, le=300)
     chunk_size_chars: int = Field(default=1000, ge=200, le=4000)
     chunk_overlap_chars: int = Field(default=150, ge=0, le=2000)
     max_chunks_per_document: int = Field(default=500, ge=1, le=5000)
@@ -87,7 +115,15 @@ class Settings(BaseSettings):
     router_allowed_providers: str = ""  # empty = every configured provider
     router_sensitive_providers: str = ""  # providers allowed when the user confirmed a privacy warning; empty = same as allowed
     router_fallback: Literal["off", "cheaper_or_equal", "any_eligible"] = "cheaper_or_equal"
-    router_max_fallbacks: int = Field(default=1, ge=0, le=2)
+    router_max_fallbacks: int = Field(default=1, ge=0, le=4)
+    router_enabled_providers: str = ""  # operator opt-in for providers other than Gemini (comma-separated)
+    router_provider_priority: str = ""  # primary first, e.g. "gemini,deepseek": failover follows this order
+    router_max_retries: int = Field(default=0, ge=0, le=3)  # same-model retries for temporary errors
+    router_retry_base_delay_seconds: float = Field(default=1, ge=0, le=10)  # doubles on each retry
+    # Provider choices saved from the Settings screen (no keys). ":memory:" keeps nothing.
+    provider_config_path: str = "data/provider_config.json"
+    # AUTH_MODE=oidc: the user ids (shown on the Settings screen) allowed to change provider settings. Empty = nobody.
+    provider_admins: str = ""
     router_failure_threshold: int = Field(default=3, ge=1)
     router_cooldown_seconds: float = Field(default=60, ge=0)
     router_min_latency_samples: int = Field(default=3, ge=1)
@@ -189,6 +225,18 @@ class Settings(BaseSettings):
     @property
     def sensitive_providers(self) -> list[str]:
         return self._csv(self.router_sensitive_providers)
+
+    @property
+    def enabled_providers(self) -> list[str]:
+        return self._csv(self.router_enabled_providers)
+
+    @property
+    def provider_priority(self) -> list[str]:
+        return self._csv(self.router_provider_priority)
+
+    @property
+    def provider_admin_list(self) -> list[str]:
+        return [p.strip() for p in self.provider_admins.split(",") if p.strip()]
 
     @property
     def cors_origin_list(self) -> list[str]:

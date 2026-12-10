@@ -10,7 +10,7 @@ def test_health(make_client):
     assert r.status_code == 200
     data = r.json()
     assert data["status"] == "ok"
-    assert data["providers"] == {"gemini": False, "openai": False}
+    assert data["providers"] == dict.fromkeys(("gemini", "openai", "xai", "deepseek", "anthropic"), False)
     assert "x-request-id" in r.headers
 
 

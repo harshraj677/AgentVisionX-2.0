@@ -1,5 +1,6 @@
 from typing import Literal
 
+from app.schemas.chat import ProviderName
 from pydantic import BaseModel, Field
 
 from app.schemas.chat import ChatMetadata, ResearchStatus  # noqa: F401  (re-exported)
@@ -12,7 +13,7 @@ class ResearchRequest(BaseModel):
     max_sources: int | None = Field(default=None, ge=1, le=10, description="Capped by RESEARCH_MAX_RESULTS on the server.")
     time_range: Literal["day", "week", "month", "year"] | None = None
     # Routing options, validated by the existing router exactly as in /api/chat.
-    provider: Literal["gemini", "openai"] | None = None
+    provider: ProviderName | None = None
     model: str | None = Field(default=None, max_length=100)
     routing_policy: Literal["balanced", "cost", "quality", "latency", "manual"] | None = None
     privacy_ack: bool = False

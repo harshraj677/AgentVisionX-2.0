@@ -6,6 +6,7 @@ from google.genai import errors, types
 
 from app.core.config import Settings
 from app.providers.base import LLMProvider, ProviderError, ProviderResult
+from app.providers.config_store import ProviderConfigStore
 from app.schemas.chat import ChatMessage, Usage
 
 logger = logging.getLogger("agentvision.gemini")
@@ -14,19 +15,26 @@ logger = logging.getLogger("agentvision.gemini")
 class GeminiProvider(LLMProvider):
     name = "gemini"
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, config: ProviderConfigStore | None = None):
+        self._config = config or ProviderConfigStore()
         self._settings = settings
         self._client: genai.Client | None = None
+        self._windows: dict[str, int] = {}
 
     def is_configured(self) -> bool:
         key = self._settings.gemini_api_key
         return key is not None and bool(key.get_secret_value())
 
+    def is_enabled(self) -> bool:
+        return self._config.get().enabled.get(self.name, True)
+
     def list_models(self) -> list[str]:
-        return self._settings.gemini_model_list if self.is_configured() else []
+        if not self.is_configured():
+            return []
+        return list(dict.fromkeys([self.default_model(), *self._settings.gemini_model_list]))
 
     def default_model(self) -> str | None:
-        return self._settings.gemini_model
+        return self._config.get().models.get(self.name) or self._settings.gemini_model
 
     def _get_client(self) -> genai.Client:
         if self._client is None:
@@ -37,17 +45,30 @@ class GeminiProvider(LLMProvider):
             )
         return self._client
 
-    async def generate(self, messages: list[ChatMessage], model: str | None, system: str | None = None) -> ProviderResult:
+    async def context_window(self, model: str) -> int | None:
+        """From the model's own description (no content is sent). Remembered once known."""
+        if model not in self._windows and self.is_configured():
+            try:
+                info = await asyncio.wait_for(self._get_client().aio.models.get(model=model), timeout=5)
+                if isinstance(info.input_token_limit, int):
+                    self._windows[model] = info.input_token_limit
+            except Exception as exc:
+                logger.info("Gemini model description unavailable: %s", type(exc).__name__)
+        return self._windows.get(model)
+
+    async def generate(self, messages: list[ChatMessage], model: str | None, system: str | None = None,
+                       max_tokens: int | None = None) -> ProviderResult:
         if not self.is_configured():
             raise ProviderError(
                 503, "provider_not_configured", "Gemini is not configured. Set GEMINI_API_KEY in backend/.env."
             )
-        model_name = model or self._settings.gemini_model
+        model_name = model or self.default_model()
         contents = [
             types.Content(role="user" if m.role == "user" else "model", parts=[types.Part(text=m.content)])
             for m in messages
         ]
-        extra = {"config": types.GenerateContentConfig(system_instruction=system)} if system else {}
+        options = {k: v for k, v in (("system_instruction", system), ("max_output_tokens", max_tokens)) if v}
+        extra = {"config": types.GenerateContentConfig(**options)} if options else {}
         try:
             response = await asyncio.wait_for(
                 self._get_client().aio.models.generate_content(model=model_name, contents=contents, **extra),
@@ -93,6 +114,8 @@ class GeminiProvider(LLMProvider):
             return ProviderError(
                 502, "model_not_found", f"Model '{model_name}' was not found. Update GEMINI_MODEL in backend/.env."
             )
+        if code == 503:
+            return ProviderError(502, "provider_overloaded", "Gemini is overloaded. Try again later.")
         if code == 400:
             return ProviderError(502, "provider_bad_request", "Gemini rejected the request.")
         return ProviderError(502, "provider_error", f"Gemini returned an error (HTTP {code or 'unknown'}).")

@@ -12,7 +12,7 @@ import uuid
 
 import pytest
 
-from app.db.migrate import migrate
+from app.db.migrate import MIGRATIONS_DIR, migrate, render
 from app.documents.chunking import Chunk
 from app.documents.embeddings import normalize
 from app.documents.files import Page
@@ -331,3 +331,33 @@ def test_close_is_idempotent_and_the_store_can_be_used_again_afterwards(store):
     s.close()
     assert run(s.list_documents(owner())) == []  # a new pool is created on demand
     s.close()
+
+
+def test_a_database_behind_on_migrations_is_reported_as_such(store):
+    import psycopg
+
+    from app.documents.store import PostgresDocumentStore, StoreNotMigrated
+
+    with psycopg.connect(DSN, autocommit=True) as conn:
+        conn.execute("DROP DATABASE IF EXISTS avx_behind_test")
+        conn.execute("CREATE DATABASE avx_behind_test")
+    try:
+        behind = DSN.rsplit("/", 1)[0] + "/avx_behind_test"
+        with psycopg.connect(behind, autocommit=True) as conn:  # the first migration only
+            first = sorted(MIGRATIONS_DIR.glob("*.sql"))[0]
+            conn.execute(render(first.read_text(encoding="utf-8"), 768))
+
+        async def check():
+            old = PostgresDocumentStore(behind)
+            try:
+                assert await old.ping() == "not_migrated"
+                with pytest.raises(StoreNotMigrated):
+                    await old.list_documents("owner")
+            finally:
+                old.close()
+
+        asyncio.run(check())
+    finally:
+        with psycopg.connect(DSN, autocommit=True) as conn:
+            conn.execute("DROP DATABASE IF EXISTS avx_behind_test WITH (FORCE)")
+

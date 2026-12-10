@@ -39,7 +39,8 @@ class ExecutionService:
         self._by_id: dict[str, asyncio.Task] = {}  # for cancellation
 
     def start(self, request: ExecutionRequest, owner: str | None, request_id: str,
-              source: str = "api", client: str | None = None) -> ExecutionSnapshot:
+              source: str = "api", client: str | None = None,
+              documents_owner: str | None = None) -> ExecutionSnapshot:
         if source == "api" and isinstance(request, AgentsExecutionRequest) and request.agents.origin:
             source = request.agents.origin
         record = self.store.create(request.workflow, owner, source, self._run_config(request), client)
@@ -51,7 +52,7 @@ class ExecutionService:
         self.usage.start_execution(recorder.execution_id, scope.owner, request.workflow, conversation_id)
         token = usage_scope.set(scope)  # the task copies the current context
         try:
-            task = asyncio.create_task(self._run(recorder, request, request_id, owner))
+            task = asyncio.create_task(self._run(recorder, request, request_id, owner, documents_owner))
         finally:
             usage_scope.reset(token)
         # Runs for every ending: completed, failed, cancelled (even before the task began) and shutdown.
@@ -91,14 +92,16 @@ class ExecutionService:
             logger.info("execution cancelled request_id=%s execution_id_suffix=%s", request_id, execution_id[-6:])
         return recorder.snapshot()
 
-    async def _pipeline(self, recorder: ExecutionRecorder, request: ExecutionRequest, request_id: str, owner: str | None):
+    async def _pipeline(self, recorder: ExecutionRecorder, request: ExecutionRequest, request_id: str, owner: str | None,
+                        documents_owner: str | None = None):
         if isinstance(request, ChatExecutionRequest):
             return await self._chat.chat(request.chat, request_id, trace=recorder)
         if isinstance(request, AgentsExecutionRequest):
-            return await self.orchestrator.run(recorder, request.agents, request_id, owner)
+            return await self.orchestrator.run(recorder, request.agents, request_id, owner, documents_owner)
         return await self._research.research(request.research, request_id, trace=recorder)
 
-    async def _run(self, recorder: ExecutionRecorder, request: ExecutionRequest, request_id: str, owner: str | None) -> None:
+    async def _run(self, recorder: ExecutionRecorder, request: ExecutionRequest, request_id: str, owner: str | None,
+                   documents_owner: str | None = None) -> None:
         if recorder.finished:  # cancelled before it began
             return
         limit = asyncio.timeout(self._settings.orchestration_timeout_seconds
@@ -106,7 +109,7 @@ class ExecutionService:
                                 else self._settings.execution_timeout_seconds)
         try:
             async with limit:
-                response = await self._pipeline(recorder, request, request_id, owner)
+                response = await self._pipeline(recorder, request, request_id, owner, documents_owner)
             if not recorder.finished:
                 recorder.complete(response if isinstance(response, dict) else response.model_dump(mode="json"))
         except AppError as exc:

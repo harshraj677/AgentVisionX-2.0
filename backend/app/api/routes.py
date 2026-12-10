@@ -8,9 +8,11 @@ from app.api.cost import ROUTES as COST_ROUTES
 from app.api.evaluations import ROUTES as EVALUATION_ROUTES
 from app.api.performance import ROUTES as PERFORMANCE_ROUTES
 from app.api.playground import ROUTES as PLAYGROUND_ROUTES
+from app.api.providers import ROUTES as PROVIDER_ROUTES
 from app.api.usage import ROUTES as USAGE_ROUTES
 from app.usage.context import UsageScope, usage_scope
 from app.auth.deps import Principal, document_owner, require_user
+from app.documents.scope import owner_scope
 from app.core.errors import AppError
 
 from app.schemas.chat import ChatRequest, ChatResponse, DocumentsHealth, HealthResponse, ReadyResponse
@@ -20,7 +22,9 @@ from app.schemas.execution import (
     AgentDetail, ExecutionAgents, ExecutionEvents, ExecutionGraph, ExecutionLogs, ExecutionPlanOut, ExecutionRequest,
     ExecutionSnapshot, GraphNodeStatus,
 )
-from app.schemas.documents import AskRequest, AskResponse, DocumentList, DocumentOut, PrivacyDecisionRequest
+from app.schemas.documents import (
+    AskRequest, AskResponse, DocumentList, DocumentOut, DocumentPages, DocumentText, PrivacyDecisionRequest,
+)
 from app.schemas.research import ResearchRequest, ResearchResponse, ResearchStatus
 from app.schemas.routing import RouterModelsResponse
 from app.schemas.optimize import OptimizeRequest, OptimizeResponse
@@ -149,7 +153,12 @@ async def start_execution(
 ) -> ExecutionSnapshot:
     """Starts the chat, research or multi-agent workflow in the background. Follow it over the WebSocket or by polling the snapshot.
     Pipeline failures (privacy, routing, provider ...) are reported in the snapshot, not as an HTTP error here."""
-    return request.app.state.executions.start(req, principal.owner, request.state.request_id, client=principal.client)
+    # Documents are authorised exactly as on /api/documents: the verified user, or the X-Document-Scope key.
+    documents_owner = None
+    if req.workflow == "agents" and req.agents.document_ids:
+        documents_owner = principal.owner if principal.mode == "oidc" else owner_scope(request)
+    return request.app.state.executions.start(
+        req, principal.owner, request.state.request_id, client=principal.client, documents_owner=documents_owner)
 
 
 def _summary(s: ExecutionSnapshot, source: str) -> ExecutionSummary:
@@ -297,12 +306,35 @@ async def cancel_execution(
 # X-Document-Scope key in development dev_header mode); IDs alone never grant access. ----
 
 @router.post("/api/documents", response_model=DocumentOut, status_code=201)
-async def upload_document(request: Request, file: UploadFile = File(...), owner: str = Depends(document_owner)) -> DocumentOut:
+async def upload_document(
+    request: Request, file: UploadFile = File(...), owner: str = Depends(document_owner),
+    background: bool = Query(False, description="Answer at once and process in the background; poll the document."),
+) -> DocumentOut:
     limit = request.app.state.settings.document_max_upload_bytes
     data = await file.read(limit + 1)  # never read more than the limit allows
     if len(data) > limit:
         raise AppError(413, "document_too_large", f"Files are limited to {limit // (1024 * 1024)} MB.")
-    return await request.app.state.documents.upload(owner, file.filename, data, request.state.request_id)
+    return await request.app.state.documents.upload(owner, file.filename, data, request.state.request_id, background)
+
+
+@router.post("/api/documents/{document_id}/cancel", response_model=DocumentOut)
+async def cancel_document(document_id: str, request: Request, owner: str = Depends(document_owner)) -> DocumentOut:
+    return await request.app.state.documents.cancel(owner, document_id, request.state.request_id)
+
+
+@router.get("/api/documents/{document_id}/pages", response_model=DocumentPages)
+async def document_pages(
+    document_id: str, request: Request, owner: str = Depends(document_owner),
+    offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200),
+) -> DocumentPages:
+    """Page-by-page extraction results: text, how each page was read, and which pages failed."""
+    return await request.app.state.documents.pages(owner, document_id, offset, limit)
+
+
+@router.get("/api/documents/{document_id}/text", response_model=DocumentText)
+async def document_text(document_id: str, request: Request, owner: str = Depends(document_owner)) -> DocumentText:
+    filename, text = await request.app.state.documents.text(owner, document_id)
+    return DocumentText(document_id=document_id, filename=filename, text=text)
 
 
 @router.get("/api/documents", response_model=DocumentList)
@@ -344,5 +376,6 @@ async def delete_document(document_id: str, request: Request, owner: str = Depen
 
 for _path, _handler, _model in USAGE_ROUTES:  # on the guarded router itself, not a nested one
     router.add_api_route(_path, _handler, methods=["GET"], response_model=_model)
-for _method, _path, _handler, _model, _status in (*PLAYGROUND_ROUTES, *PERFORMANCE_ROUTES, *COST_ROUTES, *EVALUATION_ROUTES):
+for _method, _path, _handler, _model, _status in (*PLAYGROUND_ROUTES, *PERFORMANCE_ROUTES, *COST_ROUTES, *EVALUATION_ROUTES,
+                                                  *PROVIDER_ROUTES):
     router.add_api_route(_path, _handler, methods=[_method], response_model=_model, status_code=_status)

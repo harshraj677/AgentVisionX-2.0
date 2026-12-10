@@ -214,12 +214,12 @@ describe('execution panel in chat', () => {
     expect(within(b).getByRole('button', { name: /Workflow Execution/ }).textContent).toContain('Failed');
   });
 
-  test('chat and step inspection are separate views; Back and Continue restore the same conversation', async () => {
+  test('a step selects its details and logs in the panel; the conversation and composer stay', async () => {
     const calls = stubFetch(() => [200, done]);
     render(withQueries(<ChatProvider userId="panel"><ChatPage /></ChatProvider>));
     fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Compare TLS' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-    await screen.findByRole('region', { name: 'Workflow execution' });
+    await screen.findByRole('region', { name: 'Execution intelligence' });
     const article = await waitFor(() => {
       const a = document.querySelector('article');
       expect(a).toBeTruthy();
@@ -227,28 +227,26 @@ describe('execution panel in chat', () => {
     });
     expect(article.textContent).toContain(String((done.result as { response: string }).response).slice(0, 20));
     expect(JSON.parse(calls[0].init!.body as string).workflow).toBe('agents');
-    // default: chat view, no inspection
-    expect(screen.queryByTestId('step-inspection')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Conversations' })).toBeNull(); // no history panel until History is opened
-    // a step replaces chat, answer and composer
-    fireEvent.click(screen.getByRole('button', { name: /Query Input/ }));
-    expect(screen.getByTestId('step-inspection').textContent).toContain('Query Input');
-    expect(screen.queryByTestId('conversation')).toBeNull();
-    expect(document.querySelector('article')).toBeNull();
-    expect((screen.getByTestId('composer') as HTMLElement).hidden).toBe(true);
-    // the strip stays; another step switches in place
+
+    // On Live Logs a step filters the log lines to itself, without leaving the conversation.
+    const writing = done.nodes.find((n) => n.id === 'agent_writing')!;
     fireEvent.click(screen.getByRole('button', { name: 'Writing Agent: completed' }));
-    expect(screen.getAllByTestId('step-inspection')).toHaveLength(1);
-    expect(screen.getByTestId('step-inspection').textContent).toContain('Writing Agent');
-    // Back to Chat: same conversation, no new execution
-    fireEvent.click(screen.getByRole('button', { name: /Back to Chat/ }));
-    expect(screen.queryByTestId('step-inspection')).toBeNull();
-    expect(document.querySelector('article')!.textContent).toContain(String((done.result as { response: string }).response).slice(0, 20));
-    expect(calls.filter((c) => c.init?.method === 'POST')).toHaveLength(1);
-    // Continue Chat: composer usable (focused) and the follow-up keeps the context
-    fireEvent.click(screen.getByRole('button', { name: 'Writing Agent: completed' }));
-    fireEvent.click(screen.getByRole('button', { name: /Continue Chat/ }));
-    expect(document.activeElement).toBe(screen.getByLabelText('Message'));
+    const logs = screen.getByTestId('log-list');
+    expect(within(logs).getAllByRole('listitem')).toHaveLength(done.logs.filter((l) => l.node_id === writing.id).length);
+    expect(screen.getByTestId('conversation').hidden).toBe(false);
+    expect(screen.getByLabelText('Message')).toBeTruthy();
+
+    // Every step opens its own details.
+    fireEvent.click(screen.getByRole('tab', { name: 'Execution Details' }));
+    for (const node of done.nodes.filter((n) => n.id !== writing.id)) {
+      fireEvent.click(screen.getByRole('button', { name: `${node.name}: ${node.status}` }));
+      expect(screen.getByRole('heading', { name: node.name, level: 3 })).toBeTruthy();
+    }
+    fireEvent.click(screen.getByRole('button', { name: /All steps/ }));
+    expect(screen.getByText('Errors and warnings')).toBeTruthy();
+
+    // A follow-up keeps the context and starts one new execution.
     fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'And QUIC?' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     await waitFor(() => expect(calls.filter((c) => c.init?.method === 'POST')).toHaveLength(2));

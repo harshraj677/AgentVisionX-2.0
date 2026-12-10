@@ -51,6 +51,7 @@ export interface ExecutionLog {
   node_id: string | null;
   level: LogLevel;
   message: string;
+  kind?: 'info' | 'step' | 'model' | 'tool' | 'success';
 }
 
 export interface UnavailableStage {

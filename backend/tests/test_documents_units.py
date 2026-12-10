@@ -79,8 +79,9 @@ def test_unsupported_or_disguised_files_are_rejected(data, name):
 
 def test_pdf_pages_keep_their_numbers():
     pages = ext(make_pdf(["First page text about apples.", "", "Third page text about pears."]), "pdf")
-    assert [(p.index, p.number) for p in pages] == [(0, 1), (2, 3)]  # empty page dropped, numbering kept
-    assert pages[1].text == "Third page text about pears."
+    assert [(p.index, p.number) for p in pages] == [(0, 1), (1, 2), (2, 3)]  # every page is reported
+    assert (pages[1].text, pages[1].method) == ("", "none")  # a blank page is not a failure
+    assert pages[2].text == "Third page text about pears." and pages[2].method == "native"
 
 
 def test_txt_is_one_unnumbered_page_and_normalized():
@@ -101,9 +102,9 @@ def test_malformed_encrypted_and_oversized_pdfs():
     assert err(ext, make_pdf(["word " * 300]), "pdf", max_chars=1000).code == "document_text_too_long"
 
 
-def test_textless_documents_are_rejected_with_an_ocr_hint():
+def test_textless_documents_are_rejected():
     e = err(ext, make_pdf(["", ""]), "pdf")
-    assert e.code == "document_no_text" and "OCR is not supported" in e.message
+    assert e.code == "document_no_text" and "No readable text" in e.message
     assert err(ext, b"   \n\n  ", "txt").code == "document_no_text"
 
 

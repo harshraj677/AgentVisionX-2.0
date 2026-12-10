@@ -1,10 +1,11 @@
 'use client';
 /** The pieces of one assistant turn: the execution panel (live or saved) and the reply. */
-import { Check, Copy, Network, RefreshCw } from 'lucide-react';
+import { Activity, Check, Copy, Network, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 
 import type { ChatMessage } from '~/lib/chat';
 
+import { methodLabel } from './documents-panel';
 import { Markdown, Sources } from './markdown';
 import { Button } from './ui';
 
@@ -19,8 +20,12 @@ export function Reply({ message, focused, onShowWorkflow, onRegenerate }: { mess
       setTimeout(() => setCopied(false), 1500);
     });
   return (
-    <article className="space-y-2">
-      <div className="max-w-[min(90%,180ch)]">
+    <article className="flex gap-3">
+      <span aria-hidden className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+        <Activity className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1 space-y-2">
+      <div className="max-w-[110ch]">
         <Markdown>{message.content}</Markdown>
       </div>
       {privacy && privacy.status !== 'clean' ? (
@@ -31,19 +36,29 @@ export function Reply({ message, focused, onShowWorkflow, onRegenerate }: { mess
       {passages.length ? (
         <details>
           <summary className="cursor-pointer text-muted">
-            {passages.filter((p) => p.cited).length || passages.length} passage(s) from your documents{message.evidence === 'insufficient_evidence' ? ' · not enough evidence' : ''}
+            Document references: {passages.filter((p) => p.cited).length} cited of {passages.length} passage(s)
+            {message.evidence === 'insufficient_evidence' ? ' · not enough evidence' : message.evidence === 'uncited' ? ' · the reply cites no passage' : ''}
           </summary>
-          <ul className="mt-2 space-y-1 text-sm">
+          {message.partial ? <p className="mt-2 text-sm text-muted">Only part of the documents was read for this reply.</p> : null}
+          <ul className="mt-2 space-y-2 text-sm">
             {passages.map((p) => (
-              <li key={p.chunk_id}>
+              <li key={p.ref}>
                 <span className="text-muted">[{p.ref}]</span> {p.filename}
                 {p.page_number ? `, page ${p.page_number}` : ''}
-                {p.cited ? '' : ' · not cited'}
+                <span className="text-muted">
+                  {p.extraction_method ? ` · ${methodLabel(p.extraction_method, p.filename)}` : ''}
+                  {p.cited ? '' : ' · not cited'}
+                </span>
                 {p.excerpt ? <span className="block text-muted">{p.excerpt}</span> : null}
               </li>
             ))}
           </ul>
         </details>
+      ) : null}
+      {message.fallbacks?.length ? (
+        <p className="text-sm text-warn">
+          A backup model was used: {[...new Set(message.fallbacks.map((f) => `${f.provider}/${f.model}${f.reason ? ` (${f.reason.replace(/_/g, ' ')})` : ''}`))].join(', ')}.
+        </p>
       ) : null}
       {sources.length ? (
         <details>
@@ -68,6 +83,7 @@ export function Reply({ message, focused, onShowWorkflow, onRegenerate }: { mess
           <RefreshCw className="size-3.5" /> Regenerate
         </Button>
       ) : null}
+      </div>
       </div>
     </article>
   );

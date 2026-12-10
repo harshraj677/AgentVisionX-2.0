@@ -17,6 +17,7 @@ class SourceReference(BaseModel):
     published_date: str | None = None
     retrieved_at: str
     flags: list[str] = []
+    score: float | None = None  # relevance as the search service reported it
     # Untrusted page text for downstream prompts. Excluded from every serialisation, so it never reaches the client.
     evidence: str = Field(default="", exclude=True, repr=False)
 

@@ -50,6 +50,56 @@ class BudgetStatus(BaseModel):
     state: Literal["ok", "warning", "exceeded", "unknown"]
 
 
+class CallMetric(BaseModel):
+    ts: str
+    agent: str | None
+    provider: str
+    model: str
+    input_tokens: int | None
+    output_tokens: int | None
+    total_tokens: int | None
+    outcome: str = Field(description="'success' or the failure code.")
+    latency_ms: int | None
+    retry: int | None
+    fallback_reason: str | None
+    cost: float | None = Field(description="Reported tokens x your price; null without both.")
+
+
+class ModelMetric(BaseModel):
+    provider: str
+    model: str
+    input_per_mtok: float | None
+    output_per_mtok: float | None
+    price_note: str | None
+    context_window: int | None
+    largest_input_tokens: int | None = Field(description="Biggest single request, for context-window use.")
+
+
+class Alternative(BaseModel):
+    """The same reported tokens at another configured model's price. A what-if, not a promise about quality or tokens."""
+
+    agent: str
+    from_model: str
+    to_model: str
+    current_cost: float
+    alternative_cost: float
+    saving: float
+
+
+class ExecutionMetrics(BaseModel):
+    execution_id: str
+    currency: str = "USD"
+    totals: CostFigures
+    actual_cost: float | None = Field(
+        description="Set only when every call reported usage and has a price. Computed from your prices, not an invoice.")
+    by_agent: list[CostGroup]
+    by_model: list[CostGroup]
+    calls: list[CallMetric]
+    models: list[ModelMetric]
+    alternatives: list[Alternative]
+    budgets: list[BudgetStatus]
+
+
 class CostReport(BaseModel):
     currency: str = "USD"
     estimate: bool = True
