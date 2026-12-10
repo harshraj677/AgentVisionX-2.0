@@ -19,8 +19,10 @@ def test_startup_summary_reports_states_but_never_the_key(caplog):
     settings = make_settings(gemini_api_key=SECRET_KEY)
     with TestClient(create_app(settings)):
         pass
-    lines = [r.getMessage() for r in caplog.records if r.name == "agentvision.startup"]
-    assert len(lines) == 1 and lines[0].startswith("startup version=")
+    # A machine without Tesseract also logs an OCR warning, so count only the summary line.
+    messages = [r.getMessage() for r in caplog.records if r.name == "agentvision.startup"]
+    lines = [m for m in messages if m.startswith("startup version=")]
+    assert len(lines) == 1
     assert "database=not_configured" in lines[0] and "research_configured=False" in lines[0]
     assert SECRET_KEY not in caplog.text
 
