@@ -86,6 +86,7 @@ Copy-Item .env.example .env
 notepad .env                         # paste your key after GEMINI_API_KEY=  (https://aistudio.google.com/apikey)
 python -m pytest                     # should pass
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 Test it (new terminal):
