@@ -1,0 +1,150 @@
+2026-12-11 09:12:03,953 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+2026-12-11 09:12:03,954 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+2026-12-11 09:12:03,954 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+2026-12-11 09:12:03,954 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+2026-12-11 09:12:03,954 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+2026-12-11 09:12:03,954 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+2026-12-11 09:12:03,954 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+2026-12-11 09:12:03,954 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+2026-12-11 09:12:03,954 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+2026-12-11 09:12:03,954 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+2026-12-11 09:12:03,954 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+2026-12-11 09:12:03,984 INFO agentvision.privacy: Presidio analyzer loaded
+2026-12-11 09:12:04,497 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:04,548 WARNING presidio-analyzer: Entity LAW is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,127 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,148 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,332 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,342 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,385 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,516 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,533 WARNING presidio-analyzer: Entity PRODUCT is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,552 WARNING presidio-analyzer: Entity PRODUCT is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,566 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,608 WARNING presidio-analyzer: Entity WORK_OF_ART is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,637 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,665 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,757 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,801 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,826 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,860 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:05,905 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:06,015 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:06,031 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:06,072 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:06,566 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:06,957 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:06,983 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:07,134 WARNING presidio-analyzer: Entity MONEY is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:07,147 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:07,345 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:07,360 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:07,464 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:07,778 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:07,791 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:07,803 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:07,828 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:07,869 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:08,028 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:08,078 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:08,159 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:08,177 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,341 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,404 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,419 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,420 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,444 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,497 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,565 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,651 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,680 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,710 WARNING presidio-analyzer: Entity QUANTITY is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,719 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,720 WARNING presidio-analyzer: Entity PRODUCT is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,748 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,792 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,807 WARNING presidio-analyzer: Entity LAW is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,807 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:09,819 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,303 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,621 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,632 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,655 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,680 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,765 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,902 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,927 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,952 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,976 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:10,991 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,029 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,075 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,188 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,203 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,220 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,220 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,249 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,268 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,268 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,268 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,757 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:11,778 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:12,403 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:12,409 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:12,415 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:12,415 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:12,439 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:12,452 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:12,474 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:12,474 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 09:12:12,484 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+category              pos  det  miss  neg  FP redact-fail  decisions on detected
+ANY                     0    0     0   16   0           0  
+API_KEY                12   11     1    7   0           0  block=11
+CREDIT_CARD            11    8     3    5   0           0  block=8
+EMAIL_ADDRESS          13    9     4    7   0           0  redact=9
+IBAN_CODE               2    2     0    1   0           0  redact=2
+IFSC_CODE              13    9     4    7   0           0  redact=9
+IN_AADHAAR             38   29     9   30   2           0  block=29
+IN_BANK_ACCOUNT        29   23     6   31   4           0  block=23
+IN_PAN                 21   15     6   21   1           0  redact=15
+PASSWORD_OR_SECRET     28   18    10   22   0           0  block=18
+PHONE_NUMBER           19   18     1   11   1           0  redact=18
+PRIVATE_KEY             3    3     0    2   0           0  block=3
+UPI_ID                 13   10     3    7   0           0  redact=10
+US_BANK_NUMBER          2    2     0    0   0           0  block=2
+US_SSN                  3    3     0    2   0           0  block=3
+TOTAL                 207  160    47  169   8           0
+
+tag                     pos  det  neg  FP
+3-3-3-3                   1    0    0   0
+all-letters               1    0    0   0
+crosspage                11    6    8   0
+double-space              1    0    0   0
+existing-false-positive    0    0    3   1
+existing-rule             0    0    2   0
+fullwidth                 1    1    0   0
+grouped                   7    3    0   0
+hindi                    16   14    0   0
+hindi-label-only          0    0   14   0
+hinglish                 18   17    0   0
+known-tradeoff            0    0    4   3
+label-value-split         5    0    0   0
+ledger-ambiguity          0    0    6   4
+linebreak                14    7    0   0
+lowercase                 1    0    0   0
+luhn-fail                 1    1    0   0
+masked                    0    0    1   0
+nbsp                      1    1    0   0
+obfuscation              24    3    0   0
+punctuation               4    3    0   0
+safeguard                 1    1    0   0
+single-page-control       2    2    0   0
+spaced                    4    0    0   0
+spaced-digits             4    1    0   0
+spacing                  18   15    0   0
+split                     1    0    0   0
+unlisted-handle           1    0    0   0
+value-before-label        3    0    0   0
+words                     1    0    0   0
+zero-width                1    0    0   0

@@ -1,0 +1,37 @@
+$ BACKUP_DIR=<scratch> BACKUP_PASSPHRASE_FILE=<throwaway> COMPOSE=<shim to avx-final-pg> sh deploy/scripts/backup.sh
+error writing output file
+backup ok: <scratch>/backups/daily/agentvision-20261211-090605.dump.enc (371104 bytes)
+exit 0
+first bytes of the backup file: Salted__ (encrypted files start Salted__)
+$ sh deploy/scripts/restore.sh <backup> avx_restore_check
+CREATE DATABASE
+ documents 
+-----------
+        25
+(1 row)
+
+restored into avx_restore_check. Drop it when done: DROP DATABASE avx_restore_check
+exit 0
+--- source
+rag_documents rows=25 md5=d77e666a36dc853e68eb9f8ddcdef080
+rag_document_pages rows=25 md5=ccb8ac1c22079b5d34a57b1f6cdb7a2e
+rag_chunks rows=100 md5=586b19c955115dc11df92a5ba5ab462f
+rag_document_events rows=67 md5=8dfa63f45f55748fa026efe310b07f9d
+rag_meta rows=1 md5=460703f39ea210801ed257f6c9b4eac3
+schema_migrations rows=3 md5=dcb971c8b64fb3c0a6effcbc6f7fd251
+--- restored
+rag_documents rows=25 md5=d77e666a36dc853e68eb9f8ddcdef080
+rag_document_pages rows=25 md5=ccb8ac1c22079b5d34a57b1f6cdb7a2e
+rag_chunks rows=100 md5=586b19c955115dc11df92a5ba5ab462f
+rag_document_events rows=67 md5=8dfa63f45f55748fa026efe310b07f9d
+rag_meta rows=1 md5=460703f39ea210801ed257f6c9b4eac3
+schema_migrations rows=3 md5=dcb971c8b64fb3c0a6effcbc6f7fd251
+RESULT: restored contents identical
+vector search on restored copy: 5 rows
+$ restore.sh <backup> agentvision   (must refuse to overwrite the live database name)
+refusing to restore over the live database
+exit 2
+$ backup.sh with a failing dump (must exit non-zero and leave no file)
+backup failed: pg_dump error or empty output
+exit 1
+files left: 0

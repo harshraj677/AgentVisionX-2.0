@@ -1,6 +1,6 @@
 /** Typed calls to the existing FastAPI backend. Response types are the mobile app's, which backend tests check
  *  against the server's schema. */
-import type { HealthResponse } from '@/types/chat';
+import type { HealthResponse, PrivacyRedactResult } from '@/types/chat';
 import type { ExecutionEvent, ExecutionList, ExecutionLog, ExecutionRequest, ExecutionSnapshot, ExecutionSummary } from '@/types/execution';
 import type { AgentRegistryOut, AgentUsageList, UsageBucketSize, UsageExecutions, UsageHistory, UsageSummary } from '@/types/usage';
 import { validateExecution } from '@/services/executionState';
@@ -55,6 +55,8 @@ const snapshot = async (path: string, init?: RequestInit): Promise<ExecutionSnap
 };
 
 export const api = {
+  /** The server's redaction of a prompt, so the user can read it before sending. */
+  redact: (text: string) => request<PrivacyRedactResult>('/api/privacy/redact', { method: 'POST', body: JSON.stringify({ text }) }),
   health: () => request<HealthResponse>('/health', {}, false),
   ready: () => request<{ status: 'ok' | 'degraded'; database?: 'not_configured' | 'ok' | 'not_migrated' | 'unavailable' }>('/api/ready', {}, false),
   startExecution: (body: ExecutionRequest, headers?: Record<string, string>) => snapshot('/api/executions', { method: 'POST', body: JSON.stringify(body), headers }),

@@ -6,7 +6,9 @@ from collections import Counter
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.privacy.detector import PrivacyDetector, RawFinding
+from app.privacy.names import ORGANISATION_ENDINGS, find_names
 from app.privacy.policy import SEVERITY, PolicyEngine
+from app.privacy.technical_terms import is_technical_name
 from app.schemas.chat import ChatMessage
 from app.schemas.privacy import Finding, PrivacyRedactResponse, PrivacyScanResponse, PrivacySummary
 
@@ -15,11 +17,18 @@ logger = logging.getLogger("agentvision.privacy")
 # Reference-context phone filter (see PrivacyService._drop_reference_numbers_read_as_phones).
 _LOW_PHONE_SCORE = 0.4
 _REFERENCE_BEFORE = re.compile(
-    r"\b(?:ref|reference|invoice|order|tracking|txn|transaction|ticket|case|isbn)\b"
-    r"(?:[ \t]*(?:no|number|num|id)\b\.?|[ \t]*#)?[ \t:#.\-]*$",
+    r"\b(?:ref|reference|invoice|order|tracking|txn|transaction|ticket|case|isbn|build|version|release|revision|commit|"
+    r"artifact|serial|sku|batch|job|pipeline)\b"
+    r"(?:[ \t]*(?:no|number|num|id)\b\.?|[ \t]*#)?(?:[ \t]+(?:is|was))?[ \t:#.\-]*$",
     re.IGNORECASE,
 )
 _INDIAN_MOBILE = re.compile(r"^(?:\+?91)?[6-9]\d{9}$")
+# A value introduced as a software build or version is not a phone number, whatever the score, unless it is written
+# like one: "+...", the 3-3-4 grouping, or an Indian mobile.
+_SOFTWARE_BEFORE = re.compile(
+    r"\b(?:build|version|release|revision|artifact)(?:[ \t]+(?:no\.?|number|num|id|tag))?(?:[ \t]+(?:is|was))?[ \t:#.=\-]*v?$",
+    re.IGNORECASE)
+_WRITTEN_AS_PHONE = re.compile(r"^\+|^\(?\d{3}\)?[\s.\-]\d{3}[\s.\-]\d{4}$")
 
 
 class PrivacyService:
@@ -34,8 +43,17 @@ class PrivacyService:
 
     def _findings(self, text: str) -> list[Finding]:
         raw = self.detector.detect(text)
+        raw = [r for r in raw if not (r.category == "PERSON" and (
+            is_technical_name(text, r.start, r.end) or self._is_organisation(text[r.start:r.end])))]
+        raw += [RawFinding("PERSON", start, end, 0.5) for start, end in find_names(text)]
         findings = self._drop_aadhaar_inside_iban(self._with_actions(raw))
         return self.merge_findings(self._drop_reference_numbers_read_as_phones(text, findings))
+
+    @staticmethod
+    def _is_organisation(span: str) -> bool:
+        """"Southwind Labs" is not a person: the guessed name ENDS in a word only organisations end in."""
+        words = re.findall(r"[^\W\d_]+", span.lower())
+        return bool(words) and words[-1] in ORGANISATION_ENDINGS
 
     @staticmethod
     def _drop_reference_numbers_read_as_phones(text: str, findings: list[Finding]) -> list[Finding]:
@@ -45,6 +63,10 @@ class PrivacyService:
         Input/document scanning only."""
         out = []
         for f in findings:
+            value = text[f.start:f.end]
+            if (f.category == "PHONE_NUMBER" and _SOFTWARE_BEFORE.search(text[max(0, f.start - 40):f.start])
+                    and not _WRITTEN_AS_PHONE.match(value) and not _INDIAN_MOBILE.match(re.sub(r"[\s\-]", "", value))):
+                continue
             if (f.category == "PHONE_NUMBER" and f.score <= _LOW_PHONE_SCORE
                     and _REFERENCE_BEFORE.search(text[max(0, f.start - 40):f.start])
                     and not _INDIAN_MOBILE.match(re.sub(r"[\s\-]", "", text[f.start:f.end]))):

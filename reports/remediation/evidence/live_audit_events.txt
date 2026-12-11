@@ -1,0 +1,5 @@
+        event         | page | sentences | count 
+----------------------+------+-----------+-------
+ instruction_isolated | 2    | 1         |     5
+(1 row)
+

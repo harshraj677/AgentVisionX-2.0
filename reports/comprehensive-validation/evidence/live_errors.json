@@ -1,0 +1,107 @@
+{
+ "date": "2026-12-11T09:27:42+0530",
+ "cases": {
+  "bogus_key": {
+   "http": 502,
+   "ms": 894,
+   "error": {
+    "code": "provider_auth_error",
+    "message": "Gemini rejected the API key. Check GEMINI_API_KEY.",
+    "request_id": "f71450e627b1",
+    "details": {
+     "routing": {
+      "task_type": "unknown",
+      "routing_policy": "balanced",
+      "attempts": [
+       {
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "outcome": "provider_auth_error"
+       }
+      ]
+     }
+    }
+   },
+   "usage": null,
+   "model": null,
+   "provider": null,
+   "calls": [
+    {
+     "ts": "2026-12-11T03:57:39+00:00",
+     "execution_id": null,
+     "workflow": "chat",
+     "agent": null,
+     "provider": "gemini",
+     "model": "gemini-2.5-flash",
+     "input_tokens": null,
+     "output_tokens": null,
+     "total_tokens": null
+    }
+   ]
+  },
+  "unknown_model": {
+   "http": 502,
+   "ms": 553,
+   "error": {
+    "code": "model_not_found",
+    "message": "Model 'gemini-0.0-audit-does-not-exist' was not found. Update GEMINI_MODEL in backend/.env.",
+    "request_id": "82d12b02d6f7",
+    "details": {
+     "routing": {
+      "task_type": "unknown",
+      "routing_policy": "balanced",
+      "attempts": [
+       {
+        "provider": "gemini",
+        "model": "gemini-0.0-audit-does-not-exist",
+        "outcome": "model_not_found"
+       }
+      ]
+     }
+    }
+   },
+   "usage": null,
+   "model": null,
+   "provider": null,
+   "calls": [
+    {
+     "ts": "2026-12-11T03:57:40+00:00",
+     "execution_id": null,
+     "workflow": "chat",
+     "agent": null,
+     "provider": "gemini",
+     "model": "gemini-0.0-audit-does-not-exist",
+     "input_tokens": null,
+     "output_tokens": null,
+     "total_tokens": null
+    }
+   ]
+  },
+  "plain_chat_reasoning": {
+   "http": 200,
+   "ms": 2064,
+   "error": null,
+   "usage": null,
+   "model": null,
+   "provider": null,
+   "calls": [
+    {
+     "ts": "2026-12-11T03:57:42+00:00",
+     "execution_id": null,
+     "workflow": "chat",
+     "agent": null,
+     "provider": "gemini",
+     "model": "gemini-2.5-flash",
+     "input_tokens": 35,
+     "output_tokens": 310,
+     "total_tokens": 345
+    }
+   ]
+  }
+ },
+ "ledger": {
+  "gemini": 67,
+  "tavily": 3,
+  "embedding": 0
+ }
+}

@@ -100,7 +100,8 @@ class TesseractEngine:
         try:
             while True:
                 try:
-                    out, _ = process.communicate(input=data, timeout=0.2)
+                    # Never wait past the page limit: a limit shorter than the 0.2 s poll would otherwise be ignored.
+                    out, _ = process.communicate(input=data, timeout=max(0.001, min(0.2, deadline - time.monotonic())))
                     break
                 except subprocess.TimeoutExpired:
                     data = None  # already handed over

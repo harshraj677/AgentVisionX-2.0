@@ -1,0 +1,59 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 D:/AgentVisionX 2.0/agentvision-x/web
+
+ ✓ tests/providers.test.tsx (3 tests) 646ms
+   ✓ provider settings (3)
+     ✓ shows status and unavailable figures, tests a connection, reorders and saves 417ms
+ ✓ tests/replay.test.tsx (5 tests) 611ms
+   ✓ replay (5)
+     ✓ plays, pauses and restarts without any network request 595ms
+stderr | tests/overview.test.tsx > page > shows six KPIs from the real responses, honest status levels, and recent rows that open the trace
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+stderr | tests/overview.test.tsx > page > shows six KPIs from the real responses, honest status levels, and recent rows that open the trace
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+ ✓ tests/overview.test.tsx (7 tests) 369ms
+   ✓ page (2)
+     ✓ shows six KPIs from the real responses, honest status levels, and recent rows that open the trace 326ms
+ ✓ tests/lab.test.tsx (5 tests) 379ms
+ ✓ tests/remediation.test.tsx (4 tests) 362ms
+ ✓ tests/intelligence.test.tsx (7 tests) 1886ms
+   ✓ execution intelligence panel (3)
+     ✓ minimizing keeps the stream, tab and filters; restore and maximize bring them back 1103ms
+     ✓ each tab shows only its own content, from the server figures 482ms
+ ✓ tests/web.test.tsx (28 tests) 2682ms
+   ✓ execution panel in chat (8)
+     ✓ clicking each step replaces the step details and stays on the page 571ms
+     ✓ a step selects its details and logs in the panel; the conversation and composer stay 865ms
+ ✓ tests/voice.test.tsx (44 tests) 2614ms
+   ✓ composer layout and history (2)
+     ✓ History is a searchable popover that reopens a conversation; New conversation starts a fresh one 344ms
+   ✓ the + menu (2)
+     ✓ Web search and Deep research run the real Search and Research agents through the same workflow 394ms
+   ✓ attachments (7)
+     ✓ a document is uploaded with progress; its question is an agents execution naming it, with page references, and follow-ups keep it 380ms
+
+ Test Files  8 passed (8)
+      Tests  103 passed (103)
+   Start at  13:51:32
+   Duration  7.64s (import 47%, environment 28%, tests 24%, transform 2%)
+
+JUNIT report written to D:/AgentVisionX 2.0/agentvision-x/reports/final-bug-fix-validation/evidence/final_web_junit.xml

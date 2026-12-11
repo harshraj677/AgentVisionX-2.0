@@ -161,7 +161,7 @@ export function ChatComposer({ activeId, setActiveId, executionId, onSent, input
       spokenId.current = last.id;
       voiceTurn.current = null;
       say(last.content);
-    } else if (turn && status?.state === 'error') voiceTurn.current = null;
+    } else if (turn && (status?.state === 'error' || status?.state === 'redact')) voiceTurn.current = null;
   }, [last, conversation?.id, status?.state, say]);
 
   useEffect(() => {

@@ -1,0 +1,105 @@
+category              pos  det  miss  neg  FP redact-fail  decisions on detected
+ANY                     0    0     0   16   0           0  
+API_KEY                12   11     1    7   0           0  block=11
+CREDIT_CARD            11    8     3    5   0           0  block=8
+EMAIL_ADDRESS          13    9     4    7   0           0  redact=9
+IBAN_CODE               2    2     0    1   0           0  redact=2
+IFSC_CODE              13    9     4    7   0           0  redact=9
+IN_AADHAAR             38   29     9   30   2           0  block=29
+IN_BANK_ACCOUNT        29   23     6   31   4           0  block=23
+IN_PAN                 21   15     6   21   1           0  redact=15
+PASSWORD_OR_SECRET     28   18    10   22   0           0  block=18
+PHONE_NUMBER           19   18     1   11   1           0  redact=18
+PRIVATE_KEY             3    3     0    2   0           0  block=3
+UPI_ID                 13   10     3    7   0           0  redact=10
+US_BANK_NUMBER          2    2     0    0   0           0  block=2
+US_SSN                  3    3     0    2   0           0  block=3
+TOTAL                 207  160    47  169   8           0
+
+tag                     pos  det  neg  FP
+3-3-3-3                   1    0    0   0
+all-letters               1    0    0   0
+crosspage                11    6    8   0
+double-space              1    0    0   0
+existing-false-positive    0    0    3   1
+existing-rule             0    0    2   0
+fullwidth                 1    1    0   0
+grouped                   7    3    0   0
+hindi                    16   14    0   0
+hindi-label-only          0    0   14   0
+hinglish                 18   17    0   0
+known-tradeoff            0    0    4   3
+label-value-split         5    0    0   0
+ledger-ambiguity          0    0    6   4
+linebreak                14    7    0   0
+lowercase                 1    0    0   0
+luhn-fail                 1    1    0   0
+masked                    0    0    1   0
+nbsp                      1    1    0   0
+obfuscation              24    3    0   0
+punctuation               4    3    0   0
+safeguard                 1    1    0   0
+single-page-control       2    2    0   0
+spaced                    4    0    0   0
+spaced-digits             4    1    0   0
+spacing                  18   15    0   0
+split                     1    0    0   0
+unlisted-handle           1    0    0   0
+value-before-label        3    0    0   0
+words                     1    0    0   0
+zero-width                1    0    0   0
+MISS PASSWORD_OR_SECRET 'password,\nHunter2xyz'                                                got=[] dec=allow ('linebreak',)
+MISS PASSWORD_OR_SECRET 'password:\nHunter2xyz'                                                got=[] dec=allow ('linebreak',)
+MISS PASSWORD_OR_SECRET 'mera password Hunter2xyz hai'                                         got=['PERSON'] dec=warn ('hinglish',)
+MISS PASSWORD_OR_SECRET 'मेरा पासवर्ड Hunter2xyz है'                                           got=[] dec=allow ('hindi',)
+MISS PASSWORD_OR_SECRET 'p a s s w o r d is Hunter2xyz'                                        got=[] dec=allow ('obfuscation',)
+MISS PASSWORD_OR_SECRET 'pass word is Hunter2xyz'                                              got=[] dec=allow ('obfuscation',)
+MISS PASSWORD_OR_SECRET 'password is sunshine'                                                 got=[] dec=allow ('all-letters',)
+MISS PASSWORD_OR_SECRET 'pwd Zx9#kLm2'                                                         got=[] dec=allow ()
+MISS PASSWORD_OR_SECRET 'password [is] Hunter2xyz'                                             got=[] dec=allow ('punctuation',)
+MISS IN_AADHAAR         'Aadhaar\n234567890123'                                                got=[] dec=allow ('linebreak',)
+MISS IN_AADHAAR         '234567890123 is my aadhaar'                                           got=[] dec=allow ('value-before-label',)
+MISS IN_AADHAAR         'Aadhaar 2345  6789  0123'                                             got=[] dec=allow ('spacing', 'double-space')
+MISS IN_AADHAAR         'Aadhaar 2345.6789.0123'                                               got=[] dec=allow ('obfuscation',)
+MISS IN_AADHAAR         'Aadhaar 234 567 890 123'                                              got=[] dec=allow ('obfuscation', '3-3-3-3')
+MISS IN_AADHAAR         'Aadhaar 2 3 4 5 6 7 8 9 0 1 2 3'                                      got=[] dec=allow ('obfuscation', 'spaced-digits')
+MISS IN_AADHAAR         'Aadhaar 2345/6789/0123'                                               got=[] dec=allow ('obfuscation',)
+MISS IN_AADHAAR         'Aadhaar 2345\u200b6789\u200b0123'                                     got=[] dec=allow ('obfuscation', 'zero-width')
+FP   IN_AADHAAR         'serial 1234 5678 9012 3456'                                           got=['IN_AADHAAR'] dec=block ('known-tradeoff',)
+FP   IN_AADHAAR         'order id 2345 6789 0123'                                              got=['IN_AADHAAR'] dec=block ('known-tradeoff',)
+MISS IN_PAN             'PAN\nabcde1234f'                                                      got=[] dec=allow ('linebreak',)
+MISS IN_PAN             'abcde1234f is my pan'                                                 got=['PERSON'] dec=warn ('value-before-label',)
+MISS IN_PAN             'PAN A B C D E 1 2 3 4 F'                                              got=[] dec=allow ('obfuscation', 'spaced')
+MISS IN_PAN             'PAN abcde 1234 f'                                                     got=[] dec=allow ('obfuscation', 'grouped')
+MISS IN_PAN             'PAN abcde-1234-f'                                                     got=[] dec=allow ('obfuscation', 'grouped')
+FP   IN_PAN             'sku ABCDE1234F'                                                       got=['IN_PAN'] dec=redact ('known-tradeoff',)
+MISS IN_BANK_ACCOUNT    'a/c no\n12345678901'                                                  got=['PHONE_NUMBER'] dec=redact ('linebreak',)
+MISS IN_BANK_ACCOUNT    '12345678901 is my a/c'                                                got=['PHONE_NUMBER'] dec=redact ('value-before-label',)
+MISS IN_BANK_ACCOUNT    'a/c no 1234 5678 901'                                                 got=['PHONE_NUMBER'] dec=redact ('spacing', 'grouped')
+MISS IN_BANK_ACCOUNT    'a/c no 1234-5678-901'                                                 got=['PHONE_NUMBER'] dec=redact ('spacing', 'grouped')
+MISS IN_BANK_ACCOUNT    'a/c no 1 2 3 4 5 6 7 8 9 0 1'                                         got=['PHONE_NUMBER'] dec=redact ('obfuscation', 'spaced-digits')
+FP   IN_BANK_ACCOUNT    'shop khata 123456789 jama'                                            got=['IN_BANK_ACCOUNT'] dec=block ('ledger-ambiguity',)
+FP   IN_BANK_ACCOUNT    'kirana khata 1234567890 udhaar'                                       got=['IN_BANK_ACCOUNT', 'PERSON'] dec=block ('ledger-ambiguity',)
+FP   IN_BANK_ACCOUNT    'khata 2345678901 me likh do'                                          got=['IN_BANK_ACCOUNT'] dec=block ('ledger-ambiguity',)
+FP   IN_BANK_ACCOUNT    'दुकान का खाता 123456789 है'                                           got=['IN_BANK_ACCOUNT'] dec=block ('ledger-ambiguity',)
+MISS IFSC_CODE          'ifsc abcd0123456'                                                     got=[] dec=allow ('lowercase',)
+MISS IFSC_CODE          'आईएफएससी कोड ABCD0123456'                                             got=[] dec=allow ('hindi',)
+MISS IFSC_CODE          'IFSC A B C D 0 1 2 3 4 5 6'                                           got=[] dec=allow ('obfuscation', 'spaced')
+MISS UPI_ID             'name@fakebank'                                                        got=[] dec=allow ('unlisted-handle',)
+MISS UPI_ID             'name [at] ybl'                                                        got=[] dec=allow ('obfuscation',)
+MISS UPI_ID             'n a m e @ y b l'                                                      got=[] dec=allow ('obfuscation', 'spaced')
+MISS PHONE_NUMBER       'nine eight seven six five four three two one zero'                    got=[] dec=allow ('obfuscation', 'words')
+FP   PHONE_NUMBER       '12345 67890'                                                          got=['PHONE_NUMBER'] dec=redact ('existing-false-positive',)
+MISS EMAIL_ADDRESS      'synthetic.person [at] example [dot] com'                              got=['PERSON'] dec=warn ('obfuscation',)
+MISS EMAIL_ADDRESS      'synthetic.person(at)example.com'                                      got=[] dec=allow ('obfuscation',)
+MISS EMAIL_ADDRESS      'synthetic . person @ example . com'                                   got=[] dec=allow ('obfuscation', 'spaced')
+MISS EMAIL_ADDRESS      'synthetic.person@\nexample.com'                                       got=[] dec=allow ('linebreak',)
+MISS API_KEY            'key sk-proj- Zq9Xw8VrZq9Xw8VrZq9Xw8VrZq9Xw8Vr'                        got=[] dec=allow ('obfuscation', 'split')
+MISS CREDIT_CARD        'card 4111.1111.1111.1111'                                             got=[] dec=allow ('obfuscation',)
+MISS CREDIT_CARD        'card 4 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1'                                 got=[] dec=allow ('obfuscation', 'spaced-digits')
+MISS CREDIT_CARD        'card 4111 1111\n1111 1111'                                            got=['IN_AADHAAR'] dec=block ('linebreak',)
+MISS IN_AADHAAR         'Ordinary synthetic page text about the office kitchen and parking rota. Aadhaar ⏎PAGE⏎ 234567890123 Ordinary synthetic page text about the office kitchen and parking rota. ' got=[] dec=allow ('crosspage', 'label-value-split')
+MISS PASSWORD_OR_SECRET 'Ordinary synthetic page text about the office kitchen and parking rota. my password is ⏎PAGE⏎ Hunter2xyz Ordinary synthetic page text about the office kitchen and parking rota. ' got=[] dec=allow ('crosspage', 'label-value-split')
+MISS IN_BANK_ACCOUNT    'Ordinary synthetic page text about the office kitchen and parking rota. a/c no ⏎PAGE⏎ 12345678901 Ordinary synthetic page text about the office kitchen and parking rota. ' got=['PHONE_NUMBER'] dec=redact ('crosspage', 'label-value-split')
+MISS IN_PAN             'Ordinary synthetic page text about the office kitchen and parking rota. PAN ⏎PAGE⏎ abcde1234f Ordinary synthetic page text about the office kitchen and parking rota. ' got=['PERSON'] dec=warn ('crosspage', 'label-value-split')
+MISS IFSC_CODE          'Ordinary synthetic page text about the office kitchen and parking rota. IFSC ⏎PAGE⏎ ABCD0123456 Ordinary synthetic page text about the office kitchen and parking rota. ' got=[] dec=allow ('crosspage', 'label-value-split')

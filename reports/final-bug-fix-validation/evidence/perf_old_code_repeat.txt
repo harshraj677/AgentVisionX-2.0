@@ -1,0 +1,14 @@
+restart {'status_before_kill': 'running', 'seq_before_kill': 14, 'http_after': 200, 'status_after': 'failed', 'seq_after': 19, 'error_after': {'code': 'server_interrupted', 'message': 'The server stopped before this execution finished.', 'status_code': 503, 'details': None}, 'listed_after': True, 'events_after': 19, 'websocket_after': ['snapshot:failed', 'ConnectionClosedOK']}
+reconnect {'last_seq_before_drop': 9, 'snapshot_seq_on_reconnect': 34, 'missed_while_away': 25, 'events_after': 37, 'final_seq': 71, 'recovery_ms': 29.3, 'no_gap': True}
+history_on 1 60 / 60 complete 60 {'median': 280.9, 'mean': 326.6, 'p95': 627.9, 'max': 753.0} {'median': 75.1, 'mean': 92.9, 'p95': 240.3, 'max': 433.0} 2.89 rps 219.9 MB
+history_on 5 100 / 100 complete 100 {'median': 1297.3, 'mean': 1408.2, 'p95': 2235.4, 'max': 2256.6} {'median': 382.8, 'mean': 430.9, 'p95': 959.4, 'max': 1499.4} 3.37 rps 249.9 MB
+history_on 10 100 / 100 complete 100 {'median': 1285.4, 'mean': 1801.5, 'p95': 5176.1, 'max': 5215.1} {'median': 373.2, 'mean': 586.4, 'p95': 1959.0, 'max': 3913.2} 5.01 rps 279.8 MB
+history_on 20 100 / 100 complete 100 {'median': 1347.6, 'mean': 1651.7, 'p95': 2596.3, 'max': 2602.2} {'median': 444.4, 'mean': 472.9, 'p95': 973.0, 'max': 1772.1} 11.44 rps 295.8 MB
+history_off 1 60 / 60 complete 60 {'median': 51.2, 'mean': 57.3, 'p95': 82.3, 'max': 332.9} {'median': 15.8, 'mean': 16.7, 'p95': 28.3, 'max': 66.4} 15.66 rps 217.6 MB
+history_off 5 100 / 100 complete 100 {'median': 230.1, 'mean': 291.6, 'p95': 777.9, 'max': 966.7} {'median': 71.0, 'mean': 80.4, 'p95': 125.7, 'max': 719.8} 15.79 rps 246.4 MB
+history_off 10 100 / 100 complete 100 {'median': 465.0, 'mean': 515.5, 'p95': 1111.7, 'max': 1125.2} {'median': 129.4, 'mean': 138.4, 'p95': 243.4, 'max': 847.1} 16.83 rps 279.5 MB
+history_off 20 100 / 100 complete 100 {'median': 3512.7, 'mean': 3458.0, 'p95': 7115.9, 'max': 7256.3} {'median': 887.8, 'mean': 1078.4, 'p95': 2508.0, 'max': 4029.5} 4.94 rps 297.1 MB
+history_on_200ms_model 1 60 / 60 complete 60 {'median': 1628.4, 'mean': 1648.5, 'p95': 2023.9, 'max': 2258.4} {'median': 14.6, 'mean': 32.0, 'p95': 119.3, 'max': 504.2} 0.6 rps 220.4 MB
+history_on_200ms_model 5 100 / 100 complete 100 {'median': 1841.0, 'mean': 1907.2, 'p95': 2309.1, 'max': 2575.5} {'median': 66.9, 'mean': 93.6, 'p95': 271.6, 'max': 585.9} 2.51 rps 250.4 MB
+history_on_200ms_model 10 100 / 100 complete 100 {'median': 3899.6, 'mean': 3780.8, 'p95': 5354.5, 'max': 5483.0} {'median': 348.0, 'mean': 548.6, 'p95': 1901.7, 'max': 3305.1} 2.48 rps 238.4 MB
+history_on_200ms_model 20 100 / 100 complete 100 {'median': 6924.4, 'mean': 6767.7, 'p95': 9454.0, 'max': 9482.3} {'median': 1465.9, 'mean': 1644.2, 'p95': 3664.3, 'max': 4772.3} 2.83 rps 254.7 MB

@@ -13,6 +13,8 @@ ModelKey = tuple[str, str]  # (provider, model)
 # Failures that say the MODEL/PROVIDER is unhealthy (as opposed to the request being bad).
 PERMANENT_FAILURES = {"provider_auth_error", "model_not_found", "provider_quota_exhausted"}
 TRANSIENT_FAILURES = {"provider_timeout", "provider_error", "rate_limited", "provider_overloaded"}
+# Failures only a person can fix. While one of these holds a model out, backups must not quietly take its place.
+NEEDS_A_PERSON = {"provider_auth_error", "provider_quota_exhausted"}
 
 
 class AvailabilityTracker:
@@ -24,6 +26,14 @@ class AvailabilityTracker:
         self._clock = clock
         self._failures: dict[ModelKey, int] = {}
         self._blocked_until: dict[ModelKey, float] = {}
+        self._blocked_code: dict[ModelKey, str] = {}
+
+    def blocked_for_attention(self, key: ModelKey) -> str | None:
+        """The failure code when the model is out because of something only a person can fix, else None."""
+        if self.is_available(key):
+            return None
+        code = self._blocked_code.get(key)
+        return code if code in NEEDS_A_PERSON else None
 
     def is_available(self, key: ModelKey) -> bool:
         until = self._blocked_until.get(key)
@@ -46,6 +56,7 @@ class AvailabilityTracker:
         self._failures[key] = count
         if code in PERMANENT_FAILURES or count >= self._threshold:
             self._blocked_until[key] = self._clock() + self._cooldown
+            self._blocked_code[key] = code
 
 
 class LatencyStats:

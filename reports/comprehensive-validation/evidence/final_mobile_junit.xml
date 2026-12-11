@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="replaying a successful multi-agent run rebuilds exactly the server's final snapshot" time="0.007787" classname="test"/>
+	<testcase name="replaying a failed multi-agent run rebuilds exactly the server's final snapshot" time="0.001280" classname="test"/>
+	<testcase name="the graph grows when the plan arrives, and again for a revision" time="0.001888" classname="test"/>
+	<testcase name="queued and running states are shown as they happen" time="0.003370" classname="test"/>
+	<testcase name="parallel branches share a layer and dependencies are named" time="0.001487" classname="test"/>
+	<testcase name="a linear chat graph still has one node per layer" time="0.001547" classname="test"/>
+	<testcase name="failed and skipped agents render as such and nothing claims success" time="0.001488" classname="test"/>
+	<testcase name="agent detail shows input, output, duration, tokens, sources, logs and errors from the server only" time="0.000595" classname="test"/>
+	<testcase name="the execution summary reports agents, response, quality, revisions and usage" time="0.001337" classname="test"/>
+	<testcase name="a cancelled execution is finished and its nodes say so" time="0.001030" classname="test"/>
+	<testcase name="cancelling posts to the cancel route and validates the snapshot" time="0.037663" classname="test"/>
+	<testcase name="after missed events and a dropped socket, a snapshot recovers the run" time="0.005065" classname="test"/>
+	<testcase name="a dropped socket reconnects and the new snapshot wins" time="0.001716" classname="test"/>
+	<testcase name="a valid reply is returned and the request goes to the configured backend URL" time="0.004712" classname="test"/>
+	<testcase name="a 200 that is not JSON (captive portal / wrong server) becomes invalid_response, not a crash" time="0.001367" classname="test"/>
+	<testcase name="a 200 with the wrong shape becomes invalid_response for chat, health, readiness and the document list" time="0.002367" classname="test"/>
+	<testcase name="backend error bodies are mapped to ApiError with code, status, request id and details" time="0.000978" classname="test"/>
+	<testcase name="an error status with a non-JSON body still yields a usable error" time="0.000682" classname="test"/>
+	<testcase name="an unreachable backend becomes network_error with advice that matches the URL in use" time="0.002445" classname="test"/>
+	<testcase name="a request that gets no answer times out with an actionable message" time="0.001505" classname="test"/>
+	<testcase name="stopping the wait is reported as cancelled, not as a timeout or a network error" time="0.001118" classname="test"/>
+	<testcase name="delete accepts an empty 204 reply" time="0.000760" classname="test"/>
+	<testcase name="every document call carries the same random 256-bit scope key; other calls do not" time="0.001635" classname="test"/>
+	<testcase name="upload sends multipart with the scope header and no JSON content type" time="0.031295" classname="test"/>
+	<testcase name="upload that fails before any reply while the backend still answers health is upload_failed, not &amp;quot;cannot reach the backend&amp;quot;" time="0.002119" classname="test"/>
+	<testcase name="upload that fails while the backend is really unreachable stays network_error with the URL advice" time="0.000881" classname="test"/>
+	<testcase name="stopping an upload is &amp;quot;cancelled&amp;quot; and sends no health probe; a server rejection keeps its own code" time="0.000950" classname="test"/>
+	<testcase name="an empty or missing file is rejected locally without any request" time="0.000483" classname="test"/>
+	<testcase name="the multipart file part is a { uri, name, type } descriptor; a missing mime type falls back to octet-stream" time="0.000627" classname="test"/>
+	<testcase name="development diagnostics never contain the file name, path, scope key or reply content" time="0.001071" classname="test"/>
+	<testcase name="URLs and file paths inside a thrown message are removed from the diagnostic cause" time="0.000632" classname="test"/>
+	<testcase name="a saved Backend URL is loaded normalised at start-up, and unusable saved values are ignored" time="0.000810" classname="test"/>
+	<testcase name="storage failures never break the app: the URL still applies for this session" time="0.000473" classname="test"/>
+	<testcase name="known backend codes map to readable messages; unknown codes keep the server message; nothing leaks internals" time="0.000517" classname="test"/>
+	<testcase name="a wait stopped before the request starts never hits the network (it used to hang until the timeout)" time="0.000673" classname="test"/>
+	<testcase name="a stored session is restored; none means signed out" time="0.003587" classname="test"/>
+	<testcase name="restoring without a connection keeps the stored credentials" time="0.001765" classname="test"/>
+	<testcase name="login, cancelled login and logout" time="0.001094" classname="test"/>
+	<testcase name="logout ends the local session even when the provider fails" time="0.000579" classname="test"/>
+	<testcase name="protected requests carry the token; health checks do not" time="0.007435" classname="test"/>
+	<testcase name="the token is never sent to a different server" time="0.001581" classname="test"/>
+	<testcase name="an expired token is renewed and the request repeated once" time="0.000950" classname="test"/>
+	<testcase name="a refused renewed token ends the session" time="0.001715" classname="test"/>
+	<testcase name="a dead refresh token signs out without sending anything; a network problem does not" time="0.001296" classname="test"/>
+	<testcase name="the socket gets the token before connecting and forwards events" time="0.008401" classname="test"/>
+	<testcase name="a socket closed early never connects; a failed token reports a close" time="0.002760" classname="test"/>
+	<testcase name="each account has its own local history" time="0.000757" classname="test"/>
+	<testcase name="retry is offered only when the backend would accept it (failed AND privacy review complete)" time="0.002426" classname="test"/>
+	<testcase name="an interrupted document with no privacy decision tells the user to delete and upload again" time="0.000695" classname="test"/>
+	<testcase name="a failed document with a recorded decision offers retry and says the decision is kept" time="0.000396" classname="test"/>
+	<testcase name="every status has a label, tone, explanation and exactly one next action" time="0.002539" classname="test"/>
+	<testcase name="asking uses only documents that exist and are ready, and reports the rest" time="0.003510" classname="test"/>
+	<testcase name="only transient network failures are offered a retry for a question" time="0.000342" classname="test"/>
+	<testcase name="a slow older response is ignored once something newer happened (a deleted document must not reappear)" time="0.000449" classname="test"/>
+	<testcase name="connection failures get a specific headline and an actionable timeout message" time="0.000306" classname="test"/>
+	<testcase name="never selects more documents than the backend accepts per question (it rejects more than 20 with a validation error)" time="0.000909" classname="test"/>
+	<testcase name="the initial graph from the server has five nodes, all pending, joined in order" time="0.003866" classname="test"/>
+	<testcase name="each node status has its own appearance; only running has a spinner instead of an icon" time="0.000643" classname="test"/>
+	<testcase name="applying the recorded events of a successful run rebuilds exactly the server's final snapshot" time="0.002987" classname="test"/>
+	<testcase name="applying the recorded events of a failed run rebuilds exactly the server's final snapshot" time="0.000622" classname="test"/>
+	<testcase name="a live replay shows the running node, then completion, only when the matching event arrives" time="0.001141" classname="test"/>
+	<testcase name="a failed run keeps completed nodes, marks the failed and skipped ones and never reports success" time="0.000564" classname="test"/>
+	<testcase name="duplicate, old and foreign events are ignored; a missing event is reported as a gap" time="0.000412" classname="test"/>
+	<testcase name="an older snapshot never rolls the graph back" time="0.000232" classname="test"/>
+	<testcase name="malformed socket messages are rejected instead of crashing or changing state" time="0.000918" classname="test"/>
+	<testcase name="the inspector formatting never invents values and hides credential-named fields" time="0.000957" classname="test"/>
+	<testcase name="live socket events update the graph and finishing closes the socket and stops all timers" time="0.025487" classname="test"/>
+	<testcase name="time alone never changes the graph" time="0.006515" classname="test"/>
+	<testcase name="without a working WebSocket the snapshot API alone completes the graph" time="0.003604" classname="test"/>
+	<testcase name="a socket that can never be opened does not delay the polling fallback" time="0.007458" classname="test"/>
+	<testcase name="after a disconnect it reconnects with backoff and the new snapshot restores missed state" time="0.005133" classname="test"/>
+	<testcase name="a gap in the event stream triggers a snapshot fetch" time="0.002874" classname="test"/>
+	<testcase name="garbage and duplicate frames are harmless" time="0.002751" classname="test"/>
+	<testcase name="a late or reopened screen recovers the graph from the snapshot with no initial state" time="0.001640" classname="test"/>
+	<testcase name="a silent half-open socket is replaced" time="0.003146" classname="test"/>
+	<testcase name="losing the backend shows offline while keeping the last graph, then recovers" time="0.005072" classname="test"/>
+	<testcase name="an expired or unknown execution stops with execution_not_found" time="0.003061" classname="test"/>
+	<testcase name="it stops waiting at the deadline without marking anything completed or failed" time="0.040046" classname="test"/>
+	<testcase name="runExecution posts once and returns the normal chat response" time="1.511797" classname="test"/>
+	<testcase name="a failed execution becomes the same ApiError the direct endpoint would give" time="1.518352" classname="test"/>
+	<testcase name="a start failure or a wrong-shaped reply is an error, never a fake graph" time="0.001683" classname="test"/>
+	<testcase name="the socket URL follows the configured backend URL, including https" time="0.000760" classname="test"/>
+	<testcase name="a finished run shows category, agents, per-agent status, time, tokens, quality and sources" time="0.004092" classname="test"/>
+	<testcase name="a run with a failed search shows the failure and skipped steps, without inventing tokens" time="0.000549" classname="test"/>
+	<testcase name="before the plan arrives and while agents run, the card says so" time="0.000588" classname="test"/>
+	<testcase name="the saved run record survives storage as plain JSON" time="0.000846" classname="test"/>
+	<testcase name="chat sends the latest question with earlier turns, within server limits" time="0.001258" classname="test"/>
+	<testcase name="missing usage is shown as unavailable, never zero" time="0.000710" classname="test"/>
+	<testcase name="a quota bar exists only when the provider reported a limit" time="0.000538" classname="test"/>
+	<testcase name="agent cards combine usage with management information" time="0.000919" classname="test"/>
+	<testcase name="chart bars are scaled to the largest period and mark partial totals" time="0.000696" classname="test"/>
+	<testcase name="usage calls reach the usage API and reject a reply that is not usage data" time="0.002579" classname="test"/>
+	<testcase name="a well-formed chat reply passes" time="0.001829" classname="test"/>
+	<testcase name="chat replies that are null, HTML text, arrays or wrongly shaped are rejected" time="0.000755" classname="test"/>
+	<testcase name="health requires status ok and either providers or a version (production replies)" time="0.003001" classname="test"/>
+	<testcase name="document list requires an array of objects" time="0.000654" classname="test"/>
+	<testcase name="generic object check rejects non-objects" time="0.000373" classname="test"/>
+	<testcase name="a Backend URL typed without a scheme gets http:// (previously fetch threw and the app said &amp;quot;cannot reach&amp;quot;)" time="0.002202" classname="test"/>
+	<testcase name="invalid Backend URLs are rejected with a reason" time="0.002381" classname="test"/>
+	<testcase name="network error messages explain the fix that applies to the URL in use" time="0.000878" classname="test"/>
+	<testcase name="readiness replies are validated and every database state has an actionable message" time="0.000873" classname="test"/>
+	<!-- tests 101 -->
+	<!-- suites 0 -->
+	<!-- pass 101 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 3885.8559 -->
+</testsuites>

@@ -1,0 +1,56 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.68kB 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 131B 0.1s done
+#3 DONE 0.2s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#5 DONE 0.2s
+
+#4 [internal] load build context
+#4 transferring context: 371.96kB 0.9s done
+#4 DONE 1.1s
+
+#6 [3/7] RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd && rm -rf /var/lib/apt/lists/*
+#6 CACHED
+
+#7 [4/7] COPY requirements.txt .
+#7 CACHED
+
+#8 [2/7] WORKDIR /srv
+#8 CACHED
+
+#9 [5/7] RUN grep -v '^pytest' requirements.txt > requirements.runtime.txt && pip install -r requirements.runtime.txt
+#9 CACHED
+
+#10 [6/7] COPY app ./app
+#10 DONE 0.2s
+
+#11 [7/7] RUN useradd --system --uid 10001 --no-create-home appuser && mkdir -p /srv/data && chown -R appuser /srv
+#11 1.578 useradd warning: appuser's uid 10001 is greater than SYS_UID_MAX 999
+#11 DONE 2.3s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 0.4s done
+#12 exporting manifest sha256:8d08a7091c7a3982f62bdd97c728e8bdcac3f872555090b09e99b2b98acf8a36 0.0s done
+#12 exporting config sha256:4423c3561daf6c6e345fb5ec737a0263f83442515aef76f49c091e9daef8353b 0.0s done
+#12 exporting attestation manifest sha256:6bf8f7ab6bcf9c749dfc663a4024f7d8cfb656359e9e6baa92f2240ddfbfbf75 0.0s done
+#12 exporting manifest list sha256:3af00e4247d0921a5eb11898911536879d052280f7edb53d91191f10f2d3da19
+#12 exporting manifest list sha256:3af00e4247d0921a5eb11898911536879d052280f7edb53d91191f10f2d3da19 0.0s done
+#12 naming to docker.io/library/avx-final-api:local done
+#12 unpacking to docker.io/library/avx-final-api:local
+#12 unpacking to docker.io/library/avx-final-api:local 9.1s done
+#12 DONE 9.6s

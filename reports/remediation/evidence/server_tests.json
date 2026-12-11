@@ -1,0 +1,561 @@
+{
+ "date": "2026-12-11T11:30:26+0530",
+ "environment": {
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.7",
+  "logical_cpus": 18,
+  "cpu": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "client_and_server": "same machine, loopback",
+  "model": "stand-in (no provider latency)"
+ },
+ "restart_after_hard_kill": {
+  "status_before_kill": "running",
+  "seq_before_kill": 14,
+  "http_after": 200,
+  "status_after": "failed",
+  "seq_after": 19,
+  "error_after": {
+   "code": "server_interrupted",
+   "message": "The server stopped before this execution finished.",
+   "status_code": 503,
+   "details": null
+  },
+  "listed_after": true,
+  "events_after": 19,
+  "websocket_after": [
+   "snapshot:failed",
+   "ConnectionClosedOK"
+  ]
+ },
+ "reconnect": {
+  "last_seq_before_drop": 9,
+  "snapshot_seq_on_reconnect": 41,
+  "missed_while_away": 32,
+  "events_after": 30,
+  "final_seq": 71,
+  "recovery_ms": 9.0,
+  "no_gap": true
+ },
+ "history_on": [
+  {
+   "concurrency": 1,
+   "runs": 60,
+   "succeeded": 60,
+   "event_complete": 60,
+   "wall_s": 15.87,
+   "runs_per_s": 3.78,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 229.8,
+    "mean": 247.4,
+    "p95": 393.6,
+    "max": 714.6
+   },
+   "server_duration_ms": {
+    "median": 173.1,
+    "mean": 183.2,
+    "p95": 300.4,
+    "max": 352.4
+   },
+   "start_request_ms": {
+    "median": 33.4,
+    "mean": 37.5,
+    "p95": 66.0,
+    "max": 99.3
+   },
+   "event_delivery_ms": {
+    "median": 66.5,
+    "mean": 77.9,
+    "p95": 139.0,
+    "max": 581.9
+   },
+   "history_list_request_ms": {
+    "median": 43.9,
+    "mean": 62.3,
+    "p95": 327.9,
+    "max": 335.9
+   },
+   "server_cpu_s": 8.95,
+   "server_rss_mb": 219.7
+  },
+  {
+   "concurrency": 5,
+   "runs": 100,
+   "succeeded": 100,
+   "event_complete": 100,
+   "wall_s": 30.2,
+   "runs_per_s": 3.31,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 1459.1,
+    "mean": 1454.9,
+    "p95": 2395.3,
+    "max": 2561.6
+   },
+   "server_duration_ms": {
+    "median": 964.9,
+    "mean": 1036.8,
+    "p95": 1745.4,
+    "max": 2171.7
+   },
+   "start_request_ms": {
+    "median": 185.7,
+    "mean": 225.8,
+    "p95": 566.2,
+    "max": 974.4
+   },
+   "event_delivery_ms": {
+    "median": 421.0,
+    "mean": 446.4,
+    "p95": 896.0,
+    "max": 1539.3
+   },
+   "history_list_request_ms": {
+    "median": 47.5,
+    "mean": 71.8,
+    "p95": 420.0,
+    "max": 464.1
+   },
+   "server_cpu_s": 15.14,
+   "server_rss_mb": 248.9
+  },
+  {
+   "concurrency": 10,
+   "runs": 100,
+   "succeeded": 100,
+   "event_complete": 100,
+   "wall_s": 28.35,
+   "runs_per_s": 3.53,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 2633.3,
+    "mean": 2667.2,
+    "p95": 3487.2,
+    "max": 3495.6
+   },
+   "server_duration_ms": {
+    "median": 1777.7,
+    "mean": 1758.8,
+    "p95": 2477.3,
+    "max": 2624.8
+   },
+   "start_request_ms": {
+    "median": 353.4,
+    "mean": 374.0,
+    "p95": 886.9,
+    "max": 1121.6
+   },
+   "event_delivery_ms": {
+    "median": 838.2,
+    "mean": 863.0,
+    "p95": 1627.4,
+    "max": 2485.3
+   },
+   "history_list_request_ms": {
+    "median": 46.4,
+    "mean": 65.8,
+    "p95": 67.3,
+    "max": 558.9
+   },
+   "server_cpu_s": 15.0,
+   "server_rss_mb": 278.6
+  },
+  {
+   "concurrency": 20,
+   "runs": 100,
+   "succeeded": 100,
+   "event_complete": 100,
+   "wall_s": 28.17,
+   "runs_per_s": 3.55,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 5120.1,
+    "mean": 5242.6,
+    "p95": 6776.8,
+    "max": 6800.5
+   },
+   "server_duration_ms": {
+    "median": 3537.8,
+    "mean": 3470.4,
+    "p95": 4571.1,
+    "max": 4599.1
+   },
+   "start_request_ms": {
+    "median": 637.9,
+    "mean": 653.0,
+    "p95": 1237.8,
+    "max": 1304.0
+   },
+   "event_delivery_ms": {
+    "median": 1526.8,
+    "mean": 1719.3,
+    "p95": 3706.2,
+    "max": 5076.4
+   },
+   "history_list_request_ms": {
+    "median": 51.3,
+    "mean": 71.3,
+    "p95": 72.9,
+    "max": 603.8
+   },
+   "server_cpu_s": 15.34,
+   "server_rss_mb": 287.6
+  }
+ ],
+ "history_off": [
+  {
+   "concurrency": 1,
+   "runs": 60,
+   "succeeded": 60,
+   "event_complete": 60,
+   "wall_s": 13.63,
+   "runs_per_s": 4.4,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 183.2,
+    "mean": 208.7,
+    "p95": 390.9,
+    "max": 530.1
+   },
+   "server_duration_ms": {
+    "median": 139.2,
+    "mean": 164.9,
+    "p95": 321.7,
+    "max": 487.2
+   },
+   "start_request_ms": {
+    "median": 42.2,
+    "mean": 64.9,
+    "p95": 168.0,
+    "max": 267.3
+   },
+   "event_delivery_ms": {
+    "median": 42.6,
+    "mean": 45.8,
+    "p95": 75.7,
+    "max": 285.4
+   },
+   "history_list_request_ms": {
+    "median": 5.4,
+    "mean": 5.7,
+    "p95": 7.9,
+    "max": 9.6
+   },
+   "server_cpu_s": 6.31,
+   "server_rss_mb": 216.2
+  },
+  {
+   "concurrency": 5,
+   "runs": 100,
+   "succeeded": 100,
+   "event_complete": 100,
+   "wall_s": 15.58,
+   "runs_per_s": 6.42,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 654.2,
+    "mean": 721.9,
+    "p95": 1135.8,
+    "max": 1175.7
+   },
+   "server_duration_ms": {
+    "median": 421.5,
+    "mean": 471.4,
+    "p95": 890.1,
+    "max": 960.0
+   },
+   "start_request_ms": {
+    "median": 117.2,
+    "mean": 147.0,
+    "p95": 435.8,
+    "max": 624.7
+   },
+   "event_delivery_ms": {
+    "median": 174.0,
+    "mean": 194.0,
+    "p95": 349.0,
+    "max": 886.1
+   },
+   "history_list_request_ms": {
+    "median": 6.9,
+    "mean": 7.4,
+    "p95": 9.6,
+    "max": 10.6
+   },
+   "server_cpu_s": 9.08,
+   "server_rss_mb": 245.5
+  },
+  {
+   "concurrency": 10,
+   "runs": 100,
+   "succeeded": 100,
+   "event_complete": 100,
+   "wall_s": 14.87,
+   "runs_per_s": 6.73,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 1249.8,
+    "mean": 1331.8,
+    "p95": 1775.8,
+    "max": 1806.5
+   },
+   "server_duration_ms": {
+    "median": 764.9,
+    "mean": 833.1,
+    "p95": 1305.5,
+    "max": 1346.0
+   },
+   "start_request_ms": {
+    "median": 221.5,
+    "mean": 259.0,
+    "p95": 672.9,
+    "max": 785.2
+   },
+   "event_delivery_ms": {
+    "median": 342.1,
+    "mean": 349.7,
+    "p95": 624.8,
+    "max": 1045.4
+   },
+   "history_list_request_ms": {
+    "median": 10.1,
+    "mean": 10.1,
+    "p95": 11.8,
+    "max": 13.5
+   },
+   "server_cpu_s": 9.09,
+   "server_rss_mb": 277.7
+  },
+  {
+   "concurrency": 20,
+   "runs": 100,
+   "succeeded": 100,
+   "event_complete": 100,
+   "wall_s": 15.7,
+   "runs_per_s": 6.37,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 2725.4,
+    "mean": 2851.0,
+    "p95": 3724.0,
+    "max": 3839.5
+   },
+   "server_duration_ms": {
+    "median": 1643.3,
+    "mean": 1829.2,
+    "p95": 2570.3,
+    "max": 2681.9
+   },
+   "start_request_ms": {
+    "median": 419.2,
+    "mean": 458.7,
+    "p95": 1294.3,
+    "max": 1561.6
+   },
+   "event_delivery_ms": {
+    "median": 677.1,
+    "mean": 777.5,
+    "p95": 1542.5,
+    "max": 2782.0
+   },
+   "history_list_request_ms": {
+    "median": 6.9,
+    "mean": 7.3,
+    "p95": 10.2,
+    "max": 15.6
+   },
+   "server_cpu_s": 9.48,
+   "server_rss_mb": 298.4
+  }
+ ],
+ "history_on_200ms_model": [
+  {
+   "concurrency": 1,
+   "runs": 60,
+   "succeeded": 60,
+   "event_complete": 60,
+   "wall_s": 94.23,
+   "runs_per_s": 0.64,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 1542.4,
+    "mean": 1551.5,
+    "p95": 1775.0,
+    "max": 1863.5
+   },
+   "server_duration_ms": {
+    "median": 1466.3,
+    "mean": 1481.9,
+    "p95": 1662.4,
+    "max": 1740.2
+   },
+   "start_request_ms": {
+    "median": 53.0,
+    "mean": 64.4,
+    "p95": 133.4,
+    "max": 200.3
+   },
+   "event_delivery_ms": {
+    "median": 13.6,
+    "mean": 23.7,
+    "p95": 80.4,
+    "max": 232.4
+   },
+   "history_list_request_ms": {
+    "median": 43.8,
+    "mean": 61.7,
+    "p95": 320.9,
+    "max": 358.0
+   },
+   "server_cpu_s": 11.03,
+   "server_rss_mb": 219.2
+  },
+  {
+   "concurrency": 5,
+   "runs": 100,
+   "succeeded": 100,
+   "event_complete": 100,
+   "wall_s": 37.03,
+   "runs_per_s": 2.7,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 1769.8,
+    "mean": 1792.3,
+    "p95": 2255.2,
+    "max": 2379.7
+   },
+   "server_duration_ms": {
+    "median": 1608.2,
+    "mean": 1622.9,
+    "p95": 2137.7,
+    "max": 2260.2
+   },
+   "start_request_ms": {
+    "median": 48.1,
+    "mean": 68.2,
+    "p95": 184.9,
+    "max": 261.0
+   },
+   "event_delivery_ms": {
+    "median": 53.6,
+    "mean": 74.6,
+    "p95": 190.2,
+    "max": 816.3
+   },
+   "history_list_request_ms": {
+    "median": 44.7,
+    "mean": 69.3,
+    "p95": 418.2,
+    "max": 449.3
+   },
+   "server_cpu_s": 15.97,
+   "server_rss_mb": 249.6
+  },
+  {
+   "concurrency": 10,
+   "runs": 100,
+   "succeeded": 100,
+   "event_complete": 100,
+   "wall_s": 33.38,
+   "runs_per_s": 3.0,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 3108.8,
+    "mean": 3176.0,
+    "p95": 3992.8,
+    "max": 4473.8
+   },
+   "server_duration_ms": {
+    "median": 2504.1,
+    "mean": 2514.7,
+    "p95": 3137.6,
+    "max": 3385.6
+   },
+   "start_request_ms": {
+    "median": 289.1,
+    "mean": 279.0,
+    "p95": 598.6,
+    "max": 670.2
+   },
+   "event_delivery_ms": {
+    "median": 259.3,
+    "mean": 346.5,
+    "p95": 898.3,
+    "max": 1531.8
+   },
+   "history_list_request_ms": {
+    "median": 46.1,
+    "mean": 66.9,
+    "p95": 81.9,
+    "max": 581.9
+   },
+   "server_cpu_s": 16.28,
+   "server_rss_mb": 280.9
+  },
+  {
+   "concurrency": 20,
+   "runs": 100,
+   "succeeded": 100,
+   "event_complete": 100,
+   "wall_s": 26.2,
+   "runs_per_s": 3.82,
+   "events_per_run": [
+    71
+   ],
+   "end_to_end_ms": {
+    "median": 5038.6,
+    "mean": 4955.2,
+    "p95": 5641.6,
+    "max": 5668.4
+   },
+   "server_duration_ms": {
+    "median": 3847.1,
+    "mean": 3733.8,
+    "p95": 4254.2,
+    "max": 4333.9
+   },
+   "start_request_ms": {
+    "median": 531.3,
+    "mean": 458.6,
+    "p95": 736.8,
+    "max": 803.9
+   },
+   "event_delivery_ms": {
+    "median": 1284.0,
+    "mean": 1442.7,
+    "p95": 3127.8,
+    "max": 3869.5
+   },
+   "history_list_request_ms": {
+    "median": 45.7,
+    "mean": 67.0,
+    "p95": 74.5,
+    "max": 592.8
+   },
+   "server_cpu_s": 15.8,
+   "server_rss_mb": 292.2
+  }
+ ]
+}

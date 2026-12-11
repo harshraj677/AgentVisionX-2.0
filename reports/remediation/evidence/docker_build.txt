@@ -1,0 +1,52 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.68kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 131B 0.1s done
+#3 DONE 0.1s
+
+#4 [1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 426.42kB 0.2s done
+#5 DONE 0.2s
+
+#6 [4/7] COPY requirements.txt .
+#6 CACHED
+
+#7 [2/7] WORKDIR /srv
+#7 CACHED
+
+#8 [3/7] RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [5/7] RUN grep -v '^pytest' requirements.txt > requirements.runtime.txt && pip install -r requirements.runtime.txt
+#9 CACHED
+
+#10 [6/7] COPY app ./app
+#10 DONE 0.3s
+
+#11 [7/7] RUN useradd --system --uid 10001 --no-create-home appuser && mkdir -p /srv/data && chown -R appuser /srv
+#11 0.628 useradd warning: appuser's uid 10001 is greater than SYS_UID_MAX 999
+#11 DONE 1.3s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 0.3s done
+#12 exporting manifest sha256:8e2a04e8aa7f14c9c39d92d53b231152194a810c8e4705bd28773fa074672fec 0.0s done
+#12 exporting config sha256:69d4aad222ae532d05fb9c2a058d1580e7dc0cae37b61a18f19a0a5121c30dc9 0.0s done
+#12 exporting attestation manifest sha256:66a3b3117bed6baf0375f1d63d0cd5b84dc0d0c1add39ccce5d23f76e03f2b8c 0.0s done
+#12 exporting manifest list sha256:1b952c094b92ee683e5b412ab81cda43d9efdb82689ece3aedce0ca110f4af3d
+#12 exporting manifest list sha256:1b952c094b92ee683e5b412ab81cda43d9efdb82689ece3aedce0ca110f4af3d 0.0s done
+#12 naming to docker.io/library/avx-audit-api:latest done
+#12 unpacking to docker.io/library/avx-audit-api:latest
+#12 unpacking to docker.io/library/avx-audit-api:latest 10.0s done
+#12 DONE 10.5s

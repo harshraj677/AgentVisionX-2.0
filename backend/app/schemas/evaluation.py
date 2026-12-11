@@ -32,6 +32,7 @@ class EvalRunIn(BaseModel):
     agents: list[Literal["search", "research", "analysis", "writing", "quality"]] | None = None
     model: str | None = Field(default=None, max_length=100)
     search_depth: Literal["basic", "advanced"] | None = None
+    privacy_ack: bool = Field(default=False, description="User confirmed sending questions that triggered a privacy warning.")
 
 
 class ExecutionEvalIn(BaseModel):

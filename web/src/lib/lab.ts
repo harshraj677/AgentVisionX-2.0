@@ -219,7 +219,7 @@ export const lab = {
   datasets: () => request<{ datasets: Dataset[] }>('/api/evaluations/datasets'),
   createDataset: (body: { name: string; cases: EvalCase[]; privacy_ack: boolean }) => request<Dataset>('/api/evaluations/datasets', post(body)),
   runs: (datasetId: string) => request<{ runs: EvalRun[] }>(`/api/evaluations/datasets/${enc(datasetId)}/runs`),
-  startRun: (datasetId: string, body: { label: string; model_assisted: boolean; agents?: AgentName[] | null }) =>
+  startRun: (datasetId: string, body: { label: string; model_assisted: boolean; agents?: AgentName[] | null; privacy_ack?: boolean }) =>
     request<EvalRun>(`/api/evaluations/datasets/${enc(datasetId)}/runs`, post(body)),
   run: (id: string) => request<EvalRun>(`/api/evaluations/runs/${enc(id)}`),
   cancelRun: (id: string) => request<EvalRun>(`/api/evaluations/runs/${enc(id)}/cancel`, post()),

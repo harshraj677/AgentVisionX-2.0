@@ -1,0 +1,13 @@
+image sha256:3af00e4247d0921a5eb11898911536879d052280f7edb53d91191f10f2d3da19 size=1100510976
+avx-final-appdata
+avx-final-api-1 ready
+save prompt HTTP 201
+avx-final-api-1
+avx-final-api-2 ready
+prompts after replacing the container: "name":"volume check"
+runtime user: appuser
+test code or .env in image: . .. app data requirements.runtime.txt requirements.txt 
+scan of a build number: {"decision":"allow","can_proceed":true,"requires_confirmation":false,"findings":[],"categories":{}}
+scan of a person name: {"decision":"warn","can_proceed":true,"requires_confirmation":true,"findings":[{"category":"PERSON","start":11,"end":28,"score":0.85,"action":"warn"}],"categories":{"PERSON":1}}
+avx-final-api-2
+avx-final-appdata

@@ -1,0 +1,146 @@
+{
+  "C1 W+Q": {
+    "total_ms": {
+      "n": 50,
+      "median": 38.85,
+      "p95": 58.96,
+      "min": 30.88,
+      "max": 545.01,
+      "mean": 50.5
+    },
+    "per_node_ms": {
+      "query_input": {
+        "n": 50,
+        "median": 0.66,
+        "p95": 1.14,
+        "min": 0.42,
+        "max": 1.39,
+        "mean": 0.71
+      },
+      "input_privacy": {
+        "n": 50,
+        "median": 3.29,
+        "p95": 4.84,
+        "min": 1.69,
+        "max": 5.25,
+        "mean": 3.25
+      },
+      "agent_routing": {
+        "n": 50,
+        "median": 2.36,
+        "p95": 3.47,
+        "min": 1.7,
+        "max": 3.5,
+        "mean": 2.51
+      },
+      "agent_writing": {
+        "n": 50,
+        "median": 5.73,
+        "p95": 8.91,
+        "min": 2.91,
+        "max": 13.11,
+        "mean": 5.99
+      },
+      "agent_quality": {
+        "n": 50,
+        "median": 6.83,
+        "p95": 8.93,
+        "min": 3.63,
+        "max": 10.89,
+        "mean": 6.97
+      },
+      "final_response": {
+        "n": 50,
+        "median": 1.6,
+        "p95": 2.87,
+        "min": 1.05,
+        "max": 12.03,
+        "mean": 1.97
+      }
+    }
+  },
+  "C5 S+R+A(dep)+W+Q": {
+    "total_ms": {
+      "n": 50,
+      "median": 89.31,
+      "p95": 114.4,
+      "min": 78.3,
+      "max": 131.87,
+      "mean": 91.94
+    },
+    "per_node_ms": {
+      "query_input": {
+        "n": 50,
+        "median": 0.67,
+        "p95": 1.07,
+        "min": 0.31,
+        "max": 1.59,
+        "mean": 0.71
+      },
+      "input_privacy": {
+        "n": 50,
+        "median": 3.35,
+        "p95": 5.03,
+        "min": 1.54,
+        "max": 6.1,
+        "mean": 3.37
+      },
+      "agent_routing": {
+        "n": 50,
+        "median": 2.26,
+        "p95": 3.41,
+        "min": 1.71,
+        "max": 5.3,
+        "mean": 2.45
+      },
+      "agent_search": {
+        "n": 50,
+        "median": 6.63,
+        "p95": 12.84,
+        "min": 4.0,
+        "max": 19.92,
+        "mean": 7.18
+      },
+      "agent_research": {
+        "n": 50,
+        "median": 4.87,
+        "p95": 7.8,
+        "min": 3.24,
+        "max": 9.62,
+        "mean": 5.18
+      },
+      "agent_analysis": {
+        "n": 50,
+        "median": 5.03,
+        "p95": 9.16,
+        "min": 2.34,
+        "max": 11.95,
+        "mean": 5.61
+      },
+      "agent_writing": {
+        "n": 50,
+        "median": 5.44,
+        "p95": 11.06,
+        "min": 3.73,
+        "max": 12.08,
+        "mean": 6.17
+      },
+      "agent_quality": {
+        "n": 50,
+        "median": 11.45,
+        "p95": 17.12,
+        "min": 8.36,
+        "max": 22.95,
+        "mean": 11.86
+      },
+      "final_response": {
+        "n": 50,
+        "median": 3.05,
+        "p95": 4.4,
+        "min": 2.05,
+        "max": 4.95,
+        "mean": 3.22
+      }
+    }
+  }
+}

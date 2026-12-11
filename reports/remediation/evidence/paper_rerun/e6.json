@@ -1,0 +1,13 @@
+{
+  "runs": 20,
+  "completed": 20,
+  "labelled_fallback": 20,
+  "router_calls_per_run": 2.0,
+  "fallback_agents_for_query": [
+    "search",
+    "research",
+    "analysis",
+    "writing",
+    "quality"
+  ]
+}

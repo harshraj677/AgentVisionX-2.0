@@ -1,0 +1,79 @@
+....................................ssss................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+.....................................................sssssssssssssssssss [ 20%]
+sssssssssssss........................................................... [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 74%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 86%]
+........................................................................ [ 90%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+.............                                                            [100%]
+============================ slowest 15 durations =============================
+14.07s call     tests/test_multi_provider.py::test_anthropic_request_and_usage
+12.18s call     tests/test_privacy_corpus.py::test_detected_sensitive_documents_are_held_for_review_and_only_redacted_text_is_embedded
+8.23s call     tests/test_privacy_corpus.py::test_detected_sensitive_text_never_reaches_the_provider
+7.77s setup    tests/test_privacy_corpus.py::test_case_behaves_as_recorded[000-PASSWORD_OR_SECRET-sensitive]
+5.17s call     tests/test_ocr_real.py::test_tilted_low_contrast_noisy_photo_is_read
+3.88s call     tests/test_documents_recovery.py::test_the_connection_pool_is_created_once_even_under_concurrent_first_use
+3.76s call     tests/test_ocr_real.py::test_scanned_pdf_is_read_page_by_page
+3.69s call     tests/test_document_intelligence_api.py::test_background_upload_reports_progress_then_ready
+3.32s call     tests/test_ocr_real.py::test_a_single_line_on_a_mostly_empty_page_is_read
+3.27s call     tests/test_multi_provider.py::test_openai_compatible_requests[OpenAIProvider-api.openai.com-max_completion_tokens]
+2.93s call     tests/test_agents_api.py::test_only_the_selected_agents_really_run[flags0-agents0-calls0-0]
+2.75s call     tests/test_ocr_real.py::test_rotated_scans_are_turned_upright[180]
+2.66s call     tests/test_ocr_real.py::test_rotated_scans_are_turned_upright[90]
+2.37s call     tests/test_ocr_real.py::test_image_text_is_extracted[WEBP-webp]
+2.35s call     tests/test_ocr_real.py::test_ocr_leaves_no_files_behind
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_agents_real.py:62: set RUN_REAL_PROVIDER_TESTS=1
+SKIPPED [1] tests\test_agents_real.py:66: set RUN_REAL_PROVIDER_TESTS=1
+SKIPPED [1] tests\test_agents_real.py:71: set RUN_REAL_PROVIDER_TESTS=1
+SKIPPED [1] tests\test_agents_real.py:79: set RUN_REAL_PROVIDER_TESTS=1
+SKIPPED [1] tests\test_documents_postgres.py:73: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:78: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:90: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:108: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:120: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:134: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:150: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:162: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:175: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:183: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:196: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:226: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:238: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:247: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:263: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:273: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:283: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:296: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:327: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:336: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_e2e.py:72: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_e2e.py:129: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_e2e.py:165: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_e2e.py:187: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_e2e.py:199: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:102: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:127: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:148: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:182: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:211: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:237: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:259: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+1705 passed, 36 skipped in 234.59s (0:03:54)

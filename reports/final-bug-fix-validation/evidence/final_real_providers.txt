@@ -1,0 +1,183 @@
+2026-12-11 13:50:17,021 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: es, registry supported languages: en
+2026-12-11 13:50:17,022 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: it, registry supported languages: en
+2026-12-11 13:50:17,022 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - CreditCardRecognizer supported languages: pl, registry supported languages: en
+2026-12-11 13:50:17,022 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - EsNifRecognizer supported languages: es, registry supported languages: en
+2026-12-11 13:50:17,055 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - EsNieRecognizer supported languages: es, registry supported languages: en
+2026-12-11 13:50:17,055 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - ItDriverLicenseRecognizer supported languages: it, registry supported languages: en
+2026-12-11 13:50:17,055 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - ItFiscalCodeRecognizer supported languages: it, registry supported languages: en
+2026-12-11 13:50:17,055 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - ItVatCodeRecognizer supported languages: it, registry supported languages: en
+2026-12-11 13:50:17,055 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - ItIdentityCardRecognizer supported languages: it, registry supported languages: en
+2026-12-11 13:50:17,055 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - ItPassportRecognizer supported languages: it, registry supported languages: en
+2026-12-11 13:50:17,055 WARNING presidio-analyzer: Recognizer not added to registry because language is not supported by registry - PlPeselRecognizer supported languages: pl, registry supported languages: en
+2026-12-11 13:50:17,071 INFO agentvision.privacy: Presidio analyzer loaded
+2026-12-11 13:50:17,072 INFO agentvision.startup: startup version=0.7.0 providers={'gemini': True, 'openai': False, 'xai': False, 'deepseek': False, 'anthropic': False} research_configured=True embedding_configured=True database=not_configured
+2026-12-11 13:50:17,166 INFO agentvision.executions: execution started request_id=926ee0bd402f execution_id_suffix=91ceeb workflow=agents
+2026-12-11 13:50:17,204 INFO agentvision.privacy: privacy enforce request_id=926ee0bd402f decision=allow categories={}
+2026-12-11 13:50:20,618 WARNING presidio-analyzer: Entity WORK_OF_ART is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:20,618 WARNING presidio-analyzer: Entity WORK_OF_ART is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:20,619 WARNING presidio-analyzer: Entity WORK_OF_ART is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:20,619 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:20,772 INFO agentvision.privacy: response privacy request_id=926ee0bd402f status=clean policy=policy findings=0 categories={} redacted_spans=0
+
+'Write a short professional email requesting an internship.'
+  status=completed error=None ms=4855.58
+  routing= {'selected_agents': ['writing', 'quality'], 'needs_web_search': False, 'needs_deep_research': False, 'needs_analysis': False, 'analysis_uses_retrieved_information': False, 'reasoning': 'The user is asking to write a professional email, which is a standard writing task requiring no external search or deep analysis.', 'task_category': 'writing', 'source': 'model', 'fallback_reason': None}
+  nodes= [('query_input', 'completed', 0), ('input_privacy', 'completed', 0), ('agent_routing', 'completed', 0), ('agent_writing', 'completed', 1), ('agent_quality', 'completed', 1), ('final_response', 'completed', 0)]
+  usage= {'input_tokens': 1187, 'output_tokens': 493, 'total_tokens': 1680, 'source': 'provider'}
+  quality= approved revisions= 0
+  tracked= {'input_tokens': 1187, 'output_tokens': 493, 'total_tokens': 1680, 'model_calls': 3, 'calls_without_usage': 0} rate_limited= 0
+  by_agent= {'writing': (498, 1, 0), 'quality': (635, 1, 0), 'router': (547, 1, 0)}
+  quota= [('gemini', False, None, None), ('tavily', True, 23, 1000)]
+.2026-12-11 13:50:23,110 INFO agentvision.startup: startup version=0.7.0 providers={'gemini': True, 'openai': False, 'xai': False, 'deepseek': False, 'anthropic': False} research_configured=True embedding_configured=True database=not_configured
+2026-12-11 13:50:23,216 INFO agentvision.executions: execution started request_id=76484662528e execution_id_suffix=44bb45 workflow=agents
+2026-12-11 13:50:23,226 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:23,226 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:23,227 INFO agentvision.privacy: privacy enforce request_id=76484662528e decision=allow categories={}
+2026-12-11 13:50:24,807 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:24,807 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:26,642 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:26,646 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:26,650 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:26,660 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:26,673 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:26,692 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:28,738 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:28,738 WARNING presidio-analyzer: Entity MONEY is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:28,738 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:28,738 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:28,738 WARNING presidio-analyzer: Entity MONEY is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:28,738 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:28,742 INFO agentvision.privacy: response privacy request_id=76484662528e status=clean policy=policy findings=0 categories={} redacted_spans=0
+2026-12-11 13:50:29,822 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+
+'Analyze a monolith versus microservices for a two-person team and recommend one.'
+  status=completed error=None ms=6612.04
+  routing= {'selected_agents': ['analysis', 'writing', 'quality'], 'needs_web_search': False, 'needs_deep_research': False, 'needs_analysis': True, 'analysis_uses_retrieved_information': False, 'reasoning': 'The query requires evaluating two architectural styles specifically for a small two-person team and providing a recommendation.', 'task_category': 'analysis', 'source': 'model', 'fallback_reason': None}
+  nodes= [('query_input', 'completed', 0), ('input_privacy', 'completed', 0), ('agent_routing', 'completed', 0), ('agent_analysis', 'completed', 1), ('agent_writing', 'completed', 1), ('agent_quality', 'completed', 1), ('final_response', 'completed', 0)]
+  usage= {'input_tokens': 1891, 'output_tokens': 837, 'total_tokens': 2728, 'source': 'provider'}
+  quality= approved revisions= 0
+  tracked= {'input_tokens': 1891, 'output_tokens': 837, 'total_tokens': 2728, 'model_calls': 4, 'calls_without_usage': 0} rate_limited= 0
+  by_agent= {'analysis': (479, 1, 0), 'writing': (786, 1, 0), 'quality': (913, 1, 0), 'router': (550, 1, 0)}
+  quota= [('gemini', False, None, None), ('tavily', True, 23, 1000)]
+.2026-12-11 13:50:30,280 INFO agentvision.startup: startup version=0.7.0 providers={'gemini': True, 'openai': False, 'xai': False, 'deepseek': False, 'anthropic': False} research_configured=True embedding_configured=True database=not_configured
+2026-12-11 13:50:30,350 INFO agentvision.executions: execution started request_id=fd5092835478 execution_id_suffix=a750df workflow=agents
+2026-12-11 13:50:30,362 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:30,362 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:30,364 INFO agentvision.privacy: privacy enforce request_id=fd5092835478 decision=allow categories={}
+2026-12-11 13:50:30,374 INFO agentvision.privacy: history privacy request_id=fd5092835478 assistant_messages=1 rejected=0 categories={}
+2026-12-11 13:50:32,370 ERROR asyncio: Task exception was never retrieved
+future: <Task finished name='Task-20' coro=<BaseApiClient.aclose() done, defined at D:\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\google\genai\_api_client.py:2511> exception=RuntimeError('Event loop is closed')>
+Traceback (most recent call last):
+  File "D:\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\google\genai\_api_client.py", line 2516, in aclose
+    await self._async_httpx_client.aclose()  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\httpx\_client.py", line 1985, in aclose
+    await self._transport.aclose()
+  File "D:\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\httpx\_transports\default.py", line 406, in aclose
+    await self._pool.aclose()
+  File "D:\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 353, in aclose
+    await self._close_connections(closing_connections)
+  File "D:\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\httpcore\_async\connection_pool.py", line 345, in _close_connections
+    await connection.aclose()
+  File "D:\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\httpcore\_async\connection.py", line 173, in aclose
+    await self._connection.aclose()
+  File "D:\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\httpcore\_async\http11.py", line 258, in aclose
+    await self._network_stream.aclose()
+  File "D:\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\httpcore\_backends\anyio.py", line 53, in aclose
+    await self._stream.aclose()
+  File "C:\Users\LENOVO\Desktop\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\anyio\streams\tls.py", line 248, in aclose
+  File "C:\Users\LENOVO\Desktop\AgentVisionX 2.0\agentvision-x\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1467, in aclose
+  File "C:\Program Files\Python313\Lib\asyncio\proactor_events.py", line 109, in close
+    self._loop.call_soon(self._call_connection_lost, None)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 833, in call_soon
+    self._check_closed()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\Python313\Lib\asyncio\base_events.py", line 556, in _check_closed
+    raise RuntimeError('Event loop is closed')
+RuntimeError: Event loop is closed
+2026-12-11 13:50:32,887 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:32,893 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:32,897 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:33,722 INFO agentvision.privacy: response privacy request_id=fd5092835478 status=clean policy=policy findings=0 categories={} redacted_spans=0
+2026-12-11 13:50:34,717 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+
+'Give one example of it in two sentences.'
+  status=completed error=None ms=4371.58
+  routing= {'selected_agents': ['analysis', 'writing', 'quality'], 'needs_web_search': False, 'needs_deep_research': False, 'needs_analysis': True, 'analysis_uses_retrieved_information': False, 'reasoning': 'The user wants an explanatory example based on the previously discussed concept of HTTP caching.', 'task_category': 'explanation', 'source': 'model', 'fallback_reason': None}
+  nodes= [('query_input', 'completed', 0), ('input_privacy', 'completed', 0), ('agent_routing', 'completed', 0), ('agent_analysis', 'completed', 1), ('agent_writing', 'completed', 1), ('agent_quality', 'completed', 1), ('final_response', 'completed', 0)]
+  usage= {'input_tokens': 1422, 'output_tokens': 302, 'total_tokens': 1724, 'source': 'provider'}
+  quality= approved revisions= 0
+  tracked= {'input_tokens': 1422, 'output_tokens': 302, 'total_tokens': 1724, 'model_calls': 4, 'calls_without_usage': 0} rate_limited= 0
+  by_agent= {'analysis': (324, 1, 0), 'writing': (352, 1, 0), 'quality': (471, 1, 0), 'router': (577, 1, 0)}
+  quota= [('gemini', False, None, None), ('tavily', True, 23, 1000)]
+.2026-12-11 13:50:35,430 INFO agentvision.startup: startup version=0.7.0 providers={'gemini': True, 'openai': False, 'xai': False, 'deepseek': False, 'anthropic': False} research_configured=True embedding_configured=True database=not_configured
+2026-12-11 13:50:35,496 INFO agentvision.executions: execution started request_id=e076a4aaaeec execution_id_suffix=ff30b3 workflow=agents
+2026-12-11 13:50:35,507 INFO agentvision.privacy: privacy enforce request_id=e076a4aaaeec decision=allow categories={}
+2026-12-11 13:50:38,323 WARNING presidio-analyzer: Entity PRODUCT is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:38,337 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:38,337 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:38,342 WARNING presidio-analyzer: Entity EVENT is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:38,352 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:38,352 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:38,352 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:38,392 WARNING presidio-analyzer: Entity MONEY is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:38,392 WARNING presidio-analyzer: Entity MONEY is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:38,392 WARNING presidio-analyzer: Entity ORDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:38,392 WARNING presidio-analyzer: Entity PERCENT is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:39,444 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:39,444 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:39,444 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:39,444 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:39,444 WARNING presidio-analyzer: Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+2026-12-11 13:50:39,446 INFO agentvision.privacy: response privacy request_id=e076a4aaaeec status=clean policy=policy findings=0 categories={} redacted_spans=0
+
+'Find the latest developments in AI.'
+  status=completed error=None ms=4921.93
+  routing= {'selected_agents': ['search', 'writing', 'quality'], 'needs_web_search': True, 'needs_deep_research': False, 'needs_analysis': False, 'analysis_uses_retrieved_information': False, 'reasoning': 'The user is asking for recent, up-to-date information regarding AI developments.', 'task_category': 'current_information', 'source': 'model', 'fallback_reason': None}
+  nodes= [('query_input', 'completed', 0), ('input_privacy', 'completed', 0), ('agent_routing', 'completed', 0), ('agent_search', 'completed', 1), ('agent_writing', 'completed', 1), ('agent_quality', 'completed', 1), ('final_response', 'completed', 0)]
+  usage= {'input_tokens': 3326, 'output_tokens': 344, 'total_tokens': 3670, 'source': 'provider'}
+  quality= approved revisions= 0
+  tracked= {'input_tokens': 3326, 'output_tokens': 344, 'total_tokens': 3670, 'model_calls': 3, 'calls_without_usage': 0} rate_limited= 0
+  by_agent= {'writing': (1497, 1, 0), 'quality': (1618, 1, 0), 'router': (555, 1, 0)}
+  quota= [('gemini', False, None, None), ('tavily', True, 23, 1000)]
+F
+================================== FAILURES ===================================
+___________________ test_real_search_and_research_workflow ____________________
+
+    def test_real_search_and_research_workflow():
+        if not _set("tavily_api_key"):
+            pytest.skip("TAVILY_API_KEY is not set")
+        s = run("Find the latest developments in AI.")
+        assert s["status"] == "completed", s["error"]
+>       assert {"search", "research", "writing", "quality"} <= set(s["result"]["selected_agents"])
+E       AssertionError: assert {'quality', '...h', 'writing'} <= {'quality', '...h', 'writing'}
+E         
+E         Extra items in the left set:
+E         'research'
+
+tests\test_agents_real.py:84: AssertionError
+------------------------------ Captured log call ------------------------------
+INFO     agentvision.startup:main.py:62 startup version=0.7.0 providers={'gemini': True, 'openai': False, 'xai': False, 'deepseek': False, 'anthropic': False} research_configured=True embedding_configured=True database=not_configured
+INFO     agentvision.executions:execution_service.py:65 execution started request_id=e076a4aaaeec execution_id_suffix=ff30b3 workflow=agents
+INFO     agentvision.privacy:privacy_service.py:242 privacy enforce request_id=e076a4aaaeec decision=allow categories={}
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity PRODUCT is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity EVENT is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity MONEY is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity MONEY is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity ORDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity PERCENT is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+WARNING  presidio-analyzer:spacy_nlp_engine.py:272 Entity CARDINAL is not mapped to a Presidio entity, but keeping anyway. Add to `NerModelConfiguration.labels_to_ignore` to remove.
+INFO     agentvision.privacy:response_privacy_service.py:137 response privacy request_id=e076a4aaaeec status=clean policy=policy findings=0 categories={} redacted_spans=0
+=========================== short test summary info ===========================
+FAILED tests/test_agents_real.py::test_real_search_and_research_workflow - As...
+1 failed, 3 passed, 1852 deselected in 24.70s

@@ -1,0 +1,374 @@
+[
+ {
+  "id": "NAM-D-001",
+  "kind": "person",
+  "person": true,
+  "text": "Write a birthday note for Priyanka Raman."
+ },
+ {
+  "id": "NAM-D-002",
+  "kind": "person",
+  "person": true,
+  "text": "Sandeep Kulkarni wrote the Django views."
+ },
+ {
+  "id": "NAM-D-003",
+  "kind": "person",
+  "person": true,
+  "text": "Ask Julia to approve the leave."
+ },
+ {
+  "id": "NAM-D-004",
+  "kind": "person",
+  "person": true,
+  "text": "Meet Swati Deshpande at the React meetup."
+ },
+ {
+  "id": "NAM-D-005",
+  "kind": "person",
+  "person": true,
+  "text": "Please forward this to Anil Hegde."
+ },
+ {
+  "id": "NAM-D-006",
+  "kind": "person",
+  "person": true,
+  "text": "Dr. Kavya Shetty signed the report."
+ },
+ {
+  "id": "NAM-D-007",
+  "kind": "person",
+  "person": true,
+  "text": "Mr. Okafor will review the budget."
+ },
+ {
+  "id": "NAM-D-008",
+  "kind": "person",
+  "person": true,
+  "text": "Nandini Bhat joined the team last week."
+ },
+ {
+  "id": "NAM-D-009",
+  "kind": "person",
+  "person": true,
+  "text": "Can you remind Tariq about the audit?"
+ },
+ {
+  "id": "NAM-D-010",
+  "kind": "person",
+  "person": true,
+  "text": "The ticket was raised by Lakshmi Venkatesh."
+ },
+ {
+  "id": "NAM-D-011",
+  "kind": "multiple",
+  "person": true,
+  "text": "Rohit, Sneha and Imran will present on Friday."
+ },
+ {
+  "id": "NAM-D-012",
+  "kind": "person",
+  "person": true,
+  "text": "Email Grace Mensah the agenda."
+ },
+ {
+  "id": "NAM-D-013",
+  "kind": "person",
+  "person": true,
+  "text": "Pooja Nayak's laptop needs replacing."
+ },
+ {
+  "id": "NAM-D-014",
+  "kind": "person",
+  "person": true,
+  "text": "I spoke with Yusuf yesterday."
+ },
+ {
+  "id": "NAM-D-015",
+  "kind": "person",
+  "person": true,
+  "text": "Shri Basavaraj Patil chaired the meeting."
+ },
+ {
+  "id": "NAM-D-016",
+  "kind": "person",
+  "person": true,
+  "text": "Ms Chen Wei asked for a copy."
+ },
+ {
+  "id": "NAM-D-017",
+  "kind": "multiple",
+  "person": true,
+  "text": "The code was reviewed by Aditya Kamath and Farida Sheikh."
+ },
+ {
+  "id": "NAM-D-018",
+  "kind": "person",
+  "person": true,
+  "text": "Thanks to Mateusz Kowalczyk for the patch."
+ },
+ {
+  "id": "NAM-D-019",
+  "kind": "person",
+  "person": true,
+  "text": "Ananya has not submitted her timesheet."
+ },
+ {
+  "id": "NAM-D-020",
+  "kind": "person",
+  "person": true,
+  "text": "Schedule a call with Bhavana Gowda."
+ },
+ {
+  "id": "NAM-D-021",
+  "kind": "person",
+  "person": true,
+  "text": "Interview notes for candidate Harshitha Rao."
+ },
+ {
+  "id": "NAM-D-022",
+  "kind": "person",
+  "person": true,
+  "text": "Assign the bug to Olumide."
+ },
+ {
+  "id": "NAM-D-023",
+  "kind": "person",
+  "person": true,
+  "text": "Regards,\nVikram Joshi"
+ },
+ {
+  "id": "NAM-D-024",
+  "kind": "person",
+  "person": true,
+  "text": "Employee name: Meghana Prasad"
+ },
+ {
+  "id": "NAM-D-025",
+  "kind": "long",
+  "person": true,
+  "text": "The quarterly figures were stable, although travel costs rose in March and the vendor list was trimmed. Later in the week Suresh Naik noticed that two invoices had been entered twice and corrected them."
+ },
+ {
+  "id": "NAM-D-026",
+  "kind": "ocr",
+  "person": true,
+  "text": "PATIENT NAME: Ramesh Chandra  AGE: 54"
+ },
+ {
+  "id": "NAM-D-027",
+  "kind": "ocr",
+  "person": true,
+  "text": "Submitted by : Divya Pattan  Date : 04/03"
+ },
+ {
+  "id": "NAM-D-028",
+  "kind": "person",
+  "person": true,
+  "text": "Siddharth reported the outage to the vendor."
+ },
+ {
+  "id": "NAM-D-029",
+  "kind": "person",
+  "person": true,
+  "text": "Please add Zoya Mirza to the channel."
+ },
+ {
+  "id": "NAM-D-030",
+  "kind": "person",
+  "person": true,
+  "text": "Our guide, Professor Mahadevaiah, approved the topic."
+ },
+ {
+  "id": "NAM-D-031",
+  "kind": "technology",
+  "person": false,
+  "text": "Compare Python and Java for a web service."
+ },
+ {
+  "id": "NAM-D-032",
+  "kind": "technology",
+  "person": false,
+  "text": "Should I use Django or Flask?"
+ },
+ {
+  "id": "NAM-D-033",
+  "kind": "technology",
+  "person": false,
+  "text": "Ask Redis to flush the cache."
+ },
+ {
+  "id": "NAM-D-034",
+  "kind": "technology",
+  "person": false,
+  "text": "Deploy Kafka behind Nginx."
+ },
+ {
+  "id": "NAM-D-035",
+  "kind": "technology",
+  "person": false,
+  "text": "Meet the React documentation team's guidelines."
+ },
+ {
+  "id": "NAM-D-036",
+  "kind": "technology",
+  "person": false,
+  "text": "Claude and Gemini are language models."
+ },
+ {
+  "id": "NAM-D-037",
+  "kind": "technology",
+  "person": false,
+  "text": "Julia compiles to native code."
+ },
+ {
+  "id": "NAM-D-038",
+  "kind": "technology",
+  "person": false,
+  "text": "Jenkins pipeline failed on the build server."
+ },
+ {
+  "id": "NAM-D-039",
+  "kind": "technology",
+  "person": false,
+  "text": "Forward the logs to Grafana."
+ },
+ {
+  "id": "NAM-D-040",
+  "kind": "technology",
+  "person": false,
+  "text": "Terraform wrote the state file."
+ },
+ {
+  "id": "NAM-D-041",
+  "kind": "company",
+  "person": false,
+  "text": "Infosys reported higher revenue."
+ },
+ {
+  "id": "NAM-D-042",
+  "kind": "company",
+  "person": false,
+  "text": "Write a note for Northwind Robotics."
+ },
+ {
+  "id": "NAM-D-043",
+  "kind": "company",
+  "person": false,
+  "text": "Meet the Tata Consultancy Services deadline."
+ },
+ {
+  "id": "NAM-D-044",
+  "kind": "company",
+  "person": false,
+  "text": "Contact Reliance Industries about the order."
+ },
+ {
+  "id": "NAM-D-045",
+  "kind": "company",
+  "person": false,
+  "text": "Southwind Labs wrote the specification."
+ },
+ {
+  "id": "NAM-D-046",
+  "kind": "company",
+  "person": false,
+  "text": "The State Bank of India approved the loan."
+ },
+ {
+  "id": "NAM-D-047",
+  "kind": "company",
+  "person": false,
+  "text": "Ask Microsoft Support for the licence."
+ },
+ {
+  "id": "NAM-D-048",
+  "kind": "company",
+  "person": false,
+  "text": "The Rotary Club will host the event."
+ },
+ {
+  "id": "NAM-D-049",
+  "kind": "company",
+  "person": false,
+  "text": "PES Institute of Technology and Management announced the dates."
+ },
+ {
+  "id": "NAM-D-050",
+  "kind": "company",
+  "person": false,
+  "text": "Email Amazon Web Services about the bill."
+ },
+ {
+  "id": "NAM-D-051",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Mark the task as done before May."
+ },
+ {
+  "id": "NAM-D-052",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Hope the release will join the main branch soon."
+ },
+ {
+  "id": "NAM-D-053",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Please call the helpline on Monday."
+ },
+ {
+  "id": "NAM-D-054",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Ask Support to approve the request."
+ },
+ {
+  "id": "NAM-D-055",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Forward the minutes to Accounts."
+ },
+ {
+  "id": "NAM-D-056",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Thanks to Everyone for joining."
+ },
+ {
+  "id": "NAM-D-057",
+  "kind": "technology",
+  "person": false,
+  "text": "Visual Studio Code wrote a backup file."
+ },
+ {
+  "id": "NAM-D-058",
+  "kind": "ordinary",
+  "person": false,
+  "text": "The report was reviewed by Finance and Legal."
+ },
+ {
+  "id": "NAM-D-059",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Schedule a call with the Bangalore Office."
+ },
+ {
+  "id": "NAM-D-060",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Project Falcon will join the portfolio in June."
+ },
+ {
+  "id": "NAM-D-061",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Regards,\nThe Admissions Team"
+ },
+ {
+  "id": "NAM-D-062",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Assign the bug to Frontend."
+ }
+]

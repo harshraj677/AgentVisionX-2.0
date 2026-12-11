@@ -1,0 +1,51 @@
+
+> agentvision-x-web@0.1.0 test
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 D:/AgentVisionX 2.0/agentvision-x/web
+
+ ❯ tests/voice.test.tsx (44 tests | 1 failed) 145851ms
+   ❯ voice in the composer (7)
+     × typed questions are never spoken; muting, stopping and replaying work 138977ms
+ ❯ tests/web.test.tsx (28 tests | 1 failed) 146221ms
+   ❯ execution panel in chat (8)
+     × a step selects its details and logs in the panel; the conversation and composer stay 140880ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/voice.test.tsx > voice in the composer > typed questions are never spoken; muting, stopping and replaying work
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/voice.test.tsx:468:3
+    466|   });
+    467|
+    468|   test('typed questions are never spoken; muting, stopping and replayi…
+       |   ^
+    469|     stubSpeech();
+    470|     stubApi(startRun, one(done));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/web.test.tsx > execution panel in chat > a step selects its details and logs in the panel; the conversation and composer stay
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/web.test.tsx:217:3
+    215|   });
+    216|
+    217|   test('a step selects its details and logs in the panel; the conversa…
+       |   ^
+    218|     const calls = stubFetch(() => [200, done]);
+    219|     render(withQueries(<ChatProvider userId="panel"><ChatPage /></Chat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 5 passed (7)
+      Tests  2 failed | 97 passed (99)
+   Start at  10:22:50
+   Duration  152.81s (tests 90%, import 6%, environment 3%)
+

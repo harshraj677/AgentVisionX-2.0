@@ -91,11 +91,11 @@ function Runs({ dataset }: { dataset: Dataset }) {
   const runs = q.data?.runs ?? [];
   const running = runs.find((r) => r.status === 'running');
   const refresh = () => void client.invalidateQueries({ queryKey: ['eval-runs', dataset.id] });
-  const start = async () => {
+  const start = async (privacy_ack = false) => {
     setConfirming(false);
     setError(null);
     try {
-      const run = await lab.startRun(dataset.id, { label: label.trim() || `Run ${runs.length + 1}`, model_assisted: assisted, agents: TASK_TYPES.find((t) => t.key === task)?.agents });
+      const run = await lab.startRun(dataset.id, { label: label.trim() || `Run ${runs.length + 1}`, model_assisted: assisted, agents: TASK_TYPES.find((t) => t.key === task)?.agents, privacy_ack });
       setOpen(run.id);
       setLabel('');
       refresh();
@@ -133,7 +133,7 @@ function Runs({ dataset }: { dataset: Dataset }) {
             Each question is a full agent run with real provider calls (several model calls, and web search when needed){assisted ? ', plus one judging call each' : ''}. This uses your provider quota and may cost money.
           </p>
         ) : null}
-        {error ? <div className="px-4 pb-3"><ErrorNote error={error} /></div> : null}
+        {error ? <div className="px-4 pb-3"><Problem error={error} onConfirm={() => void start(true)} /></div> : null}
       </Panel>
 
       <Panel title="Runs compared">

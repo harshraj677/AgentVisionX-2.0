@@ -52,7 +52,9 @@ export function CostView({ report, bucket, onBucket, onSaved }: { report: CostRe
       {report.budgets.filter((b) => b.state !== 'ok').map((b) => (
         <p key={b.period} role="alert" className={b.state === 'exceeded' ? 'text-bad' : 'text-warn'}>
           {b.state === 'unknown'
-            ? `The ${b.period} budget cannot be checked: its calls have no price or usage.`
+            ? b.spent == null
+              ? `The ${b.period} budget cannot be checked: its calls have no price or usage.`
+              : `The ${b.period} budget cannot be confirmed: ${money(b.spent, report.currency)} of ${money(b.amount, report.currency)} is priced, and ${b.unpriced_calls} calls have no price or usage.`
             : `The ${b.period} budget is ${b.state === 'exceeded' ? 'exceeded' : 'close'}: ${money(b.spent ?? 0, report.currency)} of ${money(b.amount, report.currency)} (${b.percent}%)${b.unpriced_calls ? `, not counting ${b.unpriced_calls} unpriced calls` : ''}.`}
         </p>
       ))}

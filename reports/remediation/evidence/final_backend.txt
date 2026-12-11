@@ -1,0 +1,63 @@
+....................................ssss................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 12%]
+........................................................................ [ 16%]
+....................................................................ssss [ 20%]
+ssssssssssssssssssssssssssss............................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+.................................................................        [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_agents_real.py:62: set RUN_REAL_PROVIDER_TESTS=1
+SKIPPED [1] tests\test_agents_real.py:66: set RUN_REAL_PROVIDER_TESTS=1
+SKIPPED [1] tests\test_agents_real.py:71: set RUN_REAL_PROVIDER_TESTS=1
+SKIPPED [1] tests\test_agents_real.py:79: set RUN_REAL_PROVIDER_TESTS=1
+SKIPPED [1] tests\test_documents_postgres.py:73: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:78: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:90: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:108: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:120: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:134: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:150: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:162: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:175: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:183: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:196: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:226: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:238: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:247: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:263: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:273: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:283: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:296: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:327: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres.py:336: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_e2e.py:72: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_e2e.py:129: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_e2e.py:165: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_e2e.py:187: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_e2e.py:199: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:102: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:127: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:148: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:182: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:211: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:237: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+SKIPPED [1] tests\test_documents_postgres_workflows.py:259: set TEST_DATABASE_URL to a disposable PostgreSQL+pgvector database to run
+1757 passed, 36 skipped in 206.92s (0:03:26)

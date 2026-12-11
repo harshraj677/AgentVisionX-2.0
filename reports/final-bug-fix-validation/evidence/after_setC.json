@@ -1,0 +1,291 @@
+{
+ "summary": {
+  "technical_flagged": "0/34",
+  "personal_detected": "16/16"
+ },
+ "rows": [
+  {
+   "group": "technical",
+   "text": "Compare Python and Java for a web service.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "How does Kotlin differ from Swift?",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Explain Go channels.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Should I use Django or Flask?",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Set up Spring Boot with Maven.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Compare Angular, React and Svelte.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Tune a MySQL index.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Compare MongoDB and Cassandra.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "How do I back up SQLite?",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Explain Redis eviction.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Compare PostgreSQL and MariaDB.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "What is Apache Kafka?",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Deploy Nginx behind Cloudflare.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Write a Terraform module.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Install Ansible on Ubuntu.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Compare Debian and Fedora.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "How do OpenAI and Anthropic price tokens?",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Compare Claude and Gemini for coding.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Is DeepSeek open weights?",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Call the Mistral API from Node.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Convert YAML to JSON.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Compare Parquet and Avro.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Validate XML against a schema.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Parse a TOML file in Rust.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Explain Protobuf field numbers.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Julia versus Fortran for numerics.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Ruby on Rails routing basics.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Use Pandas to read a CSV.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Explain Jenkins pipelines.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Compare Webpack and Vite.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Debug a Kubernetes ingress.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Write a Bash script for log rotation.",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "What changed in TypeScript generics?",
+   "categories": []
+  },
+  {
+   "group": "technical",
+   "text": "Compare GraphQL and REST.",
+   "categories": []
+  },
+  {
+   "group": "personal",
+   "text": "Write a birthday note for Priyanka Raman.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Forward the minutes to Joseph Mathew.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Claude Fernandes asked for a refund.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Julia Hartmann will join on Monday.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Ruby Okonkwo missed the standup.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Please call Ahmed about the Python script.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Sandeep Kulkarni wrote the Django views.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Java developer Maria Gonzalez resigned.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Email it to devika.s@example.org today.",
+   "categories": [
+    "EMAIL_ADDRESS",
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Her number is +91 98860 54321.",
+   "categories": [
+    "PHONE_NUMBER"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "My PAN is BNZPM2501F.",
+   "categories": [
+    "IN_PAN"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Card 5105 1051 0510 5100 was charged.",
+   "categories": [
+    "CREDIT_CARD"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Hand this to Claude before lunch.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Ask Julia to approve the leave.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Meet Swati Deshpande at the React meetup.",
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "personal",
+   "text": "Redis admin Farhan Qureshi has the password.",
+   "categories": [
+    "PERSON"
+   ]
+  }
+ ]
+}

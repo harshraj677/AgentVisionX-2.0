@@ -94,7 +94,7 @@ server icon.
 - A run cut off by a restart shows as interrupted only after 11 minutes; until then it reads as running.
 - Evaluations running during a restart are marked interrupted and are not resumed.
 - No screen to delete saved prompts, datasets or prices.
-- Container deployment needs a persistent volume at `data/`, or history is lost when the container is replaced.
+- The compose file keeps `data/` in the `appdata` volume. It is not part of the database backup. `history.db` runs in WAL mode: copy it with its `-wal` file, or with SQLite's own backup while the server is stopped.
 - The web Content-Security-Policy allows inline scripts (needed by Next.js without per-request nonces).
 - Not verified: Auth0 web sign-in against a real tenant, and the new phone screen on a device.
 

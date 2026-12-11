@@ -254,6 +254,8 @@ class ModelRouter:
             return plan
         if not cands:
             self._raise_no_candidates(provider)
+        if not provider:
+            self._require_primary_not_broken(agent, sensitive)
         ordered, reason = self._rank(policy, task, cands)
         config = self.config.get()
         chain = bool(self.priority())
@@ -289,6 +291,23 @@ class ModelRouter:
             plan.ordered = preferred + [c for c in plan.ordered if c not in preferred]
             plan.chain = True
             plan.reason = f"{agent} agent setting: {preferred[0].provider}/{preferred[0].model} first"
+
+    def _require_primary_not_broken(self, agent: str | None, sensitive: bool) -> None:
+        """A rejected key or exhausted account on the primary is reported for as long as the breaker holds it out.
+        Without this the next call would simply not see the primary and would move to a backup without saying so."""
+        override = self.config.get().agents.get(agent) if agent else None
+        name = override.primary_provider if override else None
+        primary = self._registry.get(name) if name else None
+        if primary is None or self._provider_block_reason(primary, sensitive):
+            primary = next((p for p in self._ordered_providers() if not self._provider_block_reason(p, sensitive)), None)
+        if primary is None:
+            return
+        codes = [self.tracker.blocked_for_attention((primary.name, m)) for m in primary.list_models()]
+        if codes and all(codes):
+            label = _SETUP_HINT.get(primary.name, (primary.name, ""))[0]
+            problem = "rejected the API key" if codes[0] == "provider_auth_error" else "reports no remaining credit or quota"
+            raise RoutingError(502, codes[0], f"{label} {problem}. Fix it or turn the provider off in Settings; "
+                                              "backups are not used for this kind of failure.")
 
     def _require_usable_provider(self, name: str) -> None:
         p = self._registry.get(name)

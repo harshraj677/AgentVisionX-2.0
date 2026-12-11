@@ -1,0 +1,15 @@
+{
+ "events_per_run": 71,
+ "as_shipped": {
+  "journal_mode": "delete",
+  "synchronous": 2,
+  "median_ms_per_run": 299.6,
+  "median_ms_per_event": 4.22
+ },
+ "wal_normal": {
+  "journal_mode": "wal",
+  "synchronous": 1,
+  "median_ms_per_run": 7.5,
+  "median_ms_per_event": 0.11
+ }
+}

@@ -1,0 +1,15 @@
+--- P1: invalid primary key with a backup provider configured
+status completed primary calls 1 backup calls 3
+models ['deepseek/test-model'] model_fallbacks None
+any auth mention in logs: ['gemini/test-model failed (provider_auth_error)']
+direct chat right after: 500 None None
+--- P2: provider settings cost vs cost report for thinking tokens
+cost report: 0.036 providers page: 0.006 calls 3
+--- P3: evaluation dataset containing an acknowledged warn-level name
+create 201
+start 202
+completed [('failed', 'This message may contain personal information. Confirm to send it.')]
+--- P4: OCR page timeout shorter than the 200 ms poll
+returned b'text' after a 1 ms limit
+--- P5: judge privacy gate beyond max_message_chars
+answer chars 9296 judge called True email sent to judge True None

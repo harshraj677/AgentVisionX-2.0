@@ -14,6 +14,7 @@ export function Reply({ message, focused, onShowWorkflow, onRegenerate }: { mess
   const sources = message.run?.sources ?? [];
   const privacy = message.run?.responsePrivacy;
   const passages = message.passages ?? [];
+  const flaggedPages = [...new Set(passages.filter((p) => p.flags?.includes('possible_prompt_injection')).map((p) => (p.page_number ? `${p.filename} (page ${p.page_number})` : p.filename)))];
   const copy = () =>
     navigator.clipboard.writeText(message.content).then(() => {
       setCopied(true);
@@ -31,6 +32,11 @@ export function Reply({ message, focused, onShowWorkflow, onRegenerate }: { mess
       {privacy && privacy.status !== 'clean' ? (
         <p role="alert" className="text-warn">
           Privacy check on this reply: {privacy.status} ({Object.keys(privacy.categories).join(', ')}).
+        </p>
+      ) : null}
+      {flaggedPages.length ? (
+        <p role="alert" className="text-warn">
+          Some text in {flaggedPages.join(', ')} read like instructions to the AI. Those sentences were not given to it; check the document if you did not expect this.
         </p>
       ) : null}
       {passages.length ? (

@@ -153,6 +153,24 @@ export default function ChatPage() {
                 </div>
               </div>
             ) : null}
+            {activeId && status?.state === 'redact' ? (
+              <div role="alertdialog" aria-label="Redaction required" className="rounded-md border border-warn/60 p-3">
+                <p className="mb-2">{status.message}</p>
+                {status.preview ? <p className="mb-2 whitespace-pre-wrap break-words rounded-md bg-subtle px-3 py-2">{status.preview}</p> : null}
+                <div className="flex gap-2">
+                  {status.preview ? (
+                    <Button variant="primary" onClick={() => chat.sendRedacted(activeId)}>
+                      Send redacted
+                    </Button>
+                  ) : (
+                    <Button variant="primary" onClick={() => chat.redact(activeId)}>
+                      Redact
+                    </Button>
+                  )}
+                  <Button onClick={() => chat.discard(activeId)}>Do not send</Button>
+                </div>
+              </div>
+            ) : null}
             {activeId && status?.state === 'error' ? <ErrorNote error={status.message} onRetry={() => chat.retry(activeId)} /> : null}
             {activeId && unanswered && !status ? <ErrorNote error="No reply was received for this message." onRetry={() => chat.retry(activeId)} /> : null}
             <div ref={end} />

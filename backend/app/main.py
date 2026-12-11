@@ -66,6 +66,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
         if app.state.documents.ocr.status()[0] is None:
             logging.getLogger("agentvision.startup").warning("OCR unavailable: %s", app.state.documents.ocr.status()[1])
+        interrupted = await asyncio.to_thread(app.state.history.recover_interrupted)
+        if interrupted:
+            logging.getLogger("agentvision.startup").warning("closed %d execution(s) interrupted by a server stop", interrupted)
         yield
         await app.state.evaluations.shutdown()
         await app.state.executions.shutdown()  # running executions end as "failed", never silently

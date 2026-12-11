@@ -1,0 +1,45 @@
+================================== FAILURES ===================================
+E       Failed: DID NOT RAISE RoutingError
+2026-12-11 09:14:32,684 INFO agentvision.router: route attempt failed request_id=rid provider=gemini model=flash code=provider_auth_error fallback_to=None
+INFO     agentvision.router:router.py:445 route attempt failed request_id=rid provider=gemini model=flash code=provider_auth_error fallback_to=None
+E       Failed: DID NOT RAISE RoutingError
+2026-12-11 09:14:32,903 INFO agentvision.router: route attempt failed request_id=rid provider=gemini model=flash code=provider_quota_exhausted fallback_to=None
+INFO     agentvision.router:router.py:445 route attempt failed request_id=rid provider=gemini model=flash code=provider_quota_exhausted fallback_to=None
+>       assert snapshot["status"] == "failed" and snapshot["error"]["code"] == "provider_auth_error"
+E       AssertionError: assert ('completed' == 'failed'
+E         
+E         - failed
+E         + completed)
+2026-12-11 09:14:33,442 INFO agentvision.router: route attempt failed request_id=a841f6f06eec provider=gemini model=test-model code=provider_auth_error fallback_to=None
+INFO     agentvision.router:router.py:445 route attempt failed request_id=a841f6f06eec provider=gemini model=test-model code=provider_auth_error fallback_to=None
+E       assert (0.036 == 0.036 ± 3.6e-08
+E         
+E         comparison failed
+E         Obtained: 0.036
+E         Expected: 0.036 ± 3.6e-08 and 0.006 == 0.036 ± 3.6e-08
+E         
+E         comparison failed
+E         Obtained: 0.006
+E         Expected: 0.036 ± 3.6e-08)
+E       assert (202 == 409)
+E        +  where 202 = <Response [202 Accepted]>.status_code
+E       AssertionError: assert ['failed'] == ['completed']
+E         
+E         At index 0 diff: 'failed' != 'completed'
+E         Use -v to get more diff
+E       Failed: DID NOT RAISE OcrError
+E       AssertionError: assert 'judge' not in ['router', 'writing', 'quality', 'judge']
+E        +  where ['router', 'writing', 'quality', 'judge'] = roles()
+E        +    where roles = <tests.agent_fakes.AgentProvider object at 0x0000012EEE574B00>.roles
+E       AssertionError: assert False
+E        +  where False = is_expensive('/api/evaluations/executions/exec_abc', 'POST')
+FAILED tests/test_audit_regressions.py::test_bug001_the_next_call_is_not_silently_moved_to_a_backup[provider_auth_error]
+FAILED tests/test_audit_regressions.py::test_bug001_the_next_call_is_not_silently_moved_to_a_backup[provider_quota_exhausted]
+FAILED tests/test_audit_regressions.py::test_bug001_multi_agent_run_reports_the_bad_key_and_never_reaches_the_backup
+FAILED tests/test_audit_regressions.py::test_bug002_provider_page_cost_equals_the_cost_report
+FAILED tests/test_audit_regressions.py::test_bug003_a_warning_is_asked_for_before_anything_runs
+FAILED tests/test_audit_regressions.py::test_bug003_a_confirmed_warning_lets_the_case_run
+FAILED tests/test_audit_regressions.py::test_bug004_a_limit_shorter_than_the_poll_interval_is_enforced
+FAILED tests/test_audit_regressions.py::test_bug005_personal_data_past_the_message_limit_is_not_sent_to_the_judge
+FAILED tests/test_audit_regressions.py::test_bug006_scoring_an_execution_counts_as_an_expensive_request
+9 failed, 4 passed in 1.94s

@@ -96,6 +96,13 @@ class ExecutionRecorder(NullTrace):
             unavailable_stages=list(spec.unavailable),
         )
 
+    @classmethod
+    def resume(cls, state: ExecutionSnapshot, publish: Callable[[ExecutionEvent], None]) -> "ExecutionRecorder":
+        """A recorder for a stored, unfinished execution, so it can be closed with the same rules as a live one."""
+        recorder = cls(state.workflow, publish=publish, execution_id=state.execution_id)
+        recorder.state = state
+        return recorder
+
     # ---- helpers ------------------------------------------------------------------------------------------------
 
     @property
@@ -142,7 +149,9 @@ class ExecutionRecorder(NullTrace):
             "current_node_id": self.state.current_node_id, "query": self.state.query,
         })
 
-    def _elapsed_ms(self, key: str | None) -> float:
+    def _elapsed_ms(self, key: str | None) -> float | None:
+        if key not in self._timers:  # picked up after a server stop: how long it ran is not known
+            return None
         return round((time.perf_counter() - self._timers[key]) * 1000, 2)
 
     # ---- logs ---------------------------------------------------------------------------------------------------

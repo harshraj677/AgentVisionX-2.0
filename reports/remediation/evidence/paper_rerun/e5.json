@@ -1,0 +1,37 @@
+{
+  "reject_q=0.0": {
+    "runs": 40,
+    "final_status": {
+      "approved": 40,
+      "rejected": 0,
+      "unverified": 0
+    },
+    "runs_with_revision": 0,
+    "max_revisions": 0
+  },
+  "reject_q=0.25": {
+    "runs": 40,
+    "final_status": {
+      "approved": 34,
+      "rejected": 6,
+      "unverified": 0
+    },
+    "runs_with_revision": 15,
+    "max_revisions": 1
+  },
+  "reject_q=0.5": {
+    "runs": 40,
+    "final_status": {
+      "approved": 32,
+      "rejected": 8,
+      "unverified": 0
+    },
+    "runs_with_revision": 22,
+    "max_revisions": 1
+  },
+  "invalid_citation_injection": {
+    "runs": 40,
+    "model_approved_but_rejected_by_rule": 40,
+    "final_response_without_invalid_citation": 40
+  }
+}

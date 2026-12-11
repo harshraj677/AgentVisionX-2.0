@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-11",
+ "runs_per_variant": 200,
+ "stages_per_run": 5,
+ "environment": {
+  "python": "3.13.7",
+  "os": "Windows-11-10.0.26300-SP0",
+  "opentelemetry_sdk": "1.45.1"
+ },
+ "per_run": {
+  "no_tracing": {
+   "median_ms": 0.006,
+   "mean_ms": 0.006,
+   "p95_ms": 0.007
+  },
+  "recorder_in_memory": {
+   "median_ms": 0.489,
+   "mean_ms": 0.659,
+   "p95_ms": 1.255
+  },
+  "recorder_plus_history_after_fix": {
+   "median_ms": 5.305,
+   "mean_ms": 11.622,
+   "p95_ms": 50.5
+  },
+  "recorder_plus_history_before_fix": {
+   "median_ms": 155.632,
+   "mean_ms": 204.191,
+   "p95_ms": 233.842
+  },
+  "opentelemetry_simple_processor_in_memory": {
+   "median_ms": 0.11,
+   "mean_ms": 0.135,
+   "p95_ms": 0.182
+  },
+  "opentelemetry_batch_processor_in_memory": {
+   "median_ms": 0.099,
+   "mean_ms": 0.13,
+   "p95_ms": 0.226
+  }
+ },
+ "recorder_events_per_run": 39,
+ "recorder_sequence_contiguous": true,
+ "otel_spans_per_run": 6,
+ "otel_burst_default_batch_processor_slow_exporter": {
+  "spans_created": 12000,
+  "spans_exported": 10354
+ },
+ "otel_spans_visible_while_span_open": 0
+}

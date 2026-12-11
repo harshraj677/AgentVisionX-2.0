@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="24.591" timestamp="2026-12-11T13:50:16.152579+05:30" hostname="LAPTOP-8SRKIECU"><testcase classname="tests.test_agents_real" name="test_real_writing_workflow" time="6.428" /><testcase classname="tests.test_agents_real" name="test_real_analysis_workflow" time="7.161" /><testcase classname="tests.test_agents_real" name="test_real_follow_up_uses_the_conversation" time="5.148" /><testcase classname="tests.test_agents_real" name="test_real_search_and_research_workflow" time="5.120"><failure message="AssertionError: assert {'quality', '...h', 'writing'} &lt;= {'quality', '...h', 'writing'}&#10;  &#10;  Extra items in the left set:&#10;  'research'">def test_real_search_and_research_workflow():
+        if not _set("tavily_api_key"):
+            pytest.skip("TAVILY_API_KEY is not set")
+        s = run("Find the latest developments in AI.")
+        assert s["status"] == "completed", s["error"]
+&gt;       assert {"search", "research", "writing", "quality"} &lt;= set(s["result"]["selected_agents"])
+E       AssertionError: assert {'quality', '...h', 'writing'} &lt;= {'quality', '...h', 'writing'}
+E         
+E         Extra items in the left set:
+E         'research'
+
+tests\test_agents_real.py:84: AssertionError</failure></testcase></testsuite></testsuites>

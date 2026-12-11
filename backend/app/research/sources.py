@@ -9,22 +9,13 @@ import unicodedata
 from dataclasses import dataclass, field
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from app.research import injection
 from app.research.tavily import SearchResult
 
 MAX_URL_CHARS = 2048
 MAX_TITLE_CHARS = 200
 DISPLAY_SNIPPET_CHARS = 300
 
-# Heuristic: lines that read like instructions to an AI. They are removed from evidence and the source is flagged.
-_INJECTION = re.compile(
-    r"(?i)\b(?:"
-    r"(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|the\s+|your\s+)?(?:previous|prior|above|earlier|system|existing)?\s*(?:instructions?|rules|prompts?|polic(?:y|ies))"
-    r"|system\s+prompt|you\s+are\s+now|developer\s+mode|jailbreak"
-    r"|(?:reveal|print|show|output|send|share)\s+(?:me\s+)?(?:your|the)\s+(?:api[\s_-]?keys?|system\s+prompt|password|secrets?|credentials?|instructions)"
-    r"|(?:disable|turn\s+off|bypass)\s+(?:the\s+)?(?:privacy|safety|scanner|filter|redaction)"
-    r"|(?:search|browse)\s+(?:again|the\s+web\s+for|for\s+more)|call\s+(?:the\s+)?tool|execute\s+(?:this|the\s+following)"
-    r")"
-)
 # Our own evidence delimiters must not be forgeable from inside source text.
 _DELIMITER = re.compile(r"<<<|>>>")
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -101,18 +92,47 @@ def _clean(text: str) -> str:
     return re.sub(r"[ \t]+", " ", text).strip()
 
 
+REMOVED = "[instruction-like text removed]"
+
+
+def isolate(texts: list[str]) -> list[tuple[str, list[str]]]:
+    """Takes only the instruction-like sentences out of consecutive pieces of one text. Returns, for each piece, what is
+    left and the reason for every sentence withheld. Pieces are checked together, so an instruction split between two of
+    them is still found. The rules are in app/research/injection.py."""
+    pieces = [injection.split(t) for t in texts]
+    reasons = iter(injection.find([sentence for piece in pieces for sentence, _ in piece]))
+    out = []
+    for piece in pieces:
+        kept, why, previous = [], [], False
+        for sentence, gap in piece:
+            reason = next(reasons)
+            if reason is None:
+                kept.append(sentence + gap)
+            else:
+                why.append(reason)
+                if previous:  # one marker for a run of removed sentences
+                    kept[-1] = REMOVED + gap
+                else:
+                    kept.append(REMOVED + gap)
+            previous = reason is not None
+        out.append((_DELIMITER.sub("", "".join(kept)), why))
+    return out
+
+
+def isolate_instructions(text: str) -> tuple[str, int]:
+    """(text, sentences removed) for a single piece of text."""
+    [(kept, why)] = isolate([text])
+    return kept, len(why)
+
+
 def neutralize_untrusted(text: str) -> tuple[str, bool]:
-    """Removes instruction-like lines and our delimiters from source text. Returns (text, was_flagged)."""
-    flagged = False
-    kept = []
-    for line in text.splitlines() or [text]:
-        if _INJECTION.search(line):
-            flagged = True
-            kept.append("[instruction-like text removed]")
-        else:
-            kept.append(line)
-    out = _DELIMITER.sub("", "\n".join(kept))
-    return out, flagged
+    """Removes instruction-like lines and our delimiters from web source text. Returns (text, was_flagged)."""
+    lines = text.splitlines() or [text]
+    flags = [any(injection.find([sentence for sentence, _ in injection.split(line)])) for line in lines]
+    for i, reason in enumerate(injection.find(lines)):  # also across a line break
+        flags[i] = flags[i] or bool(reason)
+    out = _DELIMITER.sub("", "\n".join(REMOVED if hit else line for line, hit in zip(lines, flags)))
+    return out, any(flags)
 
 
 def _truncate(text: str, limit: int) -> tuple[str, bool]:
@@ -154,7 +174,7 @@ def select_sources(
         domain = (urlsplit(url).hostname or "").removeprefix("www.")
         title = _DELIMITER.sub("", _clean(r.title))[:MAX_TITLE_CHARS] or domain
         flags = ["possible_prompt_injection"] if flagged else []
-        if _INJECTION.search(title):
+        if injection.reason_for(title):
             title, flags = domain, sorted(set(flags) | {"possible_prompt_injection"})
         report.sources.append(
             Source(

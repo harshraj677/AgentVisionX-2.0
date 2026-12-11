@@ -1,0 +1,16 @@
+
+> agentvision-x-web@0.1.0 test
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 D:/AgentVisionX 2.0/agentvision-x/web
+
+
+ Test Files  8 passed (8)
+      Tests  103 passed (103)
+   Start at  10:59:01
+   Duration  21.71s (import 45%, tests 29%, environment 24%, transform 2%)
+

@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="103" failures="0" errors="0" time="9.5476897">
+    <testsuite name="tests/intelligence.test.tsx" timestamp="2026-12-11T08:21:40.633Z" hostname="LAPTOP-8SRKIECU" tests="7" failures="0" errors="0" skipped="0" time="1.8859088">
+        <testcase classname="tests/intelligence.test.tsx" name="log severities and suggestions &gt; severity follows the server level first, then the kind" time="0.0044687">
+        </testcase>
+        <testcase classname="tests/intelligence.test.tsx" name="log severities and suggestions &gt; the error filter includes warnings, and a step narrows the lines" time="0.0026979">
+        </testcase>
+        <testcase classname="tests/intelligence.test.tsx" name="log severities and suggestions &gt; suggestions come from this run and savings are the sum of the server alternatives" time="0.0017179">
+        </testcase>
+        <testcase classname="tests/intelligence.test.tsx" name="execution intelligence panel &gt; minimizing keeps the stream, tab and filters; restore and maximize bring them back" time="1.1029057">
+        </testcase>
+        <testcase classname="tests/intelligence.test.tsx" name="execution intelligence panel &gt; pause holds the view while new lines arrive, resume shows them" time="0.2811284">
+        </testcase>
+        <testcase classname="tests/intelligence.test.tsx" name="execution intelligence panel &gt; each tab shows only its own content, from the server figures" time="0.4815541">
+        </testcase>
+        <testcase classname="tests/intelligence.test.tsx" name="code blocks &gt; show their language and copy exactly the code" time="0.008413">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/lab.test.tsx" timestamp="2026-12-11T08:21:40.637Z" hostname="LAPTOP-8SRKIECU" tests="5" failures="0" errors="0" skipped="0" time="0.3790857">
+        <testcase classname="tests/lab.test.tsx" name="helpers &gt; line differences and unknown money" time="0.0178081">
+        </testcase>
+        <testcase classname="tests/lab.test.tsx" name="playground &gt; saves only after the user confirms a privacy warning, with the chosen agents" time="0.2286865">
+        </testcase>
+        <testcase classname="tests/lab.test.tsx" name="agent performance &gt; shows unknown figures as unavailable, never zero" time="0.0307696">
+        </testcase>
+        <testcase classname="tests/lab.test.tsx" name="cost &gt; says what the estimate leaves out and does not invent a total" time="0.0734609">
+        </testcase>
+        <testcase classname="tests/lab.test.tsx" name="evaluations &gt; starting a run needs a second, informed confirmation" time="0.0263261">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/overview.test.tsx" timestamp="2026-12-11T08:21:40.639Z" hostname="LAPTOP-8SRKIECU" tests="7" failures="0" errors="0" skipped="0" time="0.3690669">
+        <testcase classname="tests/overview.test.tsx" name="range maths &gt; keeps only executions inside the window, and the previous window separately" time="0.0042852">
+        </testcase>
+        <testcase classname="tests/overview.test.tsx" name="range maths &gt; percentage change exists only with a real baseline" time="0.0004807">
+        </testcase>
+        <testcase classname="tests/overview.test.tsx" name="range maths &gt; knows when a full page of records may hide older executions" time="0.0003086">
+        </testcase>
+        <testcase classname="tests/overview.test.tsx" name="range maths &gt; tokens in range sum only provider-reported days and count unreported calls" time="0.000531">
+        </testcase>
+        <testcase classname="tests/overview.test.tsx" name="range maths &gt; agent activity: all-time uses backend totals; short ranges count participation only, never invent failures" time="0.0007575">
+        </testcase>
+        <testcase classname="tests/overview.test.tsx" name="page &gt; shows six KPIs from the real responses, honest status levels, and recent rows that open the trace" time="0.325744">
+            <system-err>
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/overview.test.tsx" name="page &gt; a failing backend shows the error with a retry" time="0.0329232">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/providers.test.tsx" timestamp="2026-12-11T08:21:40.640Z" hostname="LAPTOP-8SRKIECU" tests="3" failures="0" errors="0" skipped="0" time="0.6460804">
+        <testcase classname="tests/providers.test.tsx" name="provider settings &gt; shows status and unavailable figures, tests a connection, reorders and saves" time="0.4166103">
+        </testcase>
+        <testcase classname="tests/providers.test.tsx" name="provider settings &gt; the server&apos;s refusal is shown and the edit is kept" time="0.1525468">
+        </testcase>
+        <testcase classname="tests/providers.test.tsx" name="provider settings &gt; without administrator rights everything is read only" time="0.0736109">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/remediation.test.tsx" timestamp="2026-12-11T08:21:40.641Z" hostname="LAPTOP-8SRKIECU" tests="4" failures="0" errors="0" skipped="0" time="0.3615215">
+        <testcase classname="tests/remediation.test.tsx" name="redaction control &gt; shows the redacted text first, sends only that, and removes the original from this browser" time="0.2411312">
+        </testcase>
+        <testcase classname="tests/remediation.test.tsx" name="redaction control &gt; says so when redaction cannot make the message sendable" time="0.0562605">
+        </testcase>
+        <testcase classname="tests/remediation.test.tsx" name="a document answer warns which page had instruction-like text" time="0.0165796">
+        </testcase>
+        <testcase classname="tests/remediation.test.tsx" name="a budget with unpriced calls is reported as unconfirmed, with the priced part" time="0.0452075">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/replay.test.tsx" timestamp="2026-12-11T08:21:40.642Z" hostname="LAPTOP-8SRKIECU" tests="5" failures="0" errors="0" skipped="0" time="0.6105094">
+        <testcase classname="tests/replay.test.tsx" name="replay &gt; rebuilds the recorded run exactly, starting with nothing done and no agents" time="0.007349">
+        </testcase>
+        <testcase classname="tests/replay.test.tsx" name="replay &gt; stops at a missing event and says so" time="0.000696">
+        </testcase>
+        <testcase classname="tests/replay.test.tsx" name="replay &gt; jumps to the point where a step started" time="0.0010344">
+        </testcase>
+        <testcase classname="tests/replay.test.tsx" name="replay &gt; playback delay follows the speed and is bounded" time="0.0014026">
+        </testcase>
+        <testcase classname="tests/replay.test.tsx" name="replay &gt; plays, pauses and restarts without any network request" time="0.5945236">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/voice.test.tsx" timestamp="2026-12-11T08:21:40.643Z" hostname="LAPTOP-8SRKIECU" tests="44" failures="0" errors="0" skipped="0" time="2.6137484">
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Search for the latest AI developments. -&gt; ask" time="0.0047222">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Research the top five AI frameworks and compare them. -&gt; ask" time="0.0011484">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; What are tokens in NLP? -&gt; ask" time="0.0002958">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; What is happening in AI news? -&gt; ask" time="0.0004036">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Explain what the Search Agent did. -&gt; agent" time="0.0004418">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Show me the execution steps -&gt; steps" time="0.0002066">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Which agent took the most time? -&gt; slowest" time="0.0001547">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Evaluate the quality of the last response. -&gt; evaluate" time="0.0003556">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Summarize today&apos;s executions -&gt; summary_today" time="0.0006233">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Why did the previous execution fail? -&gt; errors" time="0.000253">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; What is happening now? -&gt; status" time="0.0002283">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Which step is currently running? -&gt; status" time="0.0001125">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; How many tokens were used? -&gt; tokens" time="0.0001521">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; What sources were found? -&gt; sources" time="0.0000998">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Was the quality check successful? -&gt; quality" time="0.0000896">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Cancel that -&gt; cancel" time="0.000129">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Stop -&gt; stop_speaking" time="0.0000822">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Clear the conversation -&gt; clear" time="0.0000622">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; Run an evaluation -&gt; datasets" time="0.0000611">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice commands &gt; references and agent names are understood" time="0.001942">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="answers come only from the execution data &gt; steps, slowest agent, tokens, sources, quality, agent detail" time="0.0014115">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="answers come only from the execution data &gt; missing data is called unavailable, never zero; failures are explained" time="0.0004062">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="answers come only from the execution data &gt; today summary counts only today and reports unknown tokens honestly" time="0.0004857">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="answers come only from the execution data &gt; an evaluation is described as a model opinion, and only what the server returned" time="0.0004507">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="answers come only from the execution data &gt; speech strips markdown, code and citation markers" time="0.0002686">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="composer layout and history &gt; Voice sits directly beside Send; New conversation and History are in the header row" time="0.1335666">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="composer layout and history &gt; History is a searchable popover that reopens a conversation; New conversation starts a fresh one" time="0.343573">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="the + menu &gt; opens above the composer, closes on Escape and on an outside click, and offers images and stored documents" time="0.065366">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="the + menu &gt; Web search and Deep research run the real Search and Research agents through the same workflow" time="0.3942828">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="attachments &gt; unsupported and oversized files are rejected before anything is sent" time="0.0608521">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="attachments &gt; a code file is included in the message (so it passes the same privacy check) and can be removed first" time="0.1196566">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="attachments &gt; a document is uploaded with progress; its question is an agents execution naming it, with page references, and follow-ups keep it" time="0.3799244">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="attachments &gt; server processing is shown page by page, can be cancelled, and blocks sending until done" time="0.1293482">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="attachments &gt; dropped images are previewed and uploaded; their text can be viewed" time="0.0704728">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="attachments &gt; stored documents can be listed, attached without re-uploading, and deleted after confirming" time="0.125363">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="attachments &gt; a failed upload is shown on the file and blocks sending" time="0.0360381">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice in the composer &gt; lifecycle: permission and listening state, live text, recognized text lands in the composer for review, then is sent normally" time="0.098543">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice in the composer &gt; auto-send submits the recognized text straight away" time="0.0823285">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice in the composer &gt; typed questions are never spoken; muting, stopping and replaying work" time="0.200825">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice in the composer &gt; a spoken command about an execution is answered from real data; the same text typed goes to the agents" time="0.1277703">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice in the composer &gt; voice evaluation calls the backend and reports only what it returned" time="0.0395153">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice in the composer &gt; microphone errors are explained and retried; an unsupported browser says so and typing still works" time="0.0410044">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="voice in the composer &gt; selecting a workflow step leaves the composer in place and keeps listening" time="0.1341735">
+        </testcase>
+        <testcase classname="tests/voice.test.tsx" name="activity and agents &gt; one section holds history, replay, performance and agents as tabs" time="0.0115645">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/web.test.tsx" timestamp="2026-12-11T08:21:40.648Z" hostname="LAPTOP-8SRKIECU" tests="28" failures="0" errors="0" skipped="0" time="2.6817686">
+        <testcase classname="tests/web.test.tsx" name="workflow graph &gt; draws exactly the server nodes and edges, left to right, with parallel steps in one column" time="0.0030841">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="workflow graph &gt; does not add agents that were not planned" time="0.0010339">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="workflow graph &gt; renders each step with its status and reports selection" time="0.1822991">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="workflow graph &gt; a status update changes what is drawn" time="0.1026728">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="node detail panel &gt; shows model, tokens, input, output and sources" time="0.036867">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="node detail panel &gt; shows the real error, and no token numbers for web search" time="0.0117525">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="node detail panel &gt; unreported tokens read Unavailable, not zero" time="0.0095519">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution panel in chat &gt; shows the real graph, header facts and all seven tabs" time="0.1637111">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution panel in chat &gt; response, timeline, logs, sources, input/output and usage tabs show server data" time="0.2469823">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution panel in chat &gt; clicking each step replaces the step details and stays on the page" time="0.5706347">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution panel in chat &gt; a failed run still shows its errors in Logs" time="0.0607741">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution panel in chat &gt; a collapsed panel makes no request; an expired execution falls back to the saved summary" time="0.0217573">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution panel in chat &gt; two panels keep separate executions" time="0.0874828">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution panel in chat &gt; a step selects its details and logs in the panel; the conversation and composer stay" time="0.8650402">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution panel in chat &gt; regenerate asks the same question again" time="0.129511">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="chat &gt; sends the question to the agents workflow without pre-acknowledging privacy, then asks before resending" time="0.0474308">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="chat &gt; an unreachable backend is explained and can be retried" time="0.0260076">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="chat &gt; model output cannot inject HTML or load images, and links open safely" time="0.007957">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="usage page &gt; shows unavailable figures and quota honestly, and an empty chart state" time="0.0302957">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="usage page &gt; shows the server error with a retry" time="0.0242606">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="authentication &gt; API calls carry the token; the health check does not" time="0.0008817">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="authentication &gt; the socket sends the token as a subprotocol, never in the address" time="0.0003231">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="authentication &gt; a session that cannot renew is reported as expired and nothing is sent" time="0.0013824">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="authentication &gt; a signed-in user gets an account menu with sign out" time="0.0185567">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="authentication &gt; the navigation opens and closes on small screens" time="0.0262633">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution history &gt; merges live and recorded runs without duplicates, keeping unknowns unknown" time="0.0002425">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution history &gt; filters, searches and sorts with unknown values last" time="0.0003285">
+        </testcase>
+        <testcase classname="tests/web.test.tsx" name="execution history &gt; summaries use only known values" time="0.0008025">
+        </testcase>
+    </testsuite>
+</testsuites>

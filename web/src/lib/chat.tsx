@@ -47,8 +47,11 @@ export interface Conversation {
 }
 
 export interface SendStatus {
-  state: 'sending' | 'error' | 'confirm';
+  /** 'redact': the server refused the message until the flagged text is removed. */
+  state: 'sending' | 'error' | 'confirm' | 'redact';
   message?: string;
+  /** The redacted text, once the user asked for it. Nothing is sent until they choose to. */
+  preview?: string;
   executionId?: string;
 }
 
@@ -61,6 +64,10 @@ interface ChatValue {
   /** Re-sends the unanswered message; `acknowledged` confirms a privacy warning the user has just seen. */
   retry: (id: string, acknowledged?: boolean) => void;
   discard: (id: string) => void;
+  /** Asks the server to redact the unanswered message and shows the result. */
+  redact: (id: string) => void;
+  /** Replaces the unanswered message with the redacted text and sends that. */
+  sendRedacted: (id: string) => void;
   /** Drops the last reply and asks the same question again (a new execution). */
   regenerate: (id: string) => void;
   remove: (id: string) => void;
@@ -111,7 +118,9 @@ export function ChatProvider({ userId, children }: { userId: string; children: R
     (id: string, e: unknown, executionId?: string) => {
       const code = e instanceof ApiError ? e.code : '';
       const message = e instanceof Error ? e.message : 'Something went wrong.';
-      setStatus(id, { state: code === 'privacy_confirmation_required' ? 'confirm' : 'error', message, executionId });
+      const state = code === 'privacy_confirmation_required' ? 'confirm'
+        : code === 'privacy_redaction_required' || code === 'privacy_blocked' ? 'redact' : 'error';
+      setStatus(id, { state, message, executionId });
     },
     [setStatus],
   );
@@ -232,6 +241,37 @@ export function ChatProvider({ userId, children }: { userId: string; children: R
     [patch, run, update],
   );
 
+  const redact = useCallback(
+    async (id: string) => {
+      const last = latest.current.find((c) => c.id === id)?.messages.at(-1);
+      if (last?.role !== 'user') return;
+      try {
+        const out = await api.redact(last.content);
+        setStatus(id, out.scan.can_proceed && out.redacted_text !== last.content
+          ? { state: 'redact', message: 'Check the redacted message before sending it.', preview: out.redacted_text }
+          : { state: 'error', message: 'This message could not be redacted automatically. Write it again without the sensitive part.' });
+      } catch (e) {
+        setStatus(id, { state: 'redact', message: e instanceof Error ? e.message : 'The message could not be redacted.' });
+      }
+    },
+    [setStatus],
+  );
+
+  const sendRedacted = useCallback(
+    (id: string) => {
+      const preview = statuses[id]?.preview;
+      if (!preview) return;
+      patch(id, (c) => ({
+        ...c,
+        // The title was cut from the first message, so it can hold the same sensitive text.
+        title: c.messages.length === 1 ? (preview.length > 48 ? `${preview.slice(0, 48).trim()}…` : preview) : c.title,
+        messages: c.messages.map((m, i) => (i === c.messages.length - 1 ? { ...m, content: preview, executionId: undefined } : m)),
+      }));
+      void run(id, false);
+    },
+    [patch, run, statuses],
+  );
+
   const note = useCallback(
     (id: string | null, question: string, answer: string) => {
       const now = Date.now();
@@ -262,9 +302,11 @@ export function ChatProvider({ userId, children }: { userId: string; children: R
         patch(id, (c) => ({ ...c, messages: c.messages.at(-1)?.role === 'user' ? c.messages.slice(0, -1) : c.messages }));
         setStatus(id, undefined);
       },
+      redact: (id) => void redact(id),
+      sendRedacted,
       remove: (id) => update((all) => all.filter((c) => c.id !== id)),
     }),
-    [conversations, statuses, send, note, run, patch, setStatus, update],
+    [conversations, statuses, send, note, run, patch, setStatus, update, redact, sendRedacted],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

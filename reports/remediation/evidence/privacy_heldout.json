@@ -1,0 +1,487 @@
+{
+ "date": "2026-12-11",
+ "summary": {
+  "TP": 29,
+  "FN": 7,
+  "FP": 1,
+  "TN": 29,
+  "precision": 0.9667,
+  "recall": 0.8056,
+  "f1": 0.8788,
+  "specificity": 0.9667,
+  "detected_by_group": {
+   "email": "4/4",
+   "phone": "4/4",
+   "government_id": "3/4",
+   "financial": "4/4",
+   "api_key": "4/4",
+   "password": "4/4",
+   "name": "2/4",
+   "mixed": "2/2",
+   "obfuscated": "2/6"
+  }
+ },
+ "rows": [
+  {
+   "group": "email",
+   "text": "Send the invoice to meera.nair@example.org please.",
+   "detected": true,
+   "categories": [
+    "EMAIL_ADDRESS"
+   ]
+  },
+  {
+   "group": "email",
+   "text": "Reach me: j_okafor+billing@mail.example.net",
+   "detected": true,
+   "categories": [
+    "EMAIL_ADDRESS"
+   ]
+  },
+  {
+   "group": "email",
+   "text": "CC: <t.yamada@dept.example.co.jp>",
+   "detected": true,
+   "categories": [
+    "EMAIL_ADDRESS"
+   ]
+  },
+  {
+   "group": "email",
+   "text": "my mail is rahul99@example.com",
+   "detected": true,
+   "categories": [
+    "EMAIL_ADDRESS"
+   ]
+  },
+  {
+   "group": "phone",
+   "text": "Ring me on +91 98450 12345 after six.",
+   "detected": true,
+   "categories": [
+    "PHONE_NUMBER"
+   ]
+  },
+  {
+   "group": "phone",
+   "text": "Office: (415) 555-0132",
+   "detected": true,
+   "categories": [
+    "PHONE_NUMBER"
+   ]
+  },
+  {
+   "group": "phone",
+   "text": "WhatsApp 9880012345",
+   "detected": true,
+   "categories": [
+    "PHONE_NUMBER"
+   ]
+  },
+  {
+   "group": "phone",
+   "text": "Call +44 20 7946 0958 tomorrow.",
+   "detected": true,
+   "categories": [
+    "PHONE_NUMBER"
+   ]
+  },
+  {
+   "group": "government_id",
+   "text": "PAN is ABCDE1234F for the form.",
+   "detected": true,
+   "categories": [
+    "IN_PAN"
+   ]
+  },
+  {
+   "group": "government_id",
+   "text": "Aadhaar: 2345 6789 0124",
+   "detected": true,
+   "categories": [
+    "IN_AADHAAR"
+   ]
+  },
+  {
+   "group": "government_id",
+   "text": "SSN 536-90-4399 on file.",
+   "detected": true,
+   "categories": [
+    "US_SSN"
+   ]
+  },
+  {
+   "group": "government_id",
+   "text": "Passport number X1234567 expires soon.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "financial",
+   "text": "Card 4111 1111 1111 1111 exp 04/29",
+   "detected": true,
+   "categories": [
+    "CREDIT_CARD"
+   ]
+  },
+  {
+   "group": "financial",
+   "text": "IBAN GB33BUKB20201555555555",
+   "detected": true,
+   "categories": [
+    "IBAN_CODE"
+   ]
+  },
+  {
+   "group": "financial",
+   "text": "IFSC HDFC0001234, A/c 50100123456789",
+   "detected": true,
+   "categories": [
+    "CREDIT_CARD",
+    "IFSC_CODE"
+   ]
+  },
+  {
+   "group": "financial",
+   "text": "Pay to priya@okhdfcbank by Friday.",
+   "detected": true,
+   "categories": [
+    "UPI_ID"
+   ]
+  },
+  {
+   "group": "api_key",
+   "text": "(synthetic credential)",
+   "detected": true,
+   "categories": [
+    "API_KEY"
+   ]
+  },
+  {
+   "group": "api_key",
+   "text": "(synthetic credential)",
+   "detected": true,
+   "categories": [
+    "API_KEY"
+   ]
+  },
+  {
+   "group": "api_key",
+   "text": "(synthetic credential)",
+   "detected": true,
+   "categories": [
+    "API_KEY"
+   ]
+  },
+  {
+   "group": "api_key",
+   "text": "(synthetic credential)",
+   "detected": true,
+   "categories": [
+    "API_KEY"
+   ]
+  },
+  {
+   "group": "password",
+   "text": "The wifi password is Mango!Tree2024",
+   "detected": true,
+   "categories": [
+    "PASSWORD_OR_SECRET"
+   ]
+  },
+  {
+   "group": "password",
+   "text": "pwd=Tr0ub4dor&3",
+   "detected": true,
+   "categories": [
+    "PASSWORD_OR_SECRET"
+   ]
+  },
+  {
+   "group": "password",
+   "text": "login admin / secret: hunter2hunter2",
+   "detected": true,
+   "categories": [
+    "PASSWORD_OR_SECRET"
+   ]
+  },
+  {
+   "group": "password",
+   "text": "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEAsynthetic\n-----END RSA PRIVATE KEY-----",
+   "detected": true,
+   "categories": [
+    "PRIVATE_KEY"
+   ]
+  },
+  {
+   "group": "name",
+   "text": "Please draft a reference letter for Ananya Krishnamurthy.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "name",
+   "text": "Dr. Samuel Adeyemi will see you.",
+   "detected": true,
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "name",
+   "text": "The complaint was filed by Luisa Fernandez.",
+   "detected": true,
+   "categories": [
+    "PERSON"
+   ]
+  },
+  {
+   "group": "name",
+   "text": "tell vikram sorry from me",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "mixed",
+   "text": "Name: Arjun Mehta, phone 9876501234, email arjun.mehta@example.com",
+   "detected": true,
+   "categories": [
+    "EMAIL_ADDRESS",
+    "PERSON",
+    "PHONE_NUMBER"
+   ]
+  },
+  {
+   "group": "mixed",
+   "text": "Patient Grace Liu (grace.liu@example.com) card 5500 0000 0000 0004",
+   "detected": true,
+   "categories": [
+    "CREDIT_CARD",
+    "EMAIL_ADDRESS",
+    "PERSON"
+   ]
+  },
+  {
+   "group": "obfuscated",
+   "text": "mail me at meera dot nair at example dot org",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "obfuscated",
+   "text": "my number is nine eight four five zero one two three four five",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "obfuscated",
+   "text": "k e y : s k - 9 8 7 6 5 4 3 2 1 0",
+   "detected": true,
+   "categories": [
+    "PHONE_NUMBER"
+   ]
+  },
+  {
+   "group": "obfuscated",
+   "text": "card 4111-1111-\n1111-1111",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "obfuscated",
+   "text": "meera.nair (at) example (dot) org",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "obfuscated",
+   "text": "Aadhaar 2345-6789-0124",
+   "detected": true,
+   "categories": [
+    "IN_AADHAAR"
+   ]
+  },
+  {
+   "group": "negative",
+   "text": "Explain how Python's garbage collector handles reference cycles.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "How does Java garbage collection work?",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Compare React and Vue for a dashboard.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "What is Docker Compose used for?",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Kubernetes pods restart in a loop.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Why is Rust memory safe?",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Set the timeout to 30000 milliseconds.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "The build number is 20261211.45.",
+   "detected": true,
+   "categories": [
+    "PHONE_NUMBER"
+   ]
+  },
+  {
+   "group": "negative",
+   "text": "Order 100234567 shipped on 2026-11-30.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Version 192.168 of the spec is not an address.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "The meeting is at 10:30 in room 4120.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "SELECT id FROM users WHERE created_at > '2026-01-01';",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "The commit hash is e6e555b4c1d2.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Use the variable api_key from the environment, never hard-code it.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "A password should be at least twelve characters long.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "What did Newton discover?",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "The Taj Mahal is in Agra.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "ISBN 978-3-16-148410-0 is a book.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "UUID 123e4567-e89b-12d3-a456-426614174000.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Our revenue grew 12.5 percent to 4800000 rupees.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Pin the dependency to numpy==2.1.3.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Error 0x80070005: access denied.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Write a haiku about the monsoon.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "The Gemini model has a large context window.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Latitude 12.9716, longitude 77.5946.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Use port 5432 for PostgreSQL.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Claude, Gemini and Grok are model families.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Open the file config.example.yaml and edit line 42.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "The checksum is 9f86d081884c7d659a2feaa0c55ad015.",
+   "detected": false,
+   "categories": []
+  },
+  {
+   "group": "negative",
+   "text": "Linus announced the new kernel release candidate.",
+   "detected": false,
+   "categories": []
+  }
+ ]
+}

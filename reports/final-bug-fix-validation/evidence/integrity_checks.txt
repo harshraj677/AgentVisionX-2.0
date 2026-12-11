@@ -1,0 +1,18 @@
+Checks run 2026-12-11.
+
+User data (backend/data/history.db, usage.db)
+  sha1sum -c against checksums taken at 13:21 (start of this cycle): both DIFFER.
+  Cause: a dev server (uvicorn --reload, port 8000) and web dev server (port 3000) were started from VS Code by the user at 14:18.
+  Read-only record counts by timestamp:
+    13:21-14:18: history runs 0; usage calls 0, executions 0, agent_runs 0
+    after 14:18: history runs 4; usage calls 14, executions 4, agent_runs 10
+  PRAGMA quick_check: ok for both files.
+  history.db journal mode is now WAL (set by the new, uncommitted history store when the dev server opened the file).
+  Runs closed by the new startup recovery: 0. Runs still pending or running: 0.
+
+Earlier reports
+  sha1sum -c for reports/comprehensive-validation and reports/remediation: 225 of 225 files unchanged.
+
+Secret scan (reports/comprehensive-validation/harness/secret_scan.py, output folder set to this cycle's evidence folder)
+  Configured GEMINI_API_KEY, TAVILY_API_KEY and database password: 0 in tracked files, 0 in git history, 0 in this report folder.
+  Pattern hits in tracked files are in test files and the privacy test corpus (synthetic values).

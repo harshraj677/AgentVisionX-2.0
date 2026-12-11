@@ -1,0 +1,40 @@
+  ...
+# Subtest: generic object check rejects non-objects
+ok 97 - generic object check rejects non-objects
+  ---
+  duration_ms: 0.6
+  type: 'test'
+  ...
+# Subtest: a Backend URL typed without a scheme gets http:// (previously fetch threw and the app said "cannot reach")
+ok 98 - a Backend URL typed without a scheme gets http:// (previously fetch threw and the app said "cannot reach")
+  ---
+  duration_ms: 18.3661
+  type: 'test'
+  ...
+# Subtest: invalid Backend URLs are rejected with a reason
+ok 99 - invalid Backend URLs are rejected with a reason
+  ---
+  duration_ms: 1.3421
+  type: 'test'
+  ...
+# Subtest: network error messages explain the fix that applies to the URL in use
+ok 100 - network error messages explain the fix that applies to the URL in use
+  ---
+  duration_ms: 7.6469
+  type: 'test'
+  ...
+# Subtest: readiness replies are validated and every database state has an actionable message
+ok 101 - readiness replies are validated and every database state has an actionable message
+  ---
+  duration_ms: 9.9294
+  type: 'test'
+  ...
+1..101
+# tests 101
+# suites 0
+# pass 101
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4844.1551

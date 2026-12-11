@@ -85,7 +85,13 @@ class Orchestrator:
             found = await self.documents.context(owner, req.document_ids or [], query, request_id)
             stage.output = {"documents": found.documents, "selection": found.selection, "passages": len(found.passages),
                             "complete": found.complete,
-                            "ocr_passages": sum(m == "ocr" for m in found.methods.values())}
+                            "ocr_passages": sum(m == "ocr" for m in found.methods.values()),
+                            "isolated_sentences": sum(p.removed for p in found.passages)}
+            for p in found.passages:
+                if p.removed:
+                    where = f"page {p.chunk.page_number}" if p.chunk.page_number is not None else "a document"
+                    recorder.log("WARNING", f"Instruction-like text on {where} was set aside ({p.removed} sentence(s): "
+                                            f"{', '.join(sorted(set(p.reasons)))}); it was not given to any agent", DOCUMENTS, "info")
         return found
 
     @staticmethod

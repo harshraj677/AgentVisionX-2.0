@@ -1,0 +1,669 @@
+
+> agentvision-x-mobile@0.1.0 test
+> node --experimental-transform-types --import ./tests/helpers/register.mjs --test tests/*.test.mjs
+
+TAP version 13
+# (node:6232) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:6232) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:6232) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/services/agentView.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to D:\\AgentVisionX 2.0\\agentvision-x\\mobile\\package.json.
+# (node:6232) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# Subtest: replaying a successful multi-agent run rebuilds exactly the server's final snapshot
+ok 1 - replaying a successful multi-agent run rebuilds exactly the server's final snapshot
+  ---
+  duration_ms: 8.0237
+  type: 'test'
+  ...
+# Subtest: replaying a failed multi-agent run rebuilds exactly the server's final snapshot
+ok 2 - replaying a failed multi-agent run rebuilds exactly the server's final snapshot
+  ---
+  duration_ms: 1.3435
+  type: 'test'
+  ...
+# Subtest: the graph grows when the plan arrives, and again for a revision
+ok 3 - the graph grows when the plan arrives, and again for a revision
+  ---
+  duration_ms: 1.8615
+  type: 'test'
+  ...
+# Subtest: queued and running states are shown as they happen
+ok 4 - queued and running states are shown as they happen
+  ---
+  duration_ms: 3.1215
+  type: 'test'
+  ...
+# Subtest: parallel branches share a layer and dependencies are named
+ok 5 - parallel branches share a layer and dependencies are named
+  ---
+  duration_ms: 1.3325
+  type: 'test'
+  ...
+# Subtest: a linear chat graph still has one node per layer
+ok 6 - a linear chat graph still has one node per layer
+  ---
+  duration_ms: 1.252
+  type: 'test'
+  ...
+# Subtest: failed and skipped agents render as such and nothing claims success
+ok 7 - failed and skipped agents render as such and nothing claims success
+  ---
+  duration_ms: 2.021
+  type: 'test'
+  ...
+# Subtest: agent detail shows input, output, duration, tokens, sources, logs and errors from the server only
+ok 8 - agent detail shows input, output, duration, tokens, sources, logs and errors from the server only
+  ---
+  duration_ms: 0.6391
+  type: 'test'
+  ...
+# Subtest: the execution summary reports agents, response, quality, revisions and usage
+ok 9 - the execution summary reports agents, response, quality, revisions and usage
+  ---
+  duration_ms: 1.8298
+  type: 'test'
+  ...
+# Subtest: a cancelled execution is finished and its nodes say so
+ok 10 - a cancelled execution is finished and its nodes say so
+  ---
+  duration_ms: 1.2506
+  type: 'test'
+  ...
+# Subtest: cancelling posts to the cancel route and validates the snapshot
+ok 11 - cancelling posts to the cancel route and validates the snapshot
+  ---
+  duration_ms: 45.668
+  type: 'test'
+  ...
+# Subtest: after missed events and a dropped socket, a snapshot recovers the run
+ok 12 - after missed events and a dropped socket, a snapshot recovers the run
+  ---
+  duration_ms: 3.8337
+  type: 'test'
+  ...
+# Subtest: a dropped socket reconnects and the new snapshot wins
+ok 13 - a dropped socket reconnects and the new snapshot wins
+  ---
+  duration_ms: 1.8075
+  type: 'test'
+  ...
+# (node:19584) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:19584) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:19584) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/constants/documents.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to D:\\AgentVisionX 2.0\\agentvision-x\\mobile\\package.json.
+# (node:19584) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# Subtest: a valid reply is returned and the request goes to the configured backend URL
+ok 14 - a valid reply is returned and the request goes to the configured backend URL
+  ---
+  duration_ms: 4.3426
+  type: 'test'
+  ...
+# Subtest: a 200 that is not JSON (captive portal / wrong server) becomes invalid_response, not a crash
+ok 15 - a 200 that is not JSON (captive portal / wrong server) becomes invalid_response, not a crash
+  ---
+  duration_ms: 1.5554
+  type: 'test'
+  ...
+# Subtest: a 200 with the wrong shape becomes invalid_response for chat, health, readiness and the document list
+ok 16 - a 200 with the wrong shape becomes invalid_response for chat, health, readiness and the document list
+  ---
+  duration_ms: 2.9539
+  type: 'test'
+  ...
+# Subtest: backend error bodies are mapped to ApiError with code, status, request id and details
+ok 17 - backend error bodies are mapped to ApiError with code, status, request id and details
+  ---
+  duration_ms: 0.9515
+  type: 'test'
+  ...
+# Subtest: an error status with a non-JSON body still yields a usable error
+ok 18 - an error status with a non-JSON body still yields a usable error
+  ---
+  duration_ms: 0.7362
+  type: 'test'
+  ...
+# Subtest: an unreachable backend becomes network_error with advice that matches the URL in use
+ok 19 - an unreachable backend becomes network_error with advice that matches the URL in use
+  ---
+  duration_ms: 2.5108
+  type: 'test'
+  ...
+# Subtest: a request that gets no answer times out with an actionable message
+ok 20 - a request that gets no answer times out with an actionable message
+  ---
+  duration_ms: 2.9943
+  type: 'test'
+  ...
+# Subtest: stopping the wait is reported as cancelled, not as a timeout or a network error
+ok 21 - stopping the wait is reported as cancelled, not as a timeout or a network error
+  ---
+  duration_ms: 1.1144
+  type: 'test'
+  ...
+# Subtest: delete accepts an empty 204 reply
+ok 22 - delete accepts an empty 204 reply
+  ---
+  duration_ms: 0.8811
+  type: 'test'
+  ...
+# Subtest: every document call carries the same random 256-bit scope key; other calls do not
+ok 23 - every document call carries the same random 256-bit scope key; other calls do not
+  ---
+  duration_ms: 1.33
+  type: 'test'
+  ...
+# Subtest: upload sends multipart with the scope header and no JSON content type
+ok 24 - upload sends multipart with the scope header and no JSON content type
+  ---
+  duration_ms: 34.5976
+  type: 'test'
+  ...
+# Subtest: upload that fails before any reply while the backend still answers health is upload_failed, not "cannot reach the backend"
+ok 25 - upload that fails before any reply while the backend still answers health is upload_failed, not "cannot reach the backend"
+  ---
+  duration_ms: 1.9994
+  type: 'test'
+  ...
+# Subtest: upload that fails while the backend is really unreachable stays network_error with the URL advice
+ok 26 - upload that fails while the backend is really unreachable stays network_error with the URL advice
+  ---
+  duration_ms: 0.9485
+  type: 'test'
+  ...
+# Subtest: stopping an upload is "cancelled" and sends no health probe; a server rejection keeps its own code
+ok 27 - stopping an upload is "cancelled" and sends no health probe; a server rejection keeps its own code
+  ---
+  duration_ms: 1.1039
+  type: 'test'
+  ...
+# Subtest: an empty or missing file is rejected locally without any request
+ok 28 - an empty or missing file is rejected locally without any request
+  ---
+  duration_ms: 0.554
+  type: 'test'
+  ...
+# Subtest: the multipart file part is a { uri, name, type } descriptor; a missing mime type falls back to octet-stream
+ok 29 - the multipart file part is a { uri, name, type } descriptor; a missing mime type falls back to octet-stream
+  ---
+  duration_ms: 0.6345
+  type: 'test'
+  ...
+# Subtest: development diagnostics never contain the file name, path, scope key or reply content
+ok 30 - development diagnostics never contain the file name, path, scope key or reply content
+  ---
+  duration_ms: 1.064
+  type: 'test'
+  ...
+# Subtest: URLs and file paths inside a thrown message are removed from the diagnostic cause
+ok 31 - URLs and file paths inside a thrown message are removed from the diagnostic cause
+  ---
+  duration_ms: 0.6321
+  type: 'test'
+  ...
+# Subtest: a saved Backend URL is loaded normalised at start-up, and unusable saved values are ignored
+ok 32 - a saved Backend URL is loaded normalised at start-up, and unusable saved values are ignored
+  ---
+  duration_ms: 0.8776
+  type: 'test'
+  ...
+# Subtest: storage failures never break the app: the URL still applies for this session
+ok 33 - storage failures never break the app: the URL still applies for this session
+  ---
+  duration_ms: 0.3996
+  type: 'test'
+  ...
+# Subtest: known backend codes map to readable messages; unknown codes keep the server message; nothing leaks internals
+ok 34 - known backend codes map to readable messages; unknown codes keep the server message; nothing leaks internals
+  ---
+  duration_ms: 0.505
+  type: 'test'
+  ...
+# Subtest: a wait stopped before the request starts never hits the network (it used to hang until the timeout)
+ok 35 - a wait stopped before the request starts never hits the network (it used to hang until the timeout)
+  ---
+  duration_ms: 0.6036
+  type: 'test'
+  ...
+# (node:20612) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:20612) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:20612) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/services/auth.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to D:\\AgentVisionX 2.0\\agentvision-x\\mobile\\package.json.
+# Subtest: a stored session is restored; none means signed out
+ok 36 - a stored session is restored; none means signed out
+  ---
+  duration_ms: 1.9294
+  type: 'test'
+  ...
+# Subtest: restoring without a connection keeps the stored credentials
+ok 37 - restoring without a connection keeps the stored credentials
+  ---
+  duration_ms: 1.1486
+  type: 'test'
+  ...
+# Subtest: login, cancelled login and logout
+ok 38 - login, cancelled login and logout
+  ---
+  duration_ms: 1.024
+  type: 'test'
+  ...
+# Subtest: logout ends the local session even when the provider fails
+ok 39 - logout ends the local session even when the provider fails
+  ---
+  duration_ms: 0.4264
+  type: 'test'
+  ...
+# Subtest: protected requests carry the token; health checks do not
+ok 40 - protected requests carry the token; health checks do not
+  ---
+  duration_ms: 1.9533
+  type: 'test'
+  ...
+# Subtest: the token is never sent to a different server
+ok 41 - the token is never sent to a different server
+  ---
+  duration_ms: 1.1991
+  type: 'test'
+  ...
+# Subtest: an expired token is renewed and the request repeated once
+ok 42 - an expired token is renewed and the request repeated once
+  ---
+  duration_ms: 0.6703
+  type: 'test'
+  ...
+# Subtest: a refused renewed token ends the session
+ok 43 - a refused renewed token ends the session
+  ---
+  duration_ms: 0.9411
+  type: 'test'
+  ...
+# Subtest: a dead refresh token signs out without sending anything; a network problem does not
+ok 44 - a dead refresh token signs out without sending anything; a network problem does not
+  ---
+  duration_ms: 0.7405
+  type: 'test'
+  ...
+# Subtest: the socket gets the token before connecting and forwards events
+ok 45 - the socket gets the token before connecting and forwards events
+  ---
+  duration_ms: 6.6662
+  type: 'test'
+  ...
+# Subtest: a socket closed early never connects; a failed token reports a close
+ok 46 - a socket closed early never connects; a failed token reports a close
+  ---
+  duration_ms: 2.1948
+  type: 'test'
+  ...
+# Subtest: each account has its own local history
+ok 47 - each account has its own local history
+  ---
+  duration_ms: 1.0801
+  type: 'test'
+  ...
+# (node:16512) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:16512) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: retry is offered only when the backend would accept it (failed AND privacy review complete)
+ok 48 - retry is offered only when the backend would accept it (failed AND privacy review complete)
+  ---
+  duration_ms: 2.4265
+  type: 'test'
+  ...
+# Subtest: an interrupted document with no privacy decision tells the user to delete and upload again
+ok 49 - an interrupted document with no privacy decision tells the user to delete and upload again
+  ---
+  duration_ms: 1.1688
+  type: 'test'
+  ...
+# Subtest: a failed document with a recorded decision offers retry and says the decision is kept
+ok 50 - a failed document with a recorded decision offers retry and says the decision is kept
+  ---
+  duration_ms: 1.1361
+  type: 'test'
+  ...
+# Subtest: every status has a label, tone, explanation and exactly one next action
+ok 51 - every status has a label, tone, explanation and exactly one next action
+  ---
+  duration_ms: 1.2334
+  type: 'test'
+  ...
+# Subtest: asking uses only documents that exist and are ready, and reports the rest
+ok 52 - asking uses only documents that exist and are ready, and reports the rest
+  ---
+  duration_ms: 2.5036
+  type: 'test'
+  ...
+# Subtest: only transient network failures are offered a retry for a question
+ok 53 - only transient network failures are offered a retry for a question
+  ---
+  duration_ms: 0.3527
+  type: 'test'
+  ...
+# Subtest: a slow older response is ignored once something newer happened (a deleted document must not reappear)
+ok 54 - a slow older response is ignored once something newer happened (a deleted document must not reappear)
+  ---
+  duration_ms: 0.4907
+  type: 'test'
+  ...
+# Subtest: connection failures get a specific headline and an actionable timeout message
+ok 55 - connection failures get a specific headline and an actionable timeout message
+  ---
+  duration_ms: 0.3939
+  type: 'test'
+  ...
+# Subtest: never selects more documents than the backend accepts per question (it rejects more than 20 with a validation error)
+ok 56 - never selects more documents than the backend accepts per question (it rejects more than 20 with a validation error)
+  ---
+  duration_ms: 1.0629
+  type: 'test'
+  ...
+# (node:16512) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/services/documentStatus.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to D:\\AgentVisionX 2.0\\agentvision-x\\mobile\\package.json.
+# (node:17084) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:17084) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:17084) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/services/api.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to D:\\AgentVisionX 2.0\\agentvision-x\\mobile\\package.json.
+# (node:17084) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# Subtest: the initial graph from the server has five nodes, all pending, joined in order
+ok 57 - the initial graph from the server has five nodes, all pending, joined in order
+  ---
+  duration_ms: 4.8312
+  type: 'test'
+  ...
+# Subtest: each node status has its own appearance; only running has a spinner instead of an icon
+ok 58 - each node status has its own appearance; only running has a spinner instead of an icon
+  ---
+  duration_ms: 0.7165
+  type: 'test'
+  ...
+# Subtest: applying the recorded events of a successful run rebuilds exactly the server's final snapshot
+ok 59 - applying the recorded events of a successful run rebuilds exactly the server's final snapshot
+  ---
+  duration_ms: 3.6387
+  type: 'test'
+  ...
+# Subtest: applying the recorded events of a failed run rebuilds exactly the server's final snapshot
+ok 60 - applying the recorded events of a failed run rebuilds exactly the server's final snapshot
+  ---
+  duration_ms: 0.9207
+  type: 'test'
+  ...
+# Subtest: a live replay shows the running node, then completion, only when the matching event arrives
+ok 61 - a live replay shows the running node, then completion, only when the matching event arrives
+  ---
+  duration_ms: 1.532
+  type: 'test'
+  ...
+# Subtest: a failed run keeps completed nodes, marks the failed and skipped ones and never reports success
+ok 62 - a failed run keeps completed nodes, marks the failed and skipped ones and never reports success
+  ---
+  duration_ms: 0.9778
+  type: 'test'
+  ...
+# Subtest: duplicate, old and foreign events are ignored; a missing event is reported as a gap
+ok 63 - duplicate, old and foreign events are ignored; a missing event is reported as a gap
+  ---
+  duration_ms: 0.5595
+  type: 'test'
+  ...
+# Subtest: an older snapshot never rolls the graph back
+ok 64 - an older snapshot never rolls the graph back
+  ---
+  duration_ms: 0.3194
+  type: 'test'
+  ...
+# Subtest: malformed socket messages are rejected instead of crashing or changing state
+ok 65 - malformed socket messages are rejected instead of crashing or changing state
+  ---
+  duration_ms: 1.234
+  type: 'test'
+  ...
+# Subtest: the inspector formatting never invents values and hides credential-named fields
+ok 66 - the inspector formatting never invents values and hides credential-named fields
+  ---
+  duration_ms: 0.9232
+  type: 'test'
+  ...
+# Subtest: live socket events update the graph and finishing closes the socket and stops all timers
+ok 67 - live socket events update the graph and finishing closes the socket and stops all timers
+  ---
+  duration_ms: 22.1104
+  type: 'test'
+  ...
+# Subtest: time alone never changes the graph
+ok 68 - time alone never changes the graph
+  ---
+  duration_ms: 12.2817
+  type: 'test'
+  ...
+# Subtest: without a working WebSocket the snapshot API alone completes the graph
+ok 69 - without a working WebSocket the snapshot API alone completes the graph
+  ---
+  duration_ms: 2.9816
+  type: 'test'
+  ...
+# Subtest: a socket that can never be opened does not delay the polling fallback
+ok 70 - a socket that can never be opened does not delay the polling fallback
+  ---
+  duration_ms: 7.1717
+  type: 'test'
+  ...
+# Subtest: after a disconnect it reconnects with backoff and the new snapshot restores missed state
+ok 71 - after a disconnect it reconnects with backoff and the new snapshot restores missed state
+  ---
+  duration_ms: 5.5038
+  type: 'test'
+  ...
+# Subtest: a gap in the event stream triggers a snapshot fetch
+ok 72 - a gap in the event stream triggers a snapshot fetch
+  ---
+  duration_ms: 2.4861
+  type: 'test'
+  ...
+# Subtest: garbage and duplicate frames are harmless
+ok 73 - garbage and duplicate frames are harmless
+  ---
+  duration_ms: 2.9808
+  type: 'test'
+  ...
+# Subtest: a late or reopened screen recovers the graph from the snapshot with no initial state
+ok 74 - a late or reopened screen recovers the graph from the snapshot with no initial state
+  ---
+  duration_ms: 2.5918
+  type: 'test'
+  ...
+# Subtest: a silent half-open socket is replaced
+ok 75 - a silent half-open socket is replaced
+  ---
+  duration_ms: 3.7911
+  type: 'test'
+  ...
+# Subtest: losing the backend shows offline while keeping the last graph, then recovers
+ok 76 - losing the backend shows offline while keeping the last graph, then recovers
+  ---
+  duration_ms: 4.0361
+  type: 'test'
+  ...
+# Subtest: an expired or unknown execution stops with execution_not_found
+ok 77 - an expired or unknown execution stops with execution_not_found
+  ---
+  duration_ms: 1.9955
+  type: 'test'
+  ...
+# Subtest: it stops waiting at the deadline without marking anything completed or failed
+ok 78 - it stops waiting at the deadline without marking anything completed or failed
+  ---
+  duration_ms: 22.7575
+  type: 'test'
+  ...
+# Subtest: runExecution posts once and returns the normal chat response
+ok 79 - runExecution posts once and returns the normal chat response
+  ---
+  duration_ms: 1512.5715
+  type: 'test'
+  ...
+# Subtest: a failed execution becomes the same ApiError the direct endpoint would give
+ok 80 - a failed execution becomes the same ApiError the direct endpoint would give
+  ---
+  duration_ms: 1505.5927
+  type: 'test'
+  ...
+# Subtest: a start failure or a wrong-shaped reply is an error, never a fake graph
+ok 81 - a start failure or a wrong-shaped reply is an error, never a fake graph
+  ---
+  duration_ms: 2.7717
+  type: 'test'
+  ...
+# Subtest: the socket URL follows the configured backend URL, including https
+ok 82 - the socket URL follows the configured backend URL, including https
+  ---
+  duration_ms: 0.8299
+  type: 'test'
+  ...
+# (node:6276) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:6276) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:6276) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/services/api.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to D:\\AgentVisionX 2.0\\agentvision-x\\mobile\\package.json.
+# Subtest: a finished run shows category, agents, per-agent status, time, tokens, quality and sources
+ok 83 - a finished run shows category, agents, per-agent status, time, tokens, quality and sources
+  ---
+  duration_ms: 4.0974
+  type: 'test'
+  ...
+# Subtest: a run with a failed search shows the failure and skipped steps, without inventing tokens
+ok 84 - a run with a failed search shows the failure and skipped steps, without inventing tokens
+  ---
+  duration_ms: 0.6142
+  type: 'test'
+  ...
+# Subtest: before the plan arrives and while agents run, the card says so
+ok 85 - before the plan arrives and while agents run, the card says so
+  ---
+  duration_ms: 0.6631
+  type: 'test'
+  ...
+# Subtest: the saved run record survives storage as plain JSON
+ok 86 - the saved run record survives storage as plain JSON
+  ---
+  duration_ms: 0.9255
+  type: 'test'
+  ...
+# Subtest: chat sends the latest question with earlier turns, within server limits
+ok 87 - chat sends the latest question with earlier turns, within server limits
+  ---
+  duration_ms: 1.1829
+  type: 'test'
+  ...
+# Subtest: missing usage is shown as unavailable, never zero
+ok 88 - missing usage is shown as unavailable, never zero
+  ---
+  duration_ms: 0.6799
+  type: 'test'
+  ...
+# Subtest: a quota bar exists only when the provider reported a limit
+ok 89 - a quota bar exists only when the provider reported a limit
+  ---
+  duration_ms: 0.5484
+  type: 'test'
+  ...
+# Subtest: agent cards combine usage with management information
+ok 90 - agent cards combine usage with management information
+  ---
+  duration_ms: 0.9606
+  type: 'test'
+  ...
+# Subtest: chart bars are scaled to the largest period and mark partial totals
+ok 91 - chart bars are scaled to the largest period and mark partial totals
+  ---
+  duration_ms: 0.6742
+  type: 'test'
+  ...
+# Subtest: usage calls reach the usage API and reject a reply that is not usage data
+ok 92 - usage calls reach the usage API and reject a reply that is not usage data
+  ---
+  duration_ms: 2.3395
+  type: 'test'
+  ...
+# (node:23904) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:23904) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a well-formed chat reply passes
+ok 93 - a well-formed chat reply passes
+  ---
+  duration_ms: 2.8189
+  type: 'test'
+  ...
+# Subtest: chat replies that are null, HTML text, arrays or wrongly shaped are rejected
+ok 94 - chat replies that are null, HTML text, arrays or wrongly shaped are rejected
+  ---
+  duration_ms: 0.9368
+  type: 'test'
+  ...
+# Subtest: health requires status ok and either providers or a version (production replies)
+ok 95 - health requires status ok and either providers or a version (production replies)
+  ---
+  duration_ms: 0.5831
+  type: 'test'
+  ...
+# Subtest: document list requires an array of objects
+ok 96 - document list requires an array of objects
+  ---
+  duration_ms: 0.5295
+  type: 'test'
+  ...
+# Subtest: generic object check rejects non-objects
+ok 97 - generic object check rejects non-objects
+  ---
+  duration_ms: 0.2815
+  type: 'test'
+  ...
+# Subtest: a Backend URL typed without a scheme gets http:// (previously fetch threw and the app said "cannot reach")
+ok 98 - a Backend URL typed without a scheme gets http:// (previously fetch threw and the app said "cannot reach")
+  ---
+  duration_ms: 2.5245
+  type: 'test'
+  ...
+# Subtest: invalid Backend URLs are rejected with a reason
+ok 99 - invalid Backend URLs are rejected with a reason
+  ---
+  duration_ms: 3.4864
+  type: 'test'
+  ...
+# Subtest: network error messages explain the fix that applies to the URL in use
+ok 100 - network error messages explain the fix that applies to the URL in use
+  ---
+  duration_ms: 0.6898
+  type: 'test'
+  ...
+# Subtest: readiness replies are validated and every database state has an actionable message
+ok 101 - readiness replies are validated and every database state has an actionable message
+  ---
+  duration_ms: 0.7983
+  type: 'test'
+  ...
+1..101
+# tests 101
+# suites 0
+# pass 101
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3860.418

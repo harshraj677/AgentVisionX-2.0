@@ -1,0 +1,26 @@
+WEB-01 FAIL did not meet the expectation   ~~^^^^^^
+  File "D:\AgentVisionX 2.0\agentvision-x\reports\comprehensive-validation\harness\browser_tests.py", line 66, in all_routes
+    assert not found, found
+           ^^^^^^^^^
+AssertionError: {'/': ['console: Failed to load resource: the server responded with a status of 404 (Not Found)']}
+
+WEB-02 PASS exec_282577ed8d92402a908e252aba8fc249 completed, 75 tokens shown 
+WEB-03 PASS exec_8efb87e569d44af5bbde6c6a968bedb5 completed after reload 
+WEB-04 PASS completed with all 3 WebSocket attempts closed immediately 
+WEB-05 PASS exec_e84ac9c6d72542dba61bff78b0bc2dbd cancelled 
+WEB-06 PASS exec_3fa201d1f45941d3b81e88176b0dc359.json: identical to GET snapshot 
+WEB-07 PASS at /replay/exec_5f9654db8f8f45f7a7ad6eaa4c6ce34e; execution count unchanged 
+WEB-08 PASS refused with an explanation; redact buttons offered on the chat screen: 0 
+WEB-09 PASS blocked message shown, no answer 
+WEB-16 PASS warning shown, completed only after Send anyway 
+WEB-17 FAIL did not meet the expectation ive-validation\harness\browser_tests.py", line 200, in privacy_false_positives
+    assert not warned, f"warned on {len(warned)} of {len(questions)}: {warned}"
+           ^^^^^^^^^^
+AssertionError: warned on 3 of 3: ['Compare Linux and BSD.', 'Compare CSV and JSON.', 'Compare Git merge and rebase.']
+
+WEB-10 PASS 2 versions, 1 run with 75 tokens 
+WEB-11 PASS confirmation shown; case completed 
+WEB-12 PASS uploaded and answered 
+WEB-13 PASS 705 tokens shown; estimate none before the price, 0.00094 after 
+WEB-14 PASS 39 combinations fit 
+WEB-15 PASS offline state shown 

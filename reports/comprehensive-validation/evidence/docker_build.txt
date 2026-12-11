@@ -1,0 +1,341 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.68kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 131B done
+#3 DONE 0.0s
+
+#4 [1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.44MB 0.2s done
+#5 DONE 0.2s
+
+#6 [2/7] WORKDIR /srv
+#6 CACHED
+
+#7 [3/7] RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [4/7] COPY requirements.txt .
+#8 DONE 0.1s
+
+#9 [5/7] RUN grep -v '^pytest' requirements.txt > requirements.runtime.txt && pip install -r requirements.runtime.txt
+#9 3.023 Collecting en_core_web_sm@ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl (from -r requirements.runtime.txt (line 7))
+#9 3.667   Downloading https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl (12.8 MB)
+#9 20.24      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 787.4 kB/s eta 0:00:00
+#9 20.86 Collecting fastapi==0.143.0 (from -r requirements.runtime.txt (line 1))
+#9 21.27   Downloading fastapi-0.143.0-py3-none-any.whl.metadata (26 kB)
+#9 21.42 Collecting uvicorn==0.54.0 (from uvicorn[standard]==0.54.0->-r requirements.runtime.txt (line 2))
+#9 21.49   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#9 21.58 Collecting pydantic-settings==2.15.0 (from -r requirements.runtime.txt (line 3))
+#9 21.63   Downloading pydantic_settings-2.15.0-py3-none-any.whl.metadata (3.9 kB)
+#9 21.74 Collecting google-genai==2.29.0 (from -r requirements.runtime.txt (line 4))
+#9 21.83   Downloading google_genai-2.29.0-py3-none-any.whl.metadata (57 kB)
+#9 21.97 Collecting presidio-analyzer==2.2.364 (from -r requirements.runtime.txt (line 5))
+#9 22.02   Downloading presidio_analyzer-2.2.364-py3-none-any.whl.metadata (6.7 kB)
+#9 22.44 Collecting spacy==3.8.16 (from -r requirements.runtime.txt (line 6))
+#9 22.49   Downloading spacy-3.8.16-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (28 kB)
+#9 22.64 Collecting tiktoken==0.14.0 (from -r requirements.runtime.txt (line 8))
+#9 22.70   Downloading tiktoken-0.14.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (6.7 kB)
+#9 22.81 Collecting httpx==0.28.1 (from -r requirements.runtime.txt (line 9))
+#9 22.86   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#9 22.94 Collecting psycopg==3.3.6 (from psycopg[binary]==3.3.6->-r requirements.runtime.txt (line 10))
+#9 22.99   Downloading psycopg-3.3.6-py3-none-any.whl.metadata (4.4 kB)
+#9 23.06 Collecting psycopg-pool==3.3.3 (from -r requirements.runtime.txt (line 11))
+#9 23.11   Downloading psycopg_pool-3.3.3-py3-none-any.whl.metadata (2.8 kB)
+#9 23.19 Collecting pypdf==6.20.1 (from -r requirements.runtime.txt (line 12))
+#9 23.24   Downloading pypdf-6.20.1-py3-none-any.whl.metadata (7.6 kB)
+#9 23.31 Collecting python-multipart==0.0.32 (from -r requirements.runtime.txt (line 13))
+#9 23.37   Downloading python_multipart-0.0.32-py3-none-any.whl.metadata (2.1 kB)
+#9 23.48 Collecting PyJWT==2.15.1 (from -r requirements.runtime.txt (line 14))
+#9 23.56   Downloading pyjwt-2.15.1-py3-none-any.whl.metadata (3.5 kB)
+#9 24.00 Collecting cryptography==50.0.2 (from -r requirements.runtime.txt (line 15))
+#9 24.06   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+#9 24.29 Collecting pypdfium2==5.15.2 (from -r requirements.runtime.txt (line 16))
+#9 24.34   Downloading pypdfium2-5.15.2-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (64 kB)
+#9 24.82 Collecting Pillow==13.0.0 (from -r requirements.runtime.txt (line 17))
+#9 24.88   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+#9 25.62 Collecting numpy==2.4.6 (from -r requirements.runtime.txt (line 18))
+#9 25.67   Downloading numpy-2.4.6-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+#9 25.91 Collecting openai==3.66.0 (from -r requirements.runtime.txt (line 19))
+#9 25.96   Downloading openai-3.66.0-py3-none-any.whl.metadata (44 kB)
+#9 26.11 Collecting anthropic==2.19.0 (from -r requirements.runtime.txt (line 20))
+#9 26.25   Downloading anthropic-2.19.0-py3-none-any.whl.metadata (3.6 kB)
+#9 26.37 Collecting starlette>=0.46.0 (from fastapi==0.143.0->-r requirements.runtime.txt (line 1))
+#9 26.42   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#9 26.89 Collecting pydantic>=2.9.0 (from fastapi==0.143.0->-r requirements.runtime.txt (line 1))
+#9 26.97   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#9 27.24 Collecting typing-extensions>=4.8.0 (from fastapi==0.143.0->-r requirements.runtime.txt (line 1))
+#9 27.31   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#9 27.42 Collecting typing-inspection>=0.4.2 (from fastapi==0.143.0->-r requirements.runtime.txt (line 1))
+#9 27.47   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#9 27.53 Collecting annotated-doc>=0.0.2 (from fastapi==0.143.0->-r requirements.runtime.txt (line 1))
+#9 27.59   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#9 27.70 Collecting opentelemetry-api>=1.44.0 (from fastapi==0.143.0->-r requirements.runtime.txt (line 1))
+#9 27.77   Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+#9 27.87 Collecting click>=7.0 (from uvicorn==0.54.0->uvicorn[standard]==0.54.0->-r requirements.runtime.txt (line 2))
+#9 28.00   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#9 28.09 Collecting h11>=0.8 (from uvicorn==0.54.0->uvicorn[standard]==0.54.0->-r requirements.runtime.txt (line 2))
+#9 28.17   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#9 28.46 Collecting python-dotenv>=0.21.0 (from pydantic-settings==2.15.0->-r requirements.runtime.txt (line 3))
+#9 28.53   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#9 28.64 Collecting anyio<5.0.0,>=4.8.0 (from google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 28.69   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#9 28.83 Collecting google-auth<3.0.0,>=2.56.0 (from google-auth[requests]<3.0.0,>=2.56.0->google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 28.88   Downloading google_auth-2.63.5-py3-none-any.whl.metadata (6.0 kB)
+#9 29.05 Collecting requests<3.0.0,>=2.28.1 (from google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 29.10   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#9 29.31 Collecting tenacity<9.2.0,>=8.2.3 (from google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 29.43   Downloading tenacity-9.1.4-py3-none-any.whl.metadata (1.2 kB)
+#9 30.01 Collecting websockets<17.0,>=13.0.0 (from google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 30.10   Downloading websockets-16.1.1-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.8 kB)
+#9 30.19 Collecting distro<2,>=1.7.0 (from google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 30.25   Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+#9 30.33 Collecting sniffio (from google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 30.44   Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+#9 30.62 Collecting phonenumbers<10.0.0,>=9.0.28 (from presidio-analyzer==2.2.364->-r requirements.runtime.txt (line 5))
+#9 30.68   Downloading phonenumbers-9.0.45-py2.py3-none-any.whl.metadata (11 kB)
+#9 30.83 Collecting pyyaml<7.0.0,>=6.0.3 (from presidio-analyzer==2.2.364->-r requirements.runtime.txt (line 5))
+#9 30.88   Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#9 32.55 Collecting regex>=2023.0.0 (from presidio-analyzer==2.2.364->-r requirements.runtime.txt (line 5))
+#9 32.61   Downloading regex-2026.12.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (42 kB)
+#9 32.76 Collecting tldextract<6.0.0,>=5.3.1 (from presidio-analyzer==2.2.364->-r requirements.runtime.txt (line 5))
+#9 32.81   Downloading tldextract-5.4.0-py3-none-any.whl.metadata (9.2 kB)
+#9 32.88 Collecting spacy-legacy<3.1.0,>=3.0.11 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 32.93   Downloading spacy_legacy-3.0.12-py2.py3-none-any.whl.metadata (2.8 kB)
+#9 32.99 Collecting spacy-loggers<2.0.0,>=1.0.0 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 33.06   Downloading spacy_loggers-1.0.5-py3-none-any.whl.metadata (23 kB)
+#9 33.19 Collecting murmurhash<1.1.0,>=0.28.0 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 33.24   Downloading murmurhash-1.0.16-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl.metadata (2.3 kB)
+#9 33.39 Collecting cymem<2.1.0,>=2.0.2 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 33.45   Downloading cymem-2.0.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (9.7 kB)
+#9 33.69 Collecting preshed<3.1.0,>=3.0.2 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 33.74   Downloading preshed-3.0.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (16 kB)
+#9 34.17 Collecting thinc<8.4.0,>=8.3.12 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 34.25   Downloading thinc-8.3.14-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (14 kB)
+#9 34.38 Collecting wasabi<1.2.0,>=0.9.1 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 34.45   Downloading wasabi-1.1.3-py3-none-any.whl.metadata (28 kB)
+#9 34.63 Collecting srsly<3.0.0,>=2.5.3 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 34.68   Downloading srsly-2.5.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (20 kB)
+#9 34.78 Collecting catalogue<2.1.0,>=2.0.6 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 34.83   Downloading catalogue-2.0.10-py3-none-any.whl.metadata (14 kB)
+#9 34.92 Collecting weasel<2.0.0,>=1.0.0 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 34.98   Downloading weasel-1.1.0-py3-none-any.whl.metadata (4.6 kB)
+#9 35.05 Collecting confection<2.0.0,>=1.3.2 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 35.10   Downloading confection-1.3.4-py3-none-any.whl.metadata (19 kB)
+#9 35.21 Collecting typer<1.0.0,>=0.3.0 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 35.25   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+#9 35.38 Collecting tqdm<5.0.0,>=4.38.0 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 35.43   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+#9 35.56 Collecting jinja2 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 35.61   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#9 35.87 Collecting setuptools (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 35.92   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+#9 36.05 Collecting packaging>=20.0 (from spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 36.11   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#9 36.20 Collecting certifi (from httpx==0.28.1->-r requirements.runtime.txt (line 9))
+#9 36.26   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#9 36.33 Collecting httpcore==1.* (from httpx==0.28.1->-r requirements.runtime.txt (line 9))
+#9 36.38   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#9 36.47 Collecting idna (from httpx==0.28.1->-r requirements.runtime.txt (line 9))
+#9 36.53   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#9 36.82 Collecting cffi>=2.0.0 (from cryptography==50.0.2->-r requirements.runtime.txt (line 15))
+#9 36.88   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+#9 36.96 Collecting httpx2<3,>=2.12.0 (from openai==3.66.0->-r requirements.runtime.txt (line 19))
+#9 37.00   Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+#9 37.39 Collecting jiter<1,>=0.16.0 (from openai==3.66.0->-r requirements.runtime.txt (line 19))
+#9 37.47   Downloading jiter-0.19.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+#9 37.59 Collecting docstring-parser<1,>=0.15 (from anthropic==2.19.0->-r requirements.runtime.txt (line 20))
+#9 37.65   Downloading docstring_parser-0.18.0-py3-none-any.whl.metadata (3.5 kB)
+#9 38.53 Collecting psycopg-binary==3.3.6 (from psycopg[binary]==3.3.6->-r requirements.runtime.txt (line 10))
+#9 38.62   Downloading psycopg_binary-3.3.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#9 38.89 Collecting httptools>=0.8.0 (from uvicorn[standard]==0.54.0->-r requirements.runtime.txt (line 2))
+#9 38.97   Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+#9 39.64 Collecting uvloop>=0.15.1 (from uvicorn[standard]==0.54.0->-r requirements.runtime.txt (line 2))
+#9 39.69   Downloading uvloop-0.24.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (4.9 kB)
+#9 40.49 Collecting watchfiles>=0.20 (from uvicorn[standard]==0.54.0->-r requirements.runtime.txt (line 2))
+#9 40.55   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+#9 40.67 Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2->-r requirements.runtime.txt (line 15))
+#9 40.72   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+#9 40.97 Collecting pyasn1-modules>=0.2.1 (from google-auth<3.0.0,>=2.56.0->google-auth[requests]<3.0.0,>=2.56.0->google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 41.01   Downloading pyasn1_modules-0.4.2-py3-none-any.whl.metadata (3.5 kB)
+#9 41.22 Collecting httpcore2==2.18.1 (from httpx2<3,>=2.12.0->openai==3.66.0->-r requirements.runtime.txt (line 19))
+#9 41.27   Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+#9 41.48 Collecting truststore>=0.10 (from httpx2<3,>=2.12.0->openai==3.66.0->-r requirements.runtime.txt (line 19))
+#9 41.54   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+#9 41.75 Collecting annotated-types>=0.6.0 (from pydantic>=2.9.0->fastapi==0.143.0->-r requirements.runtime.txt (line 1))
+#9 41.88   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#9 46.69 Collecting pydantic-core==2.50.5 (from pydantic>=2.9.0->fastapi==0.143.0->-r requirements.runtime.txt (line 1))
+#9 46.74   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#9 47.38 Collecting charset_normalizer<4,>=2 (from requests<3.0.0,>=2.28.1->google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 47.44   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+#9 47.61 Collecting urllib3<3,>=1.26 (from requests<3.0.0,>=2.28.1->google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 47.68   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#9 47.94 Collecting blis<1.4.0,>=1.3.0 (from thinc<8.4.0,>=8.3.12->spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 48.00   Downloading blis-1.3.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.4 kB)
+#9 48.10 Collecting requests-file>=1.4 (from tldextract<6.0.0,>=5.3.1->presidio-analyzer==2.2.364->-r requirements.runtime.txt (line 5))
+#9 48.15   Downloading requests_file-3.0.1-py2.py3-none-any.whl.metadata (1.7 kB)
+#9 48.27 Collecting filelock>=3.0.8 (from tldextract<6.0.0,>=5.3.1->presidio-analyzer==2.2.364->-r requirements.runtime.txt (line 5))
+#9 48.33   Downloading filelock-4.5.0-py3-none-any.whl.metadata (2.3 kB)
+#9 48.50 Collecting shellingham>=1.3.0 (from typer<1.0.0,>=0.3.0->spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 48.55   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+#9 48.69 Collecting rich>=13.8.0 (from typer<1.0.0,>=0.3.0->spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 48.74   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+#9 48.88 Collecting cloudpathlib>=0.7.0 (from weasel<2.0.0,>=1.0.0->spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 48.93   Downloading cloudpathlib-0.26.0-py3-none-any.whl.metadata (16 kB)
+#9 49.03 Collecting smart-open>=5.2.1 (from smart-open[http]>=5.2.1->weasel<2.0.0,>=1.0.0->spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 49.08   Downloading smart_open-10.0.4-py3-none-any.whl.metadata (25 kB)
+#9 49.40 Collecting MarkupSafe>=2.0 (from jinja2->spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 49.47   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#9 49.62 Collecting pyasn1<0.7.0,>=0.6.1 (from pyasn1-modules>=0.2.1->google-auth<3.0.0,>=2.56.0->google-auth[requests]<3.0.0,>=2.56.0->google-genai==2.29.0->-r requirements.runtime.txt (line 4))
+#9 49.69   Downloading pyasn1-0.6.5-py3-none-any.whl.metadata (8.4 kB)
+#9 49.80 Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer<1.0.0,>=0.3.0->spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 49.86   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+#9 49.98 Collecting pygments<3.0.0,>=2.13.0 (from rich>=13.8.0->typer<1.0.0,>=0.3.0->spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 50.03   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#9 51.58 Collecting wrapt (from smart-open>=5.2.1->smart-open[http]>=5.2.1->weasel<2.0.0,>=1.0.0->spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 51.63   Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (7.6 kB)
+#9 51.73 Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer<1.0.0,>=0.3.0->spacy==3.8.16->-r requirements.runtime.txt (line 6))
+#9 51.78   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+#9 51.88 Downloading fastapi-0.143.0-py3-none-any.whl (144 kB)
+#9 52.02 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#9 52.60 Downloading pydantic_settings-2.15.0-py3-none-any.whl (69 kB)
+#9 52.78 Downloading google_genai-2.29.0-py3-none-any.whl (1.2 MB)
+#9 53.93    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 1.1 MB/s eta 0:00:00
+#9 53.98 Downloading presidio_analyzer-2.2.364-py3-none-any.whl (266 kB)
+#9 54.22 Downloading spacy-3.8.16-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (35.5 MB)
+#9 141.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.5/35.5 MB 465.1 kB/s eta 0:00:00
+#9 141.3 Downloading tiktoken-0.14.0-cp312-cp312-manylinux_2_28_x86_64.whl (1.2 MB)
+#9 144.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 487.2 kB/s eta 0:00:00
+#9 145.0 Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+#9 145.1 Downloading psycopg-3.3.6-py3-none-any.whl (215 kB)
+#9 145.4 Downloading psycopg_pool-3.3.3-py3-none-any.whl (40 kB)
+#9 145.5 Downloading pypdf-6.20.1-py3-none-any.whl (402 kB)
+#9 146.0 Downloading python_multipart-0.0.32-py3-none-any.whl (30 kB)
+#9 146.1 Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+#9 146.2 Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+#9 151.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 902.4 kB/s eta 0:00:00
+#9 151.6 Downloading pypdfium2-5.15.2-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (4.0 MB)
+#9 158.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.0/4.0 MB 603.4 kB/s eta 0:00:00
+#9 158.1 Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+#9 169.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 643.4 kB/s eta 0:00:00
+#9 169.4 Downloading numpy-2.4.6-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.6 MB)
+#9 184.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.6/16.6 MB 1.2 MB/s eta 0:00:00
+#9 184.2 Downloading openai-3.66.0-py3-none-any.whl (2.5 MB)
+#9 187.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 698.4 kB/s eta 0:00:00
+#9 187.8 Downloading anthropic-2.19.0-py3-none-any.whl (3.0 MB)
+#9 191.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 997.0 kB/s eta 0:00:00
+#9 191.0 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#9 191.2 Downloading psycopg_binary-3.3.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.2 MB)
+#9 196.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.2/5.2 MB 979.2 kB/s eta 0:00:00
+#9 196.6 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#9 196.6 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#9 196.8 Downloading catalogue-2.0.10-py3-none-any.whl (17 kB)
+#9 196.8 Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+#9 197.0 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#9 197.2 Downloading confection-1.3.4-py3-none-any.whl (35 kB)
+#9 197.3 Downloading cymem-2.0.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (274 kB)
+#9 197.5 Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+#9 197.6 Downloading docstring_parser-0.18.0-py3-none-any.whl (22 kB)
+#9 197.6 Downloading google_auth-2.63.5-py3-none-any.whl (282 kB)
+#9 197.9 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#9 197.9 Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (552 kB)
+#9 198.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 552.8/552.8 kB 1.3 MB/s eta 0:00:00
+#9 198.3 Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)
+#9 198.5 Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)
+#9 198.7 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#9 198.8 Downloading jiter-0.19.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (338 kB)
+#9 199.2 Downloading murmurhash-1.0.16-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl (132 kB)
+#9 199.4 Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+#9 199.5 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#9 199.6 Downloading phonenumbers-9.0.45-py2.py3-none-any.whl (2.6 MB)
+#9 203.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.6/2.6 MB 685.3 kB/s eta 0:00:00
+#9 203.4 Downloading preshed-3.0.16-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (982 kB)
+#9 204.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 982.6/982.6 kB 798.8 kB/s eta 0:00:00
+#9 204.6 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#9 205.1 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#9 207.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 899.7 kB/s eta 0:00:00
+#9 207.7 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#9 207.7 Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+#9 208.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 1.3 MB/s eta 0:00:00
+#9 208.5 Downloading regex-2026.12.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (824 kB)
+#9 209.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 824.5/824.5 kB 1.1 MB/s eta 0:00:00
+#9 209.4 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#9 209.5 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#9 209.6 Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+#9 209.7 Downloading spacy_legacy-3.0.12-py2.py3-none-any.whl (29 kB)
+#9 209.7 Downloading spacy_loggers-1.0.5-py3-none-any.whl (22 kB)
+#9 209.8 Downloading srsly-2.5.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.3 MB)
+#9 211.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 888.9 kB/s eta 0:00:00
+#9 211.3 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#9 211.3 Downloading tenacity-9.1.4-py3-none-any.whl (28 kB)
+#9 211.4 Downloading thinc-8.3.14-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (4.3 MB)
+#9 215.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 1.2 MB/s eta 0:00:00
+#9 215.0 Downloading tldextract-5.4.0-py3-none-any.whl (107 kB)
+#9 215.2 Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+#9 215.3 Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+#9 215.4 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#9 215.5 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#9 215.5 Downloading uvloop-0.24.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
+#9 220.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 873.2 kB/s eta 0:00:00
+#9 220.7 Downloading wasabi-1.1.3-py3-none-any.whl (27 kB)
+#9 220.8 Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+#9 221.5 Downloading weasel-1.1.0-py3-none-any.whl (55 kB)
+#9 221.6 Downloading websockets-16.1.1-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (187 kB)
+#9 221.8 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#9 221.9 Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+#9 222.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 873.7 kB/s eta 0:00:00
+#9 222.9 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#9 222.9 Downloading blis-1.3.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (14.3 MB)
+#9 233.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 14.3/14.3 MB 1.4 MB/s eta 0:00:00
+#9 233.6 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+#9 233.8 Downloading cloudpathlib-0.26.0-py3-none-any.whl (66 kB)
+#9 233.9 Downloading filelock-4.5.0-py3-none-any.whl (249 kB)
+#9 234.0 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#9 234.1 Downloading pyasn1_modules-0.4.2-py3-none-any.whl (181 kB)
+#9 234.2 Downloading requests_file-3.0.1-py2.py3-none-any.whl (4.5 kB)
+#9 234.3 Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+#9 234.5 Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+#9 234.5 Downloading smart_open-10.0.4-py3-none-any.whl (77 kB)
+#9 234.6 Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+#9 234.7 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#9 234.8 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+#9 234.9 Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+#9 235.0 Downloading pyasn1-0.6.5-py3-none-any.whl (84 kB)
+#9 235.0 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#9 235.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 1.6 MB/s eta 0:00:00
+#9 235.9 Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (250 kB)
+#9 236.1 Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+#9 236.8 Installing collected packages: en_core_web_sm, wrapt, websockets, wasabi, uvloop, urllib3, typing-extensions, truststore, tqdm, tenacity, spacy-loggers, spacy-legacy, sniffio, shellingham, setuptools, regex, pyyaml, python-multipart, python-dotenv, pypdfium2, pypdf, PyJWT, pygments, pycparser, pyasn1, psycopg-binary, Pillow, phonenumbers, packaging, numpy, murmurhash, mdurl, MarkupSafe, jiter, idna, httptools, h11, filelock, docstring-parser, distro, cymem, confection, cloudpathlib, click, charset_normalizer, certifi, catalogue, annotated-types, annotated-doc, uvicorn, typing-inspection, srsly, smart-open, requests, pydantic-core, pyasn1-modules, psycopg-pool, psycopg, preshed, opentelemetry-api, markdown-it-py, jinja2, httpcore2, httpcore, cffi, blis, anyio, watchfiles, tiktoken, starlette, rich, requests-file, pydantic, httpx2, httpx, cryptography, typer, tldextract, thinc, pydantic-settings, openai, google-auth, fastapi, anthropic, weasel, spacy, google-genai, presidio-analyzer
+#9 268.5 Successfully installed MarkupSafe-3.0.4 Pillow-13.0.0 PyJWT-2.15.1 annotated-doc-0.0.7 annotated-types-0.8.0 anthropic-2.19.0 anyio-4.16.0 blis-1.3.4 catalogue-2.0.10 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 cloudpathlib-0.26.0 confection-1.3.4 cryptography-50.0.2 cymem-2.0.16 distro-1.9.0 docstring-parser-0.18.0 en_core_web_sm-3.8.0 fastapi-0.143.0 filelock-4.5.0 google-auth-2.63.5 google-genai-2.29.0 h11-0.16.0 httpcore-1.0.9 httpcore2-2.18.1 httptools-0.9.0 httpx-0.28.1 httpx2-2.18.1 idna-3.22 jinja2-3.1.6 jiter-0.19.0 markdown-it-py-4.3.0 mdurl-0.1.2 murmurhash-1.0.16 numpy-2.4.6 openai-3.66.0 opentelemetry-api-1.46.1 packaging-26.4 phonenumbers-9.0.45 preshed-3.0.16 presidio-analyzer-2.2.364 psycopg-3.3.6 psycopg-binary-3.3.6 psycopg-pool-3.3.3 pyasn1-0.6.5 pyasn1-modules-0.4.2 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-settings-2.15.0 pygments-2.21.0 pypdf-6.20.1 pypdfium2-5.15.2 python-dotenv-1.2.4 python-multipart-0.0.32 pyyaml-6.0.4 regex-2026.12.10 requests-2.34.2 requests-file-3.0.1 rich-15.0.0 setuptools-84.2.1 shellingham-1.5.4 smart-open-10.0.4 sniffio-1.3.1 spacy-3.8.16 spacy-legacy-3.0.12 spacy-loggers-1.0.5 srsly-2.5.6 starlette-1.10.0 tenacity-9.1.4 thinc-8.3.14 tiktoken-0.14.0 tldextract-5.4.0 tqdm-4.70.1 truststore-0.10.5 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 uvicorn-0.54.0 uvloop-0.24.0 wasabi-1.1.3 watchfiles-1.3.0 weasel-1.1.0 websockets-16.1.1 wrapt-2.5.2
+#9 268.5 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#9 DONE 269.9s
+
+#10 [6/7] COPY app ./app
+#10 DONE 0.5s
+
+#11 [7/7] RUN useradd --system --uid 10001 --no-create-home appuser && mkdir -p /srv/data && chown -R appuser /srv
+#11 0.622 useradd warning: appuser's uid 10001 is greater than SYS_UID_MAX 999
+#11 DONE 1.3s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 26.7s done
+#12 exporting manifest sha256:8b14e4f64eb2a7d343ee466b01c686361bf1bce76bfbe8e55507597e1c525e0f 0.0s done
+#12 exporting config sha256:35da47bd1ca042f6d18b9d10350a8e13b465fbdd6d1c1b24331713e2eae682f7 0.0s done
+#12 exporting attestation manifest sha256:e66077a3e0ffc3eadfc1025fad6ebb779bbf79a94d61be5298f66a53fbc4e1df 0.0s done
+#12 exporting manifest list sha256:c145cd0a338cee7549d49da23ccef28bb2156de1d2563c7d9eb6eb26b759248c
+#12 exporting manifest list sha256:c145cd0a338cee7549d49da23ccef28bb2156de1d2563c7d9eb6eb26b759248c 0.0s done
+#12 naming to docker.io/library/avx-audit-api:latest done
+#12 unpacking to docker.io/library/avx-audit-api:latest
+#12 unpacking to docker.io/library/avx-audit-api:latest 9.2s done
+#12 DONE 36.1s

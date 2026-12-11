@@ -14,6 +14,7 @@ from app.agents.llm import AgentLLM, ModelChoice, UsageMeter, parse_json
 from app.agents.registry import AGENTS
 from app.core.errors import AppError
 from app.executions.trace import utc_now
+from app.privacy.policy import PolicyEngine
 from app.router.classifier import TaskClassification
 from app.schemas.agents import AgentsRequest
 from app.schemas.evaluation import EvalCaseIn, EvalResult, EvalRun, EvalRunIn, EvalSummary, Judgement
@@ -124,7 +125,7 @@ class EvaluationService:
         if self.active_for(owner or ""):
             raise AppError(409, "evaluation_running", "An evaluation is already running. Wait for it or cancel it.")
         run_id = f"er_{uuid.uuid4().hex}"
-        config = body.model_dump(exclude={"label", "model_assisted"}, exclude_none=True)
+        config = body.model_dump(exclude={"label", "model_assisted", "privacy_ack"}, exclude_none=True)
         with self._state.history.transaction() as db:
             db.execute("INSERT INTO eval_runs VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                        (run_id, dataset_id, owner or "", client, body.label, "running", int(body.model_assisted),
@@ -159,7 +160,8 @@ class EvaluationService:
                 snapshot, error = None, None
                 try:
                     request = AgentsExecutionRequest(workflow="agents", agents=AgentsRequest(
-                        query=case.question, agents=body.agents, model=body.model, search_depth=body.search_depth))
+                        query=case.question, agents=body.agents, model=body.model, search_depth=body.search_depth,
+                        privacy_ack=body.privacy_ack))
                     execution_id = executions.start(request, owner, request_id, source="evaluation", client=client).execution_id
                     await executions.wait(execution_id)
                     snapshot = executions.store.get(execution_id, owner).recorder.snapshot()
@@ -209,9 +211,13 @@ class EvaluationService:
         token = usage_scope.set(UsageScope(owner or "", snapshot.execution_id, None, "evaluation"))
         label = usage_agent.set("judge")
         try:
-            # The same privacy gate as any other outgoing text.
-            decision = await self._state.privacy.scan(prompt[: self._state.settings.max_message_chars], request_id)
-            if decision.decision != "allow":
+            # The same privacy gate as any other outgoing text, over the WHOLE prompt: it can be longer than one message.
+            try:
+                findings = await asyncio.to_thread(self._state.privacy.findings, prompt)
+            except Exception as exc:  # fail closed; type only, the text may hold prompt content
+                logger.error("judge privacy check failed request_id=%s: %s", request_id, type(exc).__name__)
+                findings = None
+            if findings is None or PolicyEngine.strictest([f.action for f in findings]) != "allow":
                 outcome.judgement_error = "Not judged: the text did not pass the privacy check."
                 return
             text = await llm.text(JUDGE_SYSTEM, prompt, TaskClassification("reasoning", "high", ("evaluation_judge",)),

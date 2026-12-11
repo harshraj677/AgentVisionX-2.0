@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-11T09:34:43+0530",
+ "requests": [
+  {
+   "http": 502,
+   "code": "provider_auth_error",
+   "message": "Gemini rejected the API key. Check GEMINI_API_KEY.",
+   "backup_calls": 0
+  },
+  {
+   "http": 502,
+   "code": "provider_auth_error",
+   "message": "Gemini rejected the API key. Fix it or turn the provider off in Settings; backups are not used for this kind of failure.",
+   "backup_calls": 0
+  }
+ ]
+}

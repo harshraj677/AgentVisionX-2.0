@@ -100,6 +100,8 @@ def build_report(calls: list[dict[str, Any]], prices: list[Price], budgets: list
         else:
             percent = round(100 * (cost or 0) / b["amount"], 2)
             state = "exceeded" if percent >= 100 else "warning" if percent >= b["warn_percent"] else "ok"
+            if state == "ok" and unpriced:  # the real spend is higher by an unknown amount: not known to be within budget
+                state = "unknown"
         status.append({**b, "spent": cost, "unpriced_calls": unpriced, "percent": percent, "state": state})
     return {
         "totals": figures(shown),

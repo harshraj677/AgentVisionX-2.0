@@ -1,0 +1,246 @@
+{
+  "C1 W+Q": {
+    "agents": [
+      "writing",
+      "quality"
+    ],
+    "makespan_ms": {
+      "n": 20,
+      "median": 379.72,
+      "p95": 389.44,
+      "min": 366.79,
+      "max": 456.75,
+      "mean": 381.79
+    },
+    "agent_phase_ms": {
+      "n": 20,
+      "median": 303.46,
+      "p95": 310.52,
+      "min": 290.9,
+      "max": 369.68,
+      "mean": 305.29
+    },
+    "sum_agent_ms": {
+      "n": 20,
+      "median": 288.59,
+      "p95": 296.5,
+      "min": 281.72,
+      "max": 315.71,
+      "mean": 289.8
+    },
+    "max_parallel_agents": 1,
+    "events_per_run": {
+      "n": 20,
+      "median": 47.0,
+      "p95": 47.0,
+      "min": 47,
+      "max": 47,
+      "mean": 47
+    }
+  },
+  "C2 A+W+Q": {
+    "agents": [
+      "analysis",
+      "writing",
+      "quality"
+    ],
+    "makespan_ms": {
+      "n": 20,
+      "median": 579.74,
+      "p95": 593.84,
+      "min": 565.91,
+      "max": 598.42,
+      "mean": 579.34
+    },
+    "agent_phase_ms": {
+      "n": 20,
+      "median": 502.54,
+      "p95": 519.55,
+      "min": 491.37,
+      "max": 520.18,
+      "mean": 503.75
+    },
+    "sum_agent_ms": {
+      "n": 20,
+      "median": 484.95,
+      "p95": 491.79,
+      "min": 477.83,
+      "max": 503.05,
+      "mean": 485.3
+    },
+    "max_parallel_agents": 1,
+    "events_per_run": {
+      "n": 20,
+      "median": 55.0,
+      "p95": 55.0,
+      "min": 55,
+      "max": 55,
+      "mean": 55
+    }
+  },
+  "C3 S+W+Q": {
+    "agents": [
+      "search",
+      "writing",
+      "quality"
+    ],
+    "makespan_ms": {
+      "n": 20,
+      "median": 435.16,
+      "p95": 539.61,
+      "min": 421.74,
+      "max": 574.9,
+      "mean": 447.21
+    },
+    "agent_phase_ms": {
+      "n": 20,
+      "median": 360.62,
+      "p95": 463.03,
+      "min": 347.27,
+      "max": 498.59,
+      "mean": 371.39
+    },
+    "sum_agent_ms": {
+      "n": 20,
+      "median": 338.97,
+      "p95": 353.57,
+      "min": 334.74,
+      "max": 444.14,
+      "mean": 346.23
+    },
+    "max_parallel_agents": 1,
+    "events_per_run": {
+      "n": 20,
+      "median": 55.0,
+      "p95": 55.0,
+      "min": 55,
+      "max": 55,
+      "mean": 55
+    }
+  },
+  "C4 S+R+W+Q": {
+    "agents": [
+      "search",
+      "research",
+      "writing",
+      "quality"
+    ],
+    "makespan_ms": {
+      "n": 20,
+      "median": 633.08,
+      "p95": 646.52,
+      "min": 625.7,
+      "max": 649.86,
+      "mean": 634.85
+    },
+    "agent_phase_ms": {
+      "n": 20,
+      "median": 557.14,
+      "p95": 570.62,
+      "min": 546.91,
+      "max": 572.92,
+      "mean": 559.09
+    },
+    "sum_agent_ms": {
+      "n": 20,
+      "median": 536.56,
+      "p95": 547.31,
+      "min": 527.93,
+      "max": 549.06,
+      "mean": 537.04
+    },
+    "max_parallel_agents": 1,
+    "events_per_run": {
+      "n": 20,
+      "median": 63.0,
+      "p95": 63.0,
+      "min": 63,
+      "max": 63,
+      "mean": 63
+    }
+  },
+  "C5 S+R+A(dep)+W+Q": {
+    "agents": [
+      "search",
+      "research",
+      "analysis",
+      "writing",
+      "quality"
+    ],
+    "makespan_ms": {
+      "n": 20,
+      "median": 838.52,
+      "p95": 852.96,
+      "min": 827.8,
+      "max": 859.12,
+      "mean": 841.16
+    },
+    "agent_phase_ms": {
+      "n": 20,
+      "median": 763.9,
+      "p95": 777.71,
+      "min": 753.9,
+      "max": 781.21,
+      "mean": 765.14
+    },
+    "sum_agent_ms": {
+      "n": 20,
+      "median": 736.12,
+      "p95": 743.57,
+      "min": 726.82,
+      "max": 744.75,
+      "mean": 735.52
+    },
+    "max_parallel_agents": 1,
+    "events_per_run": {
+      "n": 20,
+      "median": 71.0,
+      "p95": 71.0,
+      "min": 71,
+      "max": 71,
+      "mean": 71
+    }
+  },
+  "C6 S+R+A(par)+W+Q": {
+    "agents": [
+      "search",
+      "research",
+      "analysis",
+      "writing",
+      "quality"
+    ],
+    "makespan_ms": {
+      "n": 20,
+      "median": 638.2,
+      "p95": 655.73,
+      "min": 629.23,
+      "max": 747.59,
+      "mean": 643.95
+    },
+    "agent_phase_ms": {
+      "n": 20,
+      "median": 563.59,
+      "p95": 580.71,
+      "min": 552.94,
+      "max": 672.91,
+      "mean": 567.54
+    },
+    "sum_agent_ms": {
+      "n": 20,
+      "median": 735.2,
+      "p95": 749.66,
+      "min": 726.16,
+      "max": 840.83,
+      "mean": 739.57
+    },
+    "max_parallel_agents": 2,
+    "events_per_run": {
+      "n": 20,
+      "median": 71.0,
+      "p95": 71.0,
+      "min": 71,
+      "max": 71,
+      "mean": 71
+    }
+  }
+}

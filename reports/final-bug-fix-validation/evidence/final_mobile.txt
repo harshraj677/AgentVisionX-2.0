@@ -1,0 +1,158 @@
+(node:18232) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18232) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18232) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/services/agentView.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\AgentVisionX 2.0\agentvision-x\mobile\package.json.
+(node:18232) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+✔ replaying a successful multi-agent run rebuilds exactly the server's final snapshot (7.2175ms)
+✔ replaying a failed multi-agent run rebuilds exactly the server's final snapshot (1.2636ms)
+✔ the graph grows when the plan arrives, and again for a revision (1.8591ms)
+✔ queued and running states are shown as they happen (3.2288ms)
+✔ parallel branches share a layer and dependencies are named (1.3566ms)
+✔ a linear chat graph still has one node per layer (1.0418ms)
+✔ failed and skipped agents render as such and nothing claims success (1.3367ms)
+✔ agent detail shows input, output, duration, tokens, sources, logs and errors from the server only (0.6722ms)
+✔ the execution summary reports agents, response, quality, revisions and usage (1.3628ms)
+✔ a cancelled execution is finished and its nodes say so (0.9376ms)
+✔ cancelling posts to the cancel route and validates the snapshot (31.9115ms)
+✔ after missed events and a dropped socket, a snapshot recovers the run (4.1618ms)
+✔ a dropped socket reconnects and the new snapshot wins (1.122ms)
+(node:6120) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6120) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6120) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/constants/documents.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\AgentVisionX 2.0\agentvision-x\mobile\package.json.
+(node:6120) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+✔ a valid reply is returned and the request goes to the configured backend URL (3.9615ms)
+✔ a 200 that is not JSON (captive portal / wrong server) becomes invalid_response, not a crash (0.7813ms)
+✔ a 200 with the wrong shape becomes invalid_response for chat, health, readiness and the document list (1.2208ms)
+✔ backend error bodies are mapped to ApiError with code, status, request id and details (0.4465ms)
+✔ an error status with a non-JSON body still yields a usable error (0.3543ms)
+✔ an unreachable backend becomes network_error with advice that matches the URL in use (1.4132ms)
+✔ a request that gets no answer times out with an actionable message (1.4176ms)
+✔ stopping the wait is reported as cancelled, not as a timeout or a network error (1.0296ms)
+✔ delete accepts an empty 204 reply (0.4292ms)
+✔ every document call carries the same random 256-bit scope key; other calls do not (0.6366ms)
+✔ upload sends multipart with the scope header and no JSON content type (27.3935ms)
+✔ upload that fails before any reply while the backend still answers health is upload_failed, not "cannot reach the backend" (1.4719ms)
+✔ upload that fails while the backend is really unreachable stays network_error with the URL advice (0.4592ms)
+✔ stopping an upload is "cancelled" and sends no health probe; a server rejection keeps its own code (0.5733ms)
+✔ an empty or missing file is rejected locally without any request (0.2619ms)
+✔ the multipart file part is a { uri, name, type } descriptor; a missing mime type falls back to octet-stream (0.3612ms)
+✔ development diagnostics never contain the file name, path, scope key or reply content (0.7529ms)
+✔ URLs and file paths inside a thrown message are removed from the diagnostic cause (0.5192ms)
+✔ a saved Backend URL is loaded normalised at start-up, and unusable saved values are ignored (0.7743ms)
+✔ storage failures never break the app: the URL still applies for this session (0.3397ms)
+✔ known backend codes map to readable messages; unknown codes keep the server message; nothing leaks internals (0.3997ms)
+✔ a wait stopped before the request starts never hits the network (it used to hang until the timeout) (0.4768ms)
+(node:31064) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31064) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31064) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/services/auth.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\AgentVisionX 2.0\agentvision-x\mobile\package.json.
+✔ a stored session is restored; none means signed out (1.5268ms)
+✔ restoring without a connection keeps the stored credentials (0.9265ms)
+✔ login, cancelled login and logout (0.5226ms)
+✔ logout ends the local session even when the provider fails (0.2798ms)
+✔ protected requests carry the token; health checks do not (1.8244ms)
+✔ the token is never sent to a different server (0.7466ms)
+✔ an expired token is renewed and the request repeated once (0.4271ms)
+✔ a refused renewed token ends the session (0.3735ms)
+✔ a dead refresh token signs out without sending anything; a network problem does not (0.4577ms)
+✔ the socket gets the token before connecting and forwards events (3.7824ms)
+✔ a socket closed early never connects; a failed token reports a close (1.4029ms)
+✔ each account has its own local history (0.3766ms)
+(node:28500) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28500) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ retry is offered only when the backend would accept it (failed AND privacy review complete) (1.8425ms)
+✔ an interrupted document with no privacy decision tells the user to delete and upload again (0.5977ms)
+✔ a failed document with a recorded decision offers retry and says the decision is kept (0.3832ms)
+✔ every status has a label, tone, explanation and exactly one next action (0.5961ms)
+✔ asking uses only documents that exist and are ready, and reports the rest (2.7401ms)
+✔ only transient network failures are offered a retry for a question (0.2915ms)
+✔ a slow older response is ignored once something newer happened (a deleted document must not reappear) (0.3142ms)
+✔ connection failures get a specific headline and an actionable timeout message (0.2346ms)
+✔ never selects more documents than the backend accepts per question (it rejects more than 20 with a validation error) (0.6535ms)
+(node:28500) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/services/documentStatus.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\AgentVisionX 2.0\agentvision-x\mobile\package.json.
+(node:1088) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1088) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1088) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/services/api.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\AgentVisionX 2.0\agentvision-x\mobile\package.json.
+(node:1088) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+✔ the initial graph from the server has five nodes, all pending, joined in order (2.8801ms)
+✔ each node status has its own appearance; only running has a spinner instead of an icon (0.5617ms)
+✔ applying the recorded events of a successful run rebuilds exactly the server's final snapshot (1.596ms)
+✔ applying the recorded events of a failed run rebuilds exactly the server's final snapshot (0.664ms)
+✔ a live replay shows the running node, then completion, only when the matching event arrives (1.2089ms)
+✔ a failed run keeps completed nodes, marks the failed and skipped ones and never reports success (0.7594ms)
+✔ duplicate, old and foreign events are ignored; a missing event is reported as a gap (0.4488ms)
+✔ an older snapshot never rolls the graph back (0.2729ms)
+✔ malformed socket messages are rejected instead of crashing or changing state (1.1755ms)
+✔ the inspector formatting never invents values and hides credential-named fields (0.9727ms)
+✔ live socket events update the graph and finishing closes the socket and stops all timers (11.9471ms)
+✔ time alone never changes the graph (3.5659ms)
+✔ without a working WebSocket the snapshot API alone completes the graph (2.2642ms)
+✔ a socket that can never be opened does not delay the polling fallback (4.2546ms)
+✔ after a disconnect it reconnects with backoff and the new snapshot restores missed state (3.1697ms)
+✔ a gap in the event stream triggers a snapshot fetch (1.4682ms)
+✔ garbage and duplicate frames are harmless (1.4767ms)
+✔ a late or reopened screen recovers the graph from the snapshot with no initial state (0.9018ms)
+✔ a silent half-open socket is replaced (2.3678ms)
+✔ losing the backend shows offline while keeping the last graph, then recovers (3.3731ms)
+✔ an expired or unknown execution stops with execution_not_found (1.9049ms)
+✔ it stops waiting at the deadline without marking anything completed or failed (26.7142ms)
+✔ runExecution posts once and returns the normal chat response (1513.661ms)
+✔ a failed execution becomes the same ApiError the direct endpoint would give (1513.2656ms)
+✔ a start failure or a wrong-shaped reply is an error, never a fake graph (1.0726ms)
+✔ the socket URL follows the configured backend URL, including https (0.2909ms)
+(node:25796) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25796) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25796) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///D:/AgentVisionX%202.0/agentvision-x/mobile/services/api.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to D:\AgentVisionX 2.0\agentvision-x\mobile\package.json.
+✔ a finished run shows category, agents, per-agent status, time, tokens, quality and sources (2.2584ms)
+✔ a run with a failed search shows the failure and skipped steps, without inventing tokens (0.5093ms)
+✔ before the plan arrives and while agents run, the card says so (0.6623ms)
+✔ the saved run record survives storage as plain JSON (0.7421ms)
+✔ chat sends the latest question with earlier turns, within server limits (1.3963ms)
+✔ missing usage is shown as unavailable, never zero (0.6948ms)
+✔ a quota bar exists only when the provider reported a limit (0.4667ms)
+✔ agent cards combine usage with management information (0.5892ms)
+✔ chart bars are scaled to the largest period and mark partial totals (0.4224ms)
+✔ usage calls reach the usage API and reject a reply that is not usage data (1.5562ms)
+(node:17948) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17948) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a well-formed chat reply passes (4.4958ms)
+✔ chat replies that are null, HTML text, arrays or wrongly shaped are rejected (1.0297ms)
+✔ health requires status ok and either providers or a version (production replies) (0.685ms)
+✔ document list requires an array of objects (0.6067ms)
+✔ generic object check rejects non-objects (0.3607ms)
+✔ a Backend URL typed without a scheme gets http:// (previously fetch threw and the app said "cannot reach") (1.9818ms)
+✔ invalid Backend URLs are rejected with a reason (1.0854ms)
+✔ network error messages explain the fix that applies to the URL in use (0.6721ms)
+✔ readiness replies are validated and every database state has an actionable message (0.8559ms)
+ℹ tests 101
+ℹ suites 0
+ℹ pass 101
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3538.3391

@@ -11,7 +11,8 @@ COPY requirements.txt .
 RUN grep -v '^pytest' requirements.txt > requirements.runtime.txt && pip install -r requirements.runtime.txt
 
 COPY app ./app
-RUN useradd --system --uid 10001 --no-create-home appuser && chown -R appuser /srv
+# data/ must exist and belong to appuser, so a new named volume mounted there is writable.
+RUN useradd --system --uid 10001 --no-create-home appuser && mkdir -p /srv/data && chown -R appuser /srv
 USER appuser
 
 EXPOSE 8000

@@ -1,0 +1,142 @@
+[
+ {
+  "id": "OPS-01",
+  "feature": "Docker",
+  "scenario": "Build the backend image from the current code",
+  "real": "real tool",
+  "expected": "build succeeds",
+  "actual": "exit status 0",
+  "status": "PASS",
+  "evidence": "docker_build.txt"
+ },
+ {
+  "id": "OPS-02",
+  "feature": "Docker",
+  "scenario": "Saved prompt survives replacing the container (named data volume)",
+  "real": "real server, stand-in model",
+  "expected": "prompt still listed",
+  "actual": "listed after replacement",
+  "status": "PASS",
+  "evidence": "docker_volume_check.txt"
+ },
+ {
+  "id": "OPS-03",
+  "feature": "Docker",
+  "scenario": "Image runs as an unprivileged user and holds no tests or .env",
+  "real": "real tool",
+  "expected": "appuser; app and requirements only",
+  "actual": "as expected",
+  "status": "PASS",
+  "evidence": "docker_volume_check.txt"
+ },
+ {
+  "id": "OPS-04",
+  "feature": "Docker",
+  "scenario": "Privacy scan inside the image: build number and person name",
+  "real": "real server, stand-in model",
+  "expected": "build number allowed; name flagged",
+  "actual": "allow; warn PERSON",
+  "status": "PASS",
+  "evidence": "docker_volume_check.txt"
+ },
+ {
+  "id": "OPS-05",
+  "feature": "Backup",
+  "scenario": "backup.sh writes an encrypted dump",
+  "real": "real database (disposable)",
+  "expected": "encrypted file, exit 0",
+  "actual": "exit 0; file starts Salted__ (one cosmetic openssl line from the header check)",
+  "status": "PASS",
+  "evidence": "backup_restore_drill.txt"
+ },
+ {
+  "id": "OPS-06",
+  "feature": "Backup",
+  "scenario": "restore.sh into a new database",
+  "real": "real database (disposable)",
+  "expected": "identical row counts and content checksums",
+  "actual": "6 of 6 tables identical; vector query returns 5 rows",
+  "status": "PASS",
+  "evidence": "backup_restore_drill.txt"
+ },
+ {
+  "id": "OPS-07",
+  "feature": "Backup",
+  "scenario": "restore.sh aimed at the live database name",
+  "real": "real database (disposable)",
+  "expected": "refused",
+  "actual": "refused, exit 2",
+  "status": "PASS",
+  "evidence": "backup_restore_drill.txt"
+ },
+ {
+  "id": "OPS-08",
+  "feature": "Backup",
+  "scenario": "backup.sh when the dump fails",
+  "real": "real database (disposable)",
+  "expected": "non-zero exit, no file left",
+  "actual": "exit 1, no file",
+  "status": "PASS",
+  "evidence": "backup_restore_drill.txt"
+ },
+ {
+  "id": "OPS-09",
+  "feature": "Load",
+  "scenario": "History on, 20 concurrent, 100 runs (repeat on new code)",
+  "real": "real server, stand-in model",
+  "expected": "100 of 100 complete",
+  "actual": "99 of 100; the harness did not save the reason; server log has no error",
+  "status": "FAIL",
+  "evidence": "perf_new_code_repeat.txt"
+ },
+ {
+  "id": "OPS-10",
+  "feature": "Load",
+  "scenario": "Same load, 5 more rounds with the reason captured",
+  "real": "real server, stand-in model",
+  "expected": "500 of 500 complete",
+  "actual": "500 of 500",
+  "status": "PASS",
+  "evidence": "load_errors.json"
+ },
+ {
+  "id": "OPS-11",
+  "feature": "User data",
+  "scenario": "No record written to backend/data by this work",
+  "real": "real tool",
+  "expected": "no record dated while only this work was running",
+  "actual": "0 records dated 13:21-14:18; files changed afterwards through the user's own dev server",
+  "status": "PASS",
+  "evidence": "integrity_checks.txt"
+ },
+ {
+  "id": "OPS-12",
+  "feature": "Reports",
+  "scenario": "Earlier audit and remediation reports unchanged",
+  "real": "real tool",
+  "expected": "all checksums match",
+  "actual": "225 of 225 match",
+  "status": "PASS",
+  "evidence": "integrity_checks.txt"
+ },
+ {
+  "id": "OPS-13",
+  "feature": "Secrets",
+  "scenario": "Configured key values and database password absent from tracked files, history and this report folder",
+  "real": "real tool",
+  "expected": "0 matches",
+  "actual": "0 matches",
+  "status": "PASS",
+  "evidence": "integrity_checks.txt"
+ },
+ {
+  "id": "OPS-14",
+  "feature": "Backup",
+  "scenario": "Backup and restore of the SQLite history and usage files",
+  "real": "not run",
+  "expected": "",
+  "actual": "no script exists for these files; not drilled",
+  "status": "NOT TESTED",
+  "evidence": "backup_restore_drill.txt"
+ }
+]

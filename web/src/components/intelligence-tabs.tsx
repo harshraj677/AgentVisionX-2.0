@@ -103,13 +103,13 @@ function Budget({ metrics }: { metrics: Metrics }) {
       {budget ? (
         <>
           <p className="mt-1 font-semibold tabular-nums">
-            <span className={budget.state === 'exceeded' ? 'text-bad' : budget.state === 'warning' ? 'text-warn' : 'text-ok'}>{money(budget.spent, metrics.currency)}</span> / {money(budget.amount, metrics.currency)}
+            <span className={budget.state === 'exceeded' ? 'text-bad' : budget.state === 'ok' ? 'text-ok' : 'text-warn'}>{money(budget.spent, metrics.currency)}</span> / {money(budget.amount, metrics.currency)}
           </p>
           <p className="text-[11px] text-muted">
-            {used == null ? 'Cannot be checked: calls have no price or usage.' : `${used}% used (estimate)${budget.unpriced_calls ? `, ${budget.unpriced_calls} calls not counted` : ''}`}
+            {used == null ? 'Cannot be checked: calls have no price or usage.' : `${budget.state === 'unknown' ? 'At least ' : ''}${used}% used (estimate)${budget.unpriced_calls ? `, ${budget.unpriced_calls} calls not counted` : ''}`}
           </p>
           <div aria-hidden className="mt-1 h-1.5 overflow-hidden rounded-full bg-subtle">
-            <div className={`h-full ${budget.state === 'exceeded' ? 'bg-bad' : budget.state === 'warning' ? 'bg-warn' : 'bg-ok'}`} style={{ width: `${Math.min(100, used ?? 0)}%` }} />
+            <div className={`h-full ${budget.state === 'exceeded' ? 'bg-bad' : budget.state === 'ok' ? 'bg-ok' : 'bg-warn'}`} style={{ width: `${Math.min(100, used ?? 0)}%` }} />
           </div>
         </>
       ) : (

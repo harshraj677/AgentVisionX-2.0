@@ -1,0 +1,74 @@
+[
+ {
+  "id": "DOC-01",
+  "label": "clean PNG",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 95.9
+ },
+ {
+  "id": "DOC-02",
+  "label": "JPG",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 96.1
+ },
+ {
+  "id": "DOC-03",
+  "label": "JPEG extension",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 96.1
+ },
+ {
+  "id": "DOC-04",
+  "label": "WEBP",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 96.1
+ },
+ {
+  "id": "DOC-05",
+  "label": "scanned PDF",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 95.8
+ },
+ {
+  "id": "DOC-06",
+  "label": "rotated 90 degrees",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 95.9
+ },
+ {
+  "id": "DOC-07",
+  "label": "rotated 180 degrees",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 95.9
+ },
+ {
+  "id": "DOC-08",
+  "label": "skewed 4 degrees",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 95.9
+ },
+ {
+  "id": "DOC-09",
+  "label": "low resolution, blur and noise",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 96.1
+ },
+ {
+  "id": "DOC-15",
+  "label": "quarter resolution, stronger blur",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 96.1
+ },
+ {
+  "id": "DOC-16",
+  "label": "fifth resolution, strong blur",
+  "char_accuracy": 0.9908,
+  "ocr_confidence": 89.6
+ },
+ {
+  "id": "DOC-17",
+  "label": "sixth resolution",
+  "char_accuracy": 1.0,
+  "ocr_confidence": 93.5
+ }
+]

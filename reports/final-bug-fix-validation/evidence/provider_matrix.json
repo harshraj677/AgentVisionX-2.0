@@ -1,0 +1,2113 @@
+[
+ {
+  "provider": "gemini",
+  "scenario": "success",
+  "kind": "simulated",
+  "expected": "primary answers",
+  "actual": {
+   "result": "answered",
+   "by": "gemini",
+   "fallback": false,
+   "reason": null,
+   "attempts": [
+    [
+     "gemini",
+     "success"
+    ]
+   ],
+   "usage": {
+    "gemini": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "connection_failure",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "gemini/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "gemini",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "server_error",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "gemini/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "gemini",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "timeout",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "gemini/model-x failed (provider_timeout)",
+   "attempts": [
+    [
+     "gemini",
+     "provider_timeout"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "rate_limit",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "gemini/model-x failed (rate_limited)",
+   "attempts": [
+    [
+     "gemini",
+     "rate_limited"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "overload",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "gemini/model-x failed (provider_overloaded)",
+   "attempts": [
+    [
+     "gemini",
+     "provider_overloaded"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "unknown_model",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "gemini/model-x failed (model_not_found)",
+   "attempts": [
+    [
+     "gemini",
+     "model_not_found"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "invalid_key",
+  "kind": "simulated",
+  "expected": "rejected, no other provider called",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error",
+   "attempts": [
+    [
+     "gemini",
+     "provider_auth_error"
+    ]
+   ],
+   "usage": {
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "quota",
+  "kind": "simulated",
+  "expected": "rejected, no other provider called",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "gemini/model-x failed (rate_limited)",
+   "attempts": [
+    [
+     "gemini",
+     "rate_limited"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "FAIL"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "all_unavailable",
+  "kind": "simulated",
+  "expected": "rejected after trying both",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_error",
+   "attempts": [
+    [
+     "gemini",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "provider_error"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 1
+    },
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "backup_fails",
+  "kind": "simulated",
+  "expected": "rejected with the attempts listed",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error",
+   "attempts": [
+    [
+     "gemini",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "provider_auth_error"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 1
+    },
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "priority_order",
+  "kind": "simulated",
+  "expected": "deepseek is called first",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": false,
+   "reason": null,
+   "attempts": [
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "usage_after_failover",
+  "kind": "simulated",
+  "expected": "tokens credited to the backup; failed call has none",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "gemini/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "gemini",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "gemini": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "success",
+  "kind": "simulated",
+  "expected": "primary answers",
+  "actual": {
+   "result": "answered",
+   "by": "openai",
+   "fallback": false,
+   "reason": null,
+   "attempts": [
+    [
+     "openai",
+     "success"
+    ]
+   ],
+   "usage": {
+    "openai": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "connection_failure",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "openai/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "openai",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "server_error",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "openai/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "openai",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "timeout",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "openai/model-x failed (provider_timeout)",
+   "attempts": [
+    [
+     "openai",
+     "provider_timeout"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "rate_limit",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "openai/model-x failed (rate_limited)",
+   "attempts": [
+    [
+     "openai",
+     "rate_limited"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "overload",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "openai/model-x failed (provider_overloaded)",
+   "attempts": [
+    [
+     "openai",
+     "provider_overloaded"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "unknown_model",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "openai/model-x failed (model_not_found)",
+   "attempts": [
+    [
+     "openai",
+     "model_not_found"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "invalid_key",
+  "kind": "simulated",
+  "expected": "rejected, no other provider called",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error",
+   "attempts": [
+    [
+     "openai",
+     "provider_auth_error"
+    ]
+   ],
+   "usage": {
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "quota",
+  "kind": "simulated",
+  "expected": "rejected, no other provider called",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_quota_exhausted",
+   "attempts": [
+    [
+     "openai",
+     "provider_quota_exhausted"
+    ]
+   ],
+   "usage": {
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "all_unavailable",
+  "kind": "simulated",
+  "expected": "rejected after trying both",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_error",
+   "attempts": [
+    [
+     "openai",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "provider_error"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 1
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "backup_fails",
+  "kind": "simulated",
+  "expected": "rejected with the attempts listed",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error",
+   "attempts": [
+    [
+     "openai",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "provider_auth_error"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 1
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "priority_order",
+  "kind": "simulated",
+  "expected": "deepseek is called first",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": false,
+   "reason": null,
+   "attempts": [
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "openai",
+  "scenario": "usage_after_failover",
+  "kind": "simulated",
+  "expected": "tokens credited to the backup; failed call has none",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "openai/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "openai",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "success",
+  "kind": "simulated",
+  "expected": "primary answers",
+  "actual": {
+   "result": "answered",
+   "by": "anthropic",
+   "fallback": false,
+   "reason": null,
+   "attempts": [
+    [
+     "anthropic",
+     "success"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "connection_failure",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "anthropic/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "anthropic",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "server_error",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "anthropic/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "anthropic",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "timeout",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "anthropic/model-x failed (provider_timeout)",
+   "attempts": [
+    [
+     "anthropic",
+     "provider_timeout"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "rate_limit",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "anthropic/model-x failed (rate_limited)",
+   "attempts": [
+    [
+     "anthropic",
+     "rate_limited"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "overload",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "anthropic/model-x failed (provider_overloaded)",
+   "attempts": [
+    [
+     "anthropic",
+     "provider_overloaded"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "unknown_model",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "anthropic/model-x failed (model_not_found)",
+   "attempts": [
+    [
+     "anthropic",
+     "model_not_found"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "invalid_key",
+  "kind": "simulated",
+  "expected": "rejected, no other provider called",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error",
+   "attempts": [
+    [
+     "anthropic",
+     "provider_auth_error"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "quota",
+  "kind": "simulated",
+  "expected": "rejected, no other provider called",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_quota_exhausted",
+   "attempts": [
+    [
+     "anthropic",
+     "provider_quota_exhausted"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "all_unavailable",
+  "kind": "simulated",
+  "expected": "rejected after trying both",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_error",
+   "attempts": [
+    [
+     "anthropic",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "provider_error"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "backup_fails",
+  "kind": "simulated",
+  "expected": "rejected with the attempts listed",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error",
+   "attempts": [
+    [
+     "anthropic",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "provider_auth_error"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "priority_order",
+  "kind": "simulated",
+  "expected": "deepseek is called first",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": false,
+   "reason": null,
+   "attempts": [
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "anthropic",
+  "scenario": "usage_after_failover",
+  "kind": "simulated",
+  "expected": "tokens credited to the backup; failed call has none",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "anthropic/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "anthropic",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "anthropic": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "success",
+  "kind": "simulated",
+  "expected": "primary answers",
+  "actual": {
+   "result": "answered",
+   "by": "xai",
+   "fallback": false,
+   "reason": null,
+   "attempts": [
+    [
+     "xai",
+     "success"
+    ]
+   ],
+   "usage": {
+    "xai": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "connection_failure",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "xai/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "xai",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "server_error",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "xai/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "xai",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "timeout",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "xai/model-x failed (provider_timeout)",
+   "attempts": [
+    [
+     "xai",
+     "provider_timeout"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "rate_limit",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "xai/model-x failed (rate_limited)",
+   "attempts": [
+    [
+     "xai",
+     "rate_limited"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "overload",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "xai/model-x failed (provider_overloaded)",
+   "attempts": [
+    [
+     "xai",
+     "provider_overloaded"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "unknown_model",
+  "kind": "simulated",
+  "expected": "deepseek answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "xai/model-x failed (model_not_found)",
+   "attempts": [
+    [
+     "xai",
+     "model_not_found"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "invalid_key",
+  "kind": "simulated",
+  "expected": "rejected, no other provider called",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error",
+   "attempts": [
+    [
+     "xai",
+     "provider_auth_error"
+    ]
+   ],
+   "usage": {
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "quota",
+  "kind": "simulated",
+  "expected": "rejected, no other provider called",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_quota_exhausted",
+   "attempts": [
+    [
+     "xai",
+     "provider_quota_exhausted"
+    ]
+   ],
+   "usage": {
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "all_unavailable",
+  "kind": "simulated",
+  "expected": "rejected after trying both",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_error",
+   "attempts": [
+    [
+     "xai",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "provider_error"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 1
+    },
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "backup_fails",
+  "kind": "simulated",
+  "expected": "rejected with the attempts listed",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error",
+   "attempts": [
+    [
+     "xai",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "provider_auth_error"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 1
+    },
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "priority_order",
+  "kind": "simulated",
+  "expected": "deepseek is called first",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": false,
+   "reason": null,
+   "attempts": [
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "xai",
+  "scenario": "usage_after_failover",
+  "kind": "simulated",
+  "expected": "tokens credited to the backup; failed call has none",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": true,
+   "reason": "xai/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "xai",
+     "provider_error"
+    ],
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    },
+    "xai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "success",
+  "kind": "simulated",
+  "expected": "primary answers",
+  "actual": {
+   "result": "answered",
+   "by": "deepseek",
+   "fallback": false,
+   "reason": null,
+   "attempts": [
+    [
+     "deepseek",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "connection_failure",
+  "kind": "simulated",
+  "expected": "openai answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "openai",
+   "fallback": true,
+   "reason": "deepseek/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "deepseek",
+     "provider_error"
+    ],
+    [
+     "openai",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "openai": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "server_error",
+  "kind": "simulated",
+  "expected": "openai answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "openai",
+   "fallback": true,
+   "reason": "deepseek/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "deepseek",
+     "provider_error"
+    ],
+    [
+     "openai",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "openai": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "timeout",
+  "kind": "simulated",
+  "expected": "openai answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "openai",
+   "fallback": true,
+   "reason": "deepseek/model-x failed (provider_timeout)",
+   "attempts": [
+    [
+     "deepseek",
+     "provider_timeout"
+    ],
+    [
+     "openai",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "openai": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "rate_limit",
+  "kind": "simulated",
+  "expected": "openai answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "openai",
+   "fallback": true,
+   "reason": "deepseek/model-x failed (rate_limited)",
+   "attempts": [
+    [
+     "deepseek",
+     "rate_limited"
+    ],
+    [
+     "openai",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "openai": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "overload",
+  "kind": "simulated",
+  "expected": "openai answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "openai",
+   "fallback": true,
+   "reason": "deepseek/model-x failed (provider_overloaded)",
+   "attempts": [
+    [
+     "deepseek",
+     "provider_overloaded"
+    ],
+    [
+     "openai",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "openai": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "unknown_model",
+  "kind": "simulated",
+  "expected": "openai answers, fallback reported",
+  "actual": {
+   "result": "answered",
+   "by": "openai",
+   "fallback": true,
+   "reason": "deepseek/model-x failed (model_not_found)",
+   "attempts": [
+    [
+     "deepseek",
+     "model_not_found"
+    ],
+    [
+     "openai",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "openai": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "invalid_key",
+  "kind": "simulated",
+  "expected": "rejected, no other provider called",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error",
+   "attempts": [
+    [
+     "deepseek",
+     "provider_auth_error"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "quota",
+  "kind": "simulated",
+  "expected": "rejected, no other provider called",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_quota_exhausted",
+   "attempts": [
+    [
+     "deepseek",
+     "provider_quota_exhausted"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "all_unavailable",
+  "kind": "simulated",
+  "expected": "rejected after trying both",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_error",
+   "attempts": [
+    [
+     "deepseek",
+     "provider_error"
+    ],
+    [
+     "openai",
+     "provider_error"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "backup_fails",
+  "kind": "simulated",
+  "expected": "rejected with the attempts listed",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error",
+   "attempts": [
+    [
+     "deepseek",
+     "provider_error"
+    ],
+    [
+     "openai",
+     "provider_auth_error"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "openai": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "priority_order",
+  "kind": "simulated",
+  "expected": "openai is called first",
+  "actual": {
+   "result": "answered",
+   "by": "openai",
+   "fallback": false,
+   "reason": null,
+   "attempts": [
+    [
+     "openai",
+     "success"
+    ]
+   ],
+   "usage": {
+    "openai": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 0
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "deepseek",
+  "scenario": "usage_after_failover",
+  "kind": "simulated",
+  "expected": "tokens credited to the backup; failed call has none",
+  "actual": {
+   "result": "answered",
+   "by": "openai",
+   "fallback": true,
+   "reason": "deepseek/model-x failed (provider_error)",
+   "attempts": [
+    [
+     "deepseek",
+     "provider_error"
+    ],
+    [
+     "openai",
+     "success"
+    ]
+   ],
+   "usage": {
+    "deepseek": {
+     "failures": 1,
+     "total_tokens": null,
+     "backup_calls": 0
+    },
+    "openai": {
+     "failures": 0,
+     "total_tokens": 7,
+     "backup_calls": 1
+    }
+   }
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "all",
+  "scenario": "key_never_logged",
+  "kind": "simulated",
+  "expected": "the key appears in no log line",
+  "actual": {
+   "log_chars": 9593
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "success",
+  "kind": "real",
+  "expected": "an answer with provider-reported usage",
+  "actual": {
+   "result": "answered",
+   "model": "gemini-2.5-flash",
+   "total_tokens": 8,
+   "usage_source": "provider"
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "invalid_key",
+  "kind": "real",
+  "expected": "provider_auth_error",
+  "actual": {
+   "result": "rejected",
+   "code": "provider_auth_error"
+  },
+  "status": "PASS"
+ },
+ {
+  "provider": "gemini",
+  "scenario": "unknown_model",
+  "kind": "real",
+  "expected": "model_not_found",
+  "actual": {
+   "result": "rejected",
+   "code": "model_not_found"
+  },
+  "status": "PASS"
+ }
+]

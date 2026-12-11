@@ -15,7 +15,7 @@ from app.documents.embeddings import EmbeddingError, EmbeddingProvider
 from app.documents import retrieval as select
 from app.documents.files import Context, DocumentError, Extraction, Page, detect_type, extract_document, sanitize_filename
 from app.documents.ocr import Cancelled, TesseractEngine
-from app.documents.grounding import SYSTEM_INSTRUCTION, Passage, build_user_message, check_citations, dedupe, make_passages
+from app.documents.grounding import SYSTEM_INSTRUCTION, Passage, build_user_message, check_citations, dedupe, make_passages, report_isolated
 from app.documents.store import DocumentRecord, DocumentStore, RetrievedChunk, StoreNotMigrated, StoreUnavailable
 from app.privacy.policy import PolicyEngine
 from app.router.classifier import TaskClassification
@@ -182,6 +182,12 @@ class DocumentService:
         if doc is None:  # also the answer for documents owned by another scope: existence is not revealed
             raise AppError(404, "document_not_found", "Document not found.")
         return doc
+
+    async def _audit_isolated(self, owner: str, passages: list[Passage], request_id: str) -> None:
+        """Security log plus the document's content-free audit trail."""
+        for item in report_isolated(passages, request_id):
+            await self._event(owner, item["document_id"], "instruction_isolated",
+                              {key: item[key] for key in ("page_number", "chunk", "sentences", "reasons")} | {"request_id": request_id})
 
     async def _event(self, owner: str, doc_id: str, event: str, details: dict | None = None) -> None:
         await self._db(self.store.add_event(owner, doc_id, event, details))
@@ -580,6 +586,7 @@ class DocumentService:
         if not passages:
             raise AppError(404, "documents_insufficient_evidence",
                            notes[0] if notes else "The attached documents do not contain information relevant to this question.")
+        await self._audit_isolated(owner, passages, request_id)
         logger.info("document context request_id=%s docs=%d selection=%s passages=%d complete=%s",
                     request_id, len(docs), selection, len(passages), complete)
         return DocumentContext(
@@ -678,6 +685,7 @@ class DocumentService:
                 unique = unique[:top_k]
                 _, methods = await self._stored_chunks(owner, docs)
         passages = make_passages(unique, budget)
+        await self._audit_isolated(owner, passages, request_id)
         retrieval = RetrievalInfo(
             embedding_model=self.embedder.model, top_k=top_k, candidates=len(candidates),
             below_threshold=len(candidates) - len(relevant), deduplicated=dropped, used=len(passages),

@@ -8,6 +8,7 @@ from app.api.playground import _gate, visible
 from app.auth.deps import Principal, require_user
 from app.core.errors import AppError
 from app.executions.trace import utc_now
+from app.schemas.chat import ChatMessage
 from app.schemas.evaluation import Dataset, DatasetIn, DatasetList, EvalResult, EvalRun, EvalRunIn, EvalRunList, ExecutionEvalIn
 
 MAX_DATASETS = 100
@@ -53,6 +54,9 @@ async def start_run(dataset_id: str, body: EvalRunIn, request: Request,
     state = request.app.state
     with state.history.transaction() as db:
         cases = _dataset(_find(db, "datasets", dataset_id, principal, "dataset")).cases
+    for case in cases:  # ask for any confirmation before the batch starts, not as a failure of every case
+        await state.privacy.enforce([ChatMessage(role="user", content=case.question)], body.privacy_ack,
+                                    request.state.request_id)
     run_id = state.evaluations.start(dataset_id, cases, body, principal.owner, principal.client,
                                      request.state.request_id)
     with state.history.transaction() as db:

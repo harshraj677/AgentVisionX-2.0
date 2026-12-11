@@ -1,0 +1,43 @@
+
+> agentvision-x-web@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 156ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 6.1s
+  Running TypeScript ...
+  Finished TypeScript in 17.7s ...
+  Collecting page data using 17 workers ...
+  Generating static pages using 17 workers (0/15) ...
+  Generating static pages using 17 workers (3/15) 
+  Generating static pages using 17 workers (7/15) 
+  Generating static pages using 17 workers (11/15) 
+✓ Generating static pages using 17 workers (15/15) in 2.1s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /activity
+├ ○ /agents
+├ ƒ /agents/[id]
+├ ○ /analytics
+├ ○ /chat
+├ ○ /evaluations
+├ ○ /executions
+├ ƒ /executions/[id]
+├ ○ /icon.svg
+├ ○ /performance
+├ ○ /playground
+├ ○ /replay
+├ ƒ /replay/[id]
+├ ○ /settings
+└ ○ /usage
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

@@ -1,0 +1,94 @@
+{
+  "p=0.0": {
+    "completed": 100,
+    "failed": 0,
+    "degraded": 0,
+    "router_fallback": 0,
+    "quality_unverified": 0,
+    "agent_retries": 0,
+    "usage_total_available": 100,
+    "usage_total_equals_successful_calls": 100,
+    "unreported_equals_failed_model_calls": 100,
+    "usage_exact_when_clean": 100,
+    "clean_runs": 100,
+    "fail_codes": {},
+    "runs": 100,
+    "predicted_completion": 1.0
+  },
+  "p=0.05": {
+    "completed": 99,
+    "failed": 1,
+    "degraded": 2,
+    "router_fallback": 0,
+    "quality_unverified": 1,
+    "agent_retries": 32,
+    "usage_total_available": 99,
+    "usage_total_equals_successful_calls": 99,
+    "unreported_equals_failed_model_calls": 99,
+    "usage_exact_when_clean": 68,
+    "clean_runs": 68,
+    "fail_codes": {
+      "research_rate_limited": 1
+    },
+    "runs": 100,
+    "predicted_completion": 0.9925
+  },
+  "p=0.1": {
+    "completed": 98,
+    "failed": 2,
+    "degraded": 0,
+    "router_fallback": 1,
+    "quality_unverified": 0,
+    "agent_retries": 47,
+    "usage_total_available": 98,
+    "usage_total_equals_successful_calls": 98,
+    "unreported_equals_failed_model_calls": 98,
+    "usage_exact_when_clean": 58,
+    "clean_runs": 58,
+    "fail_codes": {
+      "rate_limited": 2
+    },
+    "runs": 100,
+    "predicted_completion": 0.9703
+  },
+  "p=0.2": {
+    "completed": 85,
+    "failed": 15,
+    "degraded": 10,
+    "router_fallback": 3,
+    "quality_unverified": 4,
+    "agent_retries": 103,
+    "usage_total_available": 85,
+    "usage_total_equals_successful_calls": 85,
+    "unreported_equals_failed_model_calls": 85,
+    "usage_exact_when_clean": 17,
+    "clean_runs": 17,
+    "fail_codes": {
+      "research_rate_limited": 7,
+      "rate_limited": 7,
+      "no_eligible_provider": 1
+    },
+    "runs": 100,
+    "predicted_completion": 0.8847
+  },
+  "p=0.3": {
+    "completed": 77,
+    "failed": 23,
+    "degraded": 11,
+    "router_fallback": 9,
+    "quality_unverified": 6,
+    "agent_retries": 125,
+    "usage_total_available": 77,
+    "usage_total_equals_successful_calls": 77,
+    "unreported_equals_failed_model_calls": 77,
+    "usage_exact_when_clean": 12,
+    "clean_runs": 12,
+    "fail_codes": {
+      "rate_limited": 16,
+      "research_rate_limited": 6,
+      "no_eligible_provider": 1
+    },
+    "runs": 100,
+    "predicted_completion": 0.7536
+  }
+}

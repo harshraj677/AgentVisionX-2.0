@@ -1,0 +1,113 @@
+{
+  "C1 W+Q": {
+    "runs": 20,
+    "seq_contiguous": 20,
+    "terminal_last": 20,
+    "replay_matches_snapshot": 20,
+    "events_per_run": {
+      "n": 20,
+      "median": 47.0,
+      "p95": 47.0,
+      "min": 47,
+      "max": 47,
+      "mean": 47
+    },
+    "delivery_delay_ms": {
+      "n": 678,
+      "median": 7.86,
+      "p95": 11.59,
+      "min": 0.78,
+      "max": 28.04,
+      "mean": 7.71
+    },
+    "event_types_per_run": {
+      "agent.completed": 2.0,
+      "agent.log": 11.0,
+      "agent.queued": 2.0,
+      "agent.started": 2.0,
+      "execution.completed": 1.0,
+      "node.completed": 2.15,
+      "node.log": 7.6,
+      "node.started": 1.15,
+      "orchestration.completed": 1.0,
+      "orchestration.plan_created": 1.0,
+      "orchestration.started": 1.0,
+      "quality.review_completed": 1.0,
+      "quality.review_started": 1.0
+    }
+  },
+  "C5 S+R+A(dep)+W+Q": {
+    "runs": 20,
+    "seq_contiguous": 20,
+    "terminal_last": 20,
+    "replay_matches_snapshot": 20,
+    "events_per_run": {
+      "n": 20,
+      "median": 71.0,
+      "p95": 71.0,
+      "min": 71,
+      "max": 71,
+      "mean": 71
+    },
+    "delivery_delay_ms": {
+      "n": 1146,
+      "median": 6.55,
+      "p95": 12.88,
+      "min": 0.51,
+      "max": 24.83,
+      "mean": 6.95
+    },
+    "event_types_per_run": {
+      "agent.completed": 5.0,
+      "agent.log": 26.0,
+      "agent.queued": 5.0,
+      "agent.started": 5.0,
+      "execution.completed": 1.0,
+      "node.completed": 2.05,
+      "node.log": 7.2,
+      "node.started": 1.05,
+      "orchestration.completed": 1.0,
+      "orchestration.plan_created": 1.0,
+      "orchestration.started": 1.0,
+      "quality.review_completed": 1.0,
+      "quality.review_started": 1.0
+    }
+  },
+  "C6 S+R+A(par)+W+Q": {
+    "runs": 20,
+    "seq_contiguous": 20,
+    "terminal_last": 20,
+    "replay_matches_snapshot": 20,
+    "events_per_run": {
+      "n": 20,
+      "median": 71.0,
+      "p95": 71.0,
+      "min": 71,
+      "max": 71,
+      "mean": 71
+    },
+    "delivery_delay_ms": {
+      "n": 1152,
+      "median": 7.04,
+      "p95": 13.43,
+      "min": 0.47,
+      "max": 63.95,
+      "mean": 7.51
+    },
+    "event_types_per_run": {
+      "agent.completed": 5.0,
+      "agent.log": 26.0,
+      "agent.queued": 5.0,
+      "agent.started": 5.0,
+      "execution.completed": 1.0,
+      "node.completed": 2.1,
+      "node.log": 7.4,
+      "node.started": 1.1,
+      "orchestration.completed": 1.0,
+      "orchestration.plan_created": 1.0,
+      "orchestration.started": 1.0,
+      "quality.review_completed": 1.0,
+      "quality.review_started": 1.0
+    }
+  }
+}

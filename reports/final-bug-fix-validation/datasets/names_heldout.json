@@ -1,0 +1,362 @@
+[
+ {
+  "id": "NAM-H-001",
+  "kind": "person",
+  "person": true,
+  "text": "Send the offer letter to Keerthana Murthy."
+ },
+ {
+  "id": "NAM-H-002",
+  "kind": "person",
+  "person": true,
+  "text": "Raghavendra Acharya fixed the printer."
+ },
+ {
+  "id": "NAM-H-003",
+  "kind": "person",
+  "person": true,
+  "text": "Has Noor submitted the form?"
+ },
+ {
+  "id": "NAM-H-004",
+  "kind": "person",
+  "person": true,
+  "text": "Tell Gurpreet Singh the room has changed."
+ },
+ {
+  "id": "NAM-H-005",
+  "kind": "person",
+  "person": true,
+  "text": "Mrs. Savitha Kumari collected the keys."
+ },
+ {
+  "id": "NAM-H-006",
+  "kind": "person",
+  "person": true,
+  "text": "The presentation by Chinedu Eze went well."
+ },
+ {
+  "id": "NAM-H-007",
+  "kind": "person",
+  "person": true,
+  "text": "Venu Madhav will lead the sprint."
+ },
+ {
+  "id": "NAM-H-008",
+  "kind": "multiple",
+  "person": true,
+  "text": "Please invite Ayesha Siddiqui and Deepak Shenoy."
+ },
+ {
+  "id": "NAM-H-009",
+  "kind": "person",
+  "person": true,
+  "text": "Fatima's access expires tomorrow."
+ },
+ {
+  "id": "NAM-H-010",
+  "kind": "person",
+  "person": true,
+  "text": "Nikhil asked whether the server is down."
+ },
+ {
+  "id": "NAM-H-011",
+  "kind": "person",
+  "person": true,
+  "text": "Dear Ingrid, your parcel has arrived."
+ },
+ {
+  "id": "NAM-H-012",
+  "kind": "person",
+  "person": true,
+  "text": "Prepared by: Chaitra Hiremath"
+ },
+ {
+  "id": "NAM-H-013",
+  "kind": "person",
+  "person": true,
+  "text": "Interview Hiroshi Tanaka next week."
+ },
+ {
+  "id": "NAM-H-014",
+  "kind": "person",
+  "person": true,
+  "text": "Our intern Manoj Gowda built the dashboard."
+ },
+ {
+  "id": "NAM-H-015",
+  "kind": "person",
+  "person": true,
+  "text": "Notify Sunita Krishnamurthy before closing the case."
+ },
+ {
+  "id": "NAM-H-016",
+  "kind": "person",
+  "person": true,
+  "text": "Prof. Girish Anand supervises the lab."
+ },
+ {
+  "id": "NAM-H-017",
+  "kind": "person",
+  "person": true,
+  "text": "Credit goes to Isabela Ferreira for the design."
+ },
+ {
+  "id": "NAM-H-018",
+  "kind": "person",
+  "person": true,
+  "text": "We hired Kwame Boateng as an analyst."
+ },
+ {
+  "id": "NAM-H-019",
+  "kind": "multiple",
+  "person": true,
+  "text": "Tanvi, Harsh and Joel shared the stage."
+ },
+ {
+  "id": "NAM-H-020",
+  "kind": "person",
+  "person": true,
+  "text": "Share the draft with Rekha."
+ },
+ {
+  "id": "NAM-H-021",
+  "kind": "long",
+  "person": true,
+  "text": "The maintenance window moved to Sunday night after several complaints about the weekday outage, and the on-call rota was rewritten. In the end Prakash Shetty volunteered to cover the first two weekends."
+ },
+ {
+  "id": "NAM-H-022",
+  "kind": "long",
+  "person": true,
+  "text": "Although the scanned form was faint, the line reading 'Guardian: Mallikarjun Swamy' could be made out."
+ },
+ {
+  "id": "NAM-H-023",
+  "kind": "ocr",
+  "person": true,
+  "text": "NAME OF APPLICANT  SHILPA R HEGDE"
+ },
+ {
+  "id": "NAM-H-024",
+  "kind": "ocr",
+  "person": true,
+  "text": "Authorised signatory : Thomas Varghese"
+ },
+ {
+  "id": "NAM-H-025",
+  "kind": "person",
+  "person": true,
+  "text": "Revathi approved my reimbursement."
+ },
+ {
+  "id": "NAM-H-026",
+  "kind": "person",
+  "person": true,
+  "text": "I will meet Andrzej on Thursday."
+ },
+ {
+  "id": "NAM-H-027",
+  "kind": "person",
+  "person": true,
+  "text": "Loan officer Kiran Desai rang twice."
+ },
+ {
+  "id": "NAM-H-028",
+  "kind": "person",
+  "person": true,
+  "text": "Move Aisha's desk to the second floor."
+ },
+ {
+  "id": "NAM-H-029",
+  "kind": "person",
+  "person": true,
+  "text": "Copy Benedict Owusu on the thread."
+ },
+ {
+  "id": "NAM-H-030",
+  "kind": "person",
+  "person": true,
+  "text": "Contact Jyothi Lakshmi for the certificate."
+ },
+ {
+  "id": "NAM-H-031",
+  "kind": "technology",
+  "person": false,
+  "text": "Explain how Kubernetes schedules pods."
+ },
+ {
+  "id": "NAM-H-032",
+  "kind": "technology",
+  "person": false,
+  "text": "Compare Svelte with Vue."
+ },
+ {
+  "id": "NAM-H-033",
+  "kind": "technology",
+  "person": false,
+  "text": "Ask Postgres for the query plan."
+ },
+ {
+  "id": "NAM-H-034",
+  "kind": "technology",
+  "person": false,
+  "text": "Write a note about Rust ownership."
+ },
+ {
+  "id": "NAM-H-035",
+  "kind": "technology",
+  "person": false,
+  "text": "Elasticsearch asked for more heap memory."
+ },
+ {
+  "id": "NAM-H-036",
+  "kind": "technology",
+  "person": false,
+  "text": "Ruby gems are installed with Bundler."
+ },
+ {
+  "id": "NAM-H-037",
+  "kind": "technology",
+  "person": false,
+  "text": "Swift optionals prevent null errors."
+ },
+ {
+  "id": "NAM-H-038",
+  "kind": "technology",
+  "person": false,
+  "text": "Move the job from Hadoop to Spark."
+ },
+ {
+  "id": "NAM-H-039",
+  "kind": "technology",
+  "person": false,
+  "text": "Meet the OpenTelemetry specification."
+ },
+ {
+  "id": "NAM-H-040",
+  "kind": "technology",
+  "person": false,
+  "text": "Prometheus will join the monitoring stack."
+ },
+ {
+  "id": "NAM-H-041",
+  "kind": "company",
+  "person": false,
+  "text": "Wipro opened a new campus."
+ },
+ {
+  "id": "NAM-H-042",
+  "kind": "company",
+  "person": false,
+  "text": "Send the quotation to Larsen and Toubro."
+ },
+ {
+  "id": "NAM-H-043",
+  "kind": "company",
+  "person": false,
+  "text": "Kirloskar Pumps fixed the delivery date."
+ },
+ {
+  "id": "NAM-H-044",
+  "kind": "company",
+  "person": false,
+  "text": "Notify Karnataka Power Corporation before the shutdown."
+ },
+ {
+  "id": "NAM-H-045",
+  "kind": "company",
+  "person": false,
+  "text": "Share the draft with Deloitte."
+ },
+ {
+  "id": "NAM-H-046",
+  "kind": "company",
+  "person": false,
+  "text": "Contact Blue Dart Express for the parcel."
+ },
+ {
+  "id": "NAM-H-047",
+  "kind": "company",
+  "person": false,
+  "text": "Zoho approved the renewal."
+ },
+ {
+  "id": "NAM-H-048",
+  "kind": "company",
+  "person": false,
+  "text": "The Indian Institute of Science published the paper."
+ },
+ {
+  "id": "NAM-H-049",
+  "kind": "company",
+  "person": false,
+  "text": "Acme Traders asked whether the stock arrived."
+ },
+ {
+  "id": "NAM-H-050",
+  "kind": "company",
+  "person": false,
+  "text": "Copy Human Resources on the thread."
+ },
+ {
+  "id": "NAM-H-051",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Will the August release be ready?"
+ },
+ {
+  "id": "NAM-H-052",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Tell Everyone the room has changed."
+ },
+ {
+  "id": "NAM-H-053",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Dear Customer, your parcel has arrived."
+ },
+ {
+  "id": "NAM-H-054",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Prepared by: Quality Assurance"
+ },
+ {
+  "id": "NAM-H-055",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Invite Marketing and Sales to the review."
+ },
+ {
+  "id": "NAM-H-056",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Friday approved holidays are listed below."
+ },
+ {
+  "id": "NAM-H-057",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Move the Reception desk to the second floor."
+ },
+ {
+  "id": "NAM-H-058",
+  "kind": "ocr",
+  "person": false,
+  "text": "Authorised signatory : Branch Manager"
+ },
+ {
+  "id": "NAM-H-059",
+  "kind": "ocr",
+  "person": false,
+  "text": "NAME OF APPLICANT  NOT PROVIDED"
+ },
+ {
+  "id": "NAM-H-060",
+  "kind": "ordinary",
+  "person": false,
+  "text": "Share the draft with the Steering Committee."
+ }
+]

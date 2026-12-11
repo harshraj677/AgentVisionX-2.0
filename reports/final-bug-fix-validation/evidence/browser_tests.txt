@@ -1,0 +1,19 @@
+WEB-01 PASS 13 routes clean; icon served from /icon.svg 
+WEB-02 PASS exec_b209054e69684daf8f2aa8770d4b3d26 completed, 75 tokens shown 
+WEB-03 PASS exec_affc9f12a9514c71ad1f00dfc1b2b53e completed after reload 
+WEB-04 PASS completed with all 3 WebSocket attempts closed immediately 
+WEB-05 PASS exec_ee81f956c3f8458288c7af81779773c6 cancelled 
+WEB-06 PASS exec_f2b9ed9c357946dc835adf85a183e2db.json: identical to GET snapshot 
+WEB-07 PASS at /replay/exec_e0dc40e8bde64606a3291ce4a215f32a; execution count unchanged 
+WEB-08 PASS refused with an explanation; redact buttons offered on the chat screen: 1 
+WEB-18 PASS server received: 'Draft a note to [EMAIL_ADDRESS] about the delay.'; original not left in browser storage 
+WEB-19 PASS warning shown under the reply 
+WEB-09 PASS blocked message shown, no answer 
+WEB-16 PASS warning shown, completed only after Send anyway 
+WEB-17 PASS no warning 
+WEB-10 PASS 2 versions, 1 run with 75 tokens 
+WEB-11 PASS confirmation shown; case completed 
+WEB-12 PASS uploaded and answered 
+WEB-13 PASS 1065 tokens shown; estimate none before the price, 0.00142 after 
+WEB-14 PASS 39 combinations fit 
+WEB-15 PASS offline state shown 

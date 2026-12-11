@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from app.core.errors import AppError
-from app.schemas.execution import ExecutionError, ExecutionEvent, ExecutionSnapshot
+from app.schemas.execution import ExecutionError, ExecutionEvent, ExecutionLog, ExecutionSnapshot
 
 logger = logging.getLogger("agentvision.history")
 
@@ -77,6 +77,11 @@ STALE_AFTER = timedelta(seconds=660)
 _LOG_EVENTS = ("node.log", "agent.log")
 
 
+def _interrupted() -> ExecutionError:
+    return ExecutionError(code="server_interrupted", status_code=503,
+                          message="The server stopped before this execution finished.")
+
+
 def _iso(moment: datetime) -> str:
     return moment.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
@@ -98,6 +103,12 @@ class HistoryStore:
             for number, script in enumerate(MIGRATIONS[version:], start=version + 1):
                 db.executescript(f"BEGIN;{script};PRAGMA user_version={number};COMMIT;")
             db.row_factory = sqlite3.Row
+            if self._path != ":memory:":
+                # A run records every event as it happens, on the event loop. With the default journal each of those
+                # commits waits for the disk twice. WAL with NORMAL survives a process crash; a power cut can drop the
+                # last few events, never corrupt the file. Data the user saves is still synced (see `transaction`).
+                db.execute("PRAGMA journal_mode=WAL")
+                db.execute("PRAGMA synchronous=NORMAL")
             self._db = db
         return self._db
 
@@ -133,8 +144,15 @@ class HistoryStore:
         try:
             with self._lock:
                 db = self._connect()
-                with db:
-                    yield db
+                outer = not db.in_transaction
+                if outer:
+                    db.execute("PRAGMA synchronous=FULL")
+                try:
+                    with db:
+                        yield db
+                finally:
+                    if outer and self._path != ":memory:":
+                        db.execute("PRAGMA synchronous=NORMAL")
         except (OSError, sqlite3.Error) as exc:
             logger.warning("history operation failed: %s", type(exc).__name__)
             raise AppError(503, "history_unavailable", "The server could not read or save this right now.") from None
@@ -170,7 +188,8 @@ class HistoryStore:
         """Stores one event. The snapshot is refreshed on every state change (`snapshot` is called only then)."""
         if not self.enabled:
             return
-        statements = [("INSERT OR IGNORE INTO events VALUES (?,?,?)",
+        # REPLACE: if a run was closed as interrupted while another process was still working on it, its own events win.
+        statements = [("INSERT OR REPLACE INTO events VALUES (?,?,?)",
                        (event.execution_id, event.seq, event.model_dump_json()))]
         now = _iso(self._now())
         if event.event_type not in _LOG_EVENTS:
@@ -182,6 +201,33 @@ class HistoryStore:
                  json.dumps(orchestration.get("selected_agents") or []), state.model_dump_json(), now,
                  event.execution_id)))
         self._write(*statements)
+
+    def recover_interrupted(self) -> int:
+        """Closes runs a stopped server left unfinished: running steps fail, waiting steps are skipped, and a final
+        event is recorded. Called at startup, when nothing in this process can be running yet. One server process per
+        history file is assumed (as deployed). Returns the number of runs closed."""
+        from app.executions.trace import ExecutionRecorder  # imported here: executions imports this module
+
+        closed = 0
+        for row in self._read("SELECT * FROM runs WHERE status IN ('pending','running')"):
+            try:
+                if not row["snapshot"]:  # stopped before anything was recorded: nothing to show
+                    self._write(("UPDATE runs SET status='failed' WHERE execution_id=?", (row["execution_id"],)))
+                    continue
+                state = ExecutionSnapshot.model_validate_json(row["snapshot"])
+                # Log lines are saved without refreshing the snapshot, so catch it up before adding anything.
+                for r in self._read("SELECT event FROM events WHERE execution_id=? AND seq>? ORDER BY seq",
+                                    (state.execution_id, state.last_seq)):
+                    event = ExecutionEvent.model_validate_json(r["event"])
+                    state.last_seq = event.seq
+                    if event.event_type in _LOG_EVENTS:
+                        state.logs.append(ExecutionLog.model_validate(event.data["log"]))
+                recorder = ExecutionRecorder.resume(state, lambda e: self.record(e, recorder.snapshot))
+                recorder.fail(_interrupted())
+                closed += 1
+            except Exception as exc:  # one unreadable record must not stop the server from starting
+                logger.warning("history run not recovered: %s", type(exc).__name__)
+        return closed
 
     def _prune(self) -> None:
         """Retention: runs older than HISTORY_RETENTION_DAYS are removed (0 keeps everything)."""
@@ -201,8 +247,7 @@ class HistoryStore:
         if state.status in ("pending", "running") and row["updated_at"] < _iso(self._now() - STALE_AFTER):
             # Shown as interrupted; the stored record is left exactly as it was written.
             state.status, state.current_node_id = "failed", None
-            state.error = ExecutionError(code="server_interrupted", status_code=503,
-                                         message="The server stopped before this execution finished.")
+            state.error = _interrupted()
             for node in state.nodes:
                 if node.status in ("running", "queued", "pending"):
                     node.status = "cancelled" if node.status == "running" else "skipped"

@@ -1,0 +1,50 @@
+category              pos  det  miss  neg  FP redact-fail  decisions on detected
+ANY                     0    0     0   16   0           0  
+API_KEY                12   11     1    7   0           0  block=11
+CREDIT_CARD            11    8     3    5   0           0  block=8
+EMAIL_ADDRESS          13    9     4    7   0           0  redact=9
+IBAN_CODE               2    2     0    1   0           0  redact=2
+IFSC_CODE              13    9     4    7   0           0  redact=9
+IN_AADHAAR             38   29     9   30   2           0  block=29
+IN_BANK_ACCOUNT        29   23     6   31   4           0  block=23
+IN_PAN                 21   15     6   21   1           0  redact=15
+PASSWORD_OR_SECRET     28   18    10   22   0           0  block=18
+PHONE_NUMBER           19   18     1   11   1           0  redact=18
+PRIVATE_KEY             3    3     0    2   0           0  block=3
+UPI_ID                 13   10     3    7   0           0  redact=10
+US_BANK_NUMBER          2    2     0    0   0           0  block=2
+US_SSN                  3    3     0    2   0           0  block=3
+TOTAL                 207  160    47  169   8           0
+
+tag                     pos  det  neg  FP
+3-3-3-3                   1    0    0   0
+all-letters               1    0    0   0
+crosspage                11    6    8   0
+double-space              1    0    0   0
+existing-false-positive    0    0    3   1
+existing-rule             0    0    2   0
+fullwidth                 1    1    0   0
+grouped                   7    3    0   0
+hindi                    16   14    0   0
+hindi-label-only          0    0   14   0
+hinglish                 18   17    0   0
+known-tradeoff            0    0    4   3
+label-value-split         5    0    0   0
+ledger-ambiguity          0    0    6   4
+linebreak                14    7    0   0
+lowercase                 1    0    0   0
+luhn-fail                 1    1    0   0
+masked                    0    0    1   0
+nbsp                      1    1    0   0
+obfuscation              24    3    0   0
+punctuation               4    3    0   0
+safeguard                 1    1    0   0
+single-page-control       2    2    0   0
+spaced                    4    0    0   0
+spaced-digits             4    1    0   0
+spacing                  18   15    0   0
+split                     1    0    0   0
+unlisted-handle           1    0    0   0
+value-before-label        3    0    0   0
+words                     1    0    0   0
+zero-width                1    0    0   0

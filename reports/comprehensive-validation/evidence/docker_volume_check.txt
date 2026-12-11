@@ -1,0 +1,21 @@
+avx-audit-appdata
+--- container 1
+ready 0
+{"id":"pr_4815e548cbaa4976b45e6811fd8a8127","name":"audit volume check","created_at":"2026-12-11T05:03:49.897Z","versions":[{"id":"pv_b51fed71f8e646d1ac9e387bfa5d32ed","version":1,"text":"Explain TLS in one paragraph.","config":{"agents":null,"provider":null,"model":null,"routing_policy":null,"searc
+uid=10001(appuser) gid=999(appuser) groups=999(appuser)
+total 164
+-rw-r--r-- 1 appuser appuser 106496 Dec 11 05:03 history.db
+-rw-r--r-- 1 appuser appuser  32768 Dec 11 05:03 history.db-shm
+-rw-r--r-- 1 appuser appuser  24752 Dec 11 05:03 history.db-wal
+avx-audit-api-1
+--- container 2, same volume
+ready 0
+{"prompts":[{"id":"pr_4815e548cbaa4976b45e6811fd8a8127","name":"audit volume check","created_at":"2026-12-11T05:03:49.897Z","versions":[{"id":"pv_b51fed71f8e646d1ac9e387bfa5d32ed","version":1,"text":"Explain TLS in one paragraph.","config":{"agents":null,"provider":null,"model":null,"routing_policy":null,"search_depth":null,"max_sources":null,"time_range":null},"created_at":"2026-12-11T05:03:49.89
+0
+avx-audit-api-2
+--- container 3, no volume (the old setup)
+ready 0
+{"prompts":[]} HTTP 200
+
+avx-audit-api-3
+avx-audit-appdata

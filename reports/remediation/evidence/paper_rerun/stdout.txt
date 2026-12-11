@@ -1,0 +1,22 @@
+E1 C1 W+Q 400.94 295.14 1
+E1 C2 A+W+Q 605.6 495.67 1
+E1 C3 S+W+Q 464.63 350.09 1
+E1 C4 S+R+W+Q 677.25 555.0 1
+E1 C5 S+R+A(dep)+W+Q 884.42 755.45 1
+E1 C6 S+R+A(par)+W+Q 681.13 753.97 2
+E2 C1 W+Q {'n': 50, 'median': 38.85, 'p95': 58.96, 'min': 30.88, 'max': 545.01, 'mean': 50.5}
+E2 C5 S+R+A(dep)+W+Q {'n': 50, 'median': 89.31, 'p95': 114.4, 'min': 78.3, 'max': 131.87, 'mean': 91.94}
+E3 C1 W+Q 20 20 {'n': 660, 'median': 12.7, 'p95': 20.28, 'min': 1.15, 'max': 29.45, 'mean': 12.56}
+E3 C5 S+R+A(dep)+W+Q 20 20 {'n': 1140, 'median': 11.58, 'p95': 24.76, 'min': 1.34, 'max': 45.03, 'mean': 12.9}
+E3 C6 S+R+A(par)+W+Q 20 20 {'n': 1140, 'median': 13.75, 'p95': 26.49, 'min': 1.29, 'max': 41.61, 'mean': 13.86}
+E4 0.0 {'completed': 100, 'failed': 0, 'degraded': 0, 'router_fallback': 0, 'quality_unverified': 0, 'agent_retries': 0, 'usage_total_available': 100, 'usage_total_equals_successful_calls': 100, 'unreported_equals_failed_model_calls': 100, 'usage_exact_when_clean': 100, 'clean_runs': 100, 'fail_codes': {}, 'runs': 100, 'predicted_completion': 1.0}
+E4 0.05 {'completed': 99, 'failed': 1, 'degraded': 2, 'router_fallback': 0, 'quality_unverified': 1, 'agent_retries': 32, 'usage_total_available': 99, 'usage_total_equals_successful_calls': 99, 'unreported_equals_failed_model_calls': 99, 'usage_exact_when_clean': 68, 'clean_runs': 68, 'fail_codes': {'research_rate_limited': 1}, 'runs': 100, 'predicted_completion': 0.9925}
+E4 0.1 {'completed': 98, 'failed': 2, 'degraded': 0, 'router_fallback': 1, 'quality_unverified': 0, 'agent_retries': 47, 'usage_total_available': 98, 'usage_total_equals_successful_calls': 98, 'unreported_equals_failed_model_calls': 98, 'usage_exact_when_clean': 58, 'clean_runs': 58, 'fail_codes': {'rate_limited': 2}, 'runs': 100, 'predicted_completion': 0.9703}
+E4 0.2 {'completed': 85, 'failed': 15, 'degraded': 10, 'router_fallback': 3, 'quality_unverified': 4, 'agent_retries': 103, 'usage_total_available': 85, 'usage_total_equals_successful_calls': 85, 'unreported_equals_failed_model_calls': 85, 'usage_exact_when_clean': 17, 'clean_runs': 17, 'fail_codes': {'research_rate_limited': 7, 'rate_limited': 7, 'no_eligible_provider': 1}, 'runs': 100, 'predicted_completion': 0.8847}
+E4 0.3 {'completed': 77, 'failed': 23, 'degraded': 11, 'router_fallback': 9, 'quality_unverified': 6, 'agent_retries': 125, 'usage_total_available': 77, 'usage_total_equals_successful_calls': 77, 'unreported_equals_failed_model_calls': 77, 'usage_exact_when_clean': 12, 'clean_runs': 12, 'fail_codes': {'rate_limited': 16, 'research_rate_limited': 6, 'no_eligible_provider': 1}, 'runs': 100, 'predicted_completion': 0.7536}
+E5a 0.0 {'runs': 40, 'final_status': {'approved': 40, 'rejected': 0, 'unverified': 0}, 'runs_with_revision': 0, 'max_revisions': 0}
+E5a 0.25 {'runs': 40, 'final_status': {'approved': 34, 'rejected': 6, 'unverified': 0}, 'runs_with_revision': 15, 'max_revisions': 1}
+E5a 0.5 {'runs': 40, 'final_status': {'approved': 32, 'rejected': 8, 'unverified': 0}, 'runs_with_revision': 22, 'max_revisions': 1}
+E5b {'runs': 40, 'model_approved_but_rejected_by_rule': 40, 'final_response_without_invalid_citation': 40}
+E6 {'runs': 20, 'completed': 20, 'labelled_fallback': 20, 'router_calls_per_run': 2.0, 'fallback_agents_for_query': ['search', 'research', 'analysis', 'writing', 'quality']}
+done

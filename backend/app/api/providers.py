@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from fastapi import Depends, Request
 
 from app.agents.registry import AGENTS
+from app.api.cost import _configured, call_cost, price_for
 from app.auth.deps import Principal, require_user
 from app.core.errors import AppError
 from app.providers.base import ProviderError
@@ -39,17 +40,17 @@ def _require_admin(request: Request, principal: Principal) -> None:
 
 def _cost(settings, calls: list[dict], provider: str) -> tuple[float | None, int]:
     """From MODEL_PROFILES prices only. Calls without reported usage or a price are counted, not guessed."""
+    prices = _configured(settings)
     total, priced, unpriced = 0.0, 0, 0
     for row in calls:
         if row["provider"] != provider:
             continue
-        profile = settings.model_profiles.get(row["model"])
-        if (not profile or profile.input_cost_per_mtok is None or profile.output_cost_per_mtok is None
-                or row["input_tokens"] is None or row["output_tokens"] is None):
+        cost = call_cost(row, price_for(prices, provider, row["model"], row["ts"][:10]))  # same rule as the cost report
+        if cost is None:
             unpriced += 1
             continue
         priced += 1
-        total += (row["input_tokens"] * profile.input_cost_per_mtok + row["output_tokens"] * profile.output_cost_per_mtok) / 1e6
+        total += cost
     return (round(total, 6) if priced else None), unpriced
 
 

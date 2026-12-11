@@ -59,6 +59,9 @@ services:
       POSTGRES_PASSWORD: ""
       OWNER_DB_PASSWORD: ""
       APP_DB_PASSWORD: ""
+    # Execution history, usage figures and saved provider choices (data/). Without this they are lost on every redeploy.
+    volumes:
+      - appdata:/srv/data
     logging:
       driver: awslogs
       options:
@@ -89,6 +92,7 @@ services:
 
 volumes:
   pgdata:
+  appdata:
   caddy_data:
   caddy_config:
 

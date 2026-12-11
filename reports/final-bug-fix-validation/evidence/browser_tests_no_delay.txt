@@ -1,0 +1,26 @@
+WEB-01 PASS 13 routes clean; icon served from /icon.svg 
+WEB-02 PASS exec_5940f2cb09454af99673eb237b6c13b7 completed, 75 tokens shown 
+WEB-03 PASS exec_7471d4bc4d5e4eb7a4e7c33f02f31408 completed after reload 
+WEB-04 PASS completed with all 1 WebSocket attempts closed immediately 
+WEB-05 FAIL did not meet the expectation aude\s\360470375253\scratchpad\pw\Lib\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Cancel")
+
+
+WEB-06 PASS exec_b3c9cceec8a54ee0a57dd1cd5fd34e5e.json: identical to GET snapshot 
+WEB-07 PASS at /replay/exec_dfa24062357c41098bf17ab6a3a535cd; execution count unchanged 
+WEB-08 PASS refused with an explanation; redact buttons offered on the chat screen: 1 
+WEB-18 PASS server received: 'Draft a note to [EMAIL_ADDRESS] about the delay.'; original not left in browser storage 
+WEB-19 PASS warning shown under the reply 
+WEB-09 PASS blocked message shown, no answer 
+WEB-16 PASS warning shown, completed only after Send anyway 
+WEB-17 PASS no warning 
+WEB-10 PASS 2 versions, 1 run with 75 tokens 
+WEB-11 PASS confirmation shown; case completed 
+WEB-12 PASS uploaded and answered 
+WEB-13 PASS 1125 tokens shown; estimate none before the price, 0.0015 after 
+WEB-14 PASS 39 combinations fit 
+WEB-15 PASS offline state shown 
